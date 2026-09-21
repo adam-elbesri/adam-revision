@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz — Security</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><section class="container quiz-wrap">
+    <div class="quiz-head">
+        <div>
+                            <p class="crumb"><a href="../../fiches/10-security/">← Fiche 10</a></p>
+                <h1>Quiz : Security</h1>
+                    </div>
+        <div id="timer" class="timer" hidden></div>
+    </div>
+    <div id="quiz-root"></div>
+</section>
+<script id="quiz-data" type="application/json">{"mode":"training","key":"10-security","questions":[{"id":"10-security-1","theme":"10-security","type":"tf","question":"L'authentification détermine **qui** est l'utilisateur ; l'autorisation détermine **ce qu'il a le droit de faire**.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Question classique de l'examen : ne pas confondre les deux."},{"id":"10-security-2","theme":"10-security","type":"tf","question":"Avec la stratégie de décision par défaut (`affirmative`), l'accès est accordé si **au moins un** voter vote `ACCESS_GRANTED`.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Les autres stratégies : `consensus`, `unanimous`, `priority`."},{"id":"10-security-3","theme":"10-security","type":"tf","question":"`$user-\u003EgetRoles()` prend en compte la hiérarchie de rôles (`role_hierarchy`).","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Il faut utiliser `isGranted()` \/ `denyAccessUnlessGranted()`, qui passent par les voters (dont `RoleHierarchyVoter`)."},{"id":"10-security-4","theme":"10-security","type":"tf","question":"Dans un voter, appeler `Security::isGranted()` est la façon recommandée de tester un rôle.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Le token du `TokenStorage` peut différer de celui du voter : utiliser l'`AccessDecisionManager`."},{"id":"10-security-5","theme":"10-security","type":"single","question":"Quelle clé de `security.yaml` définit les règles d'accès basées sur l'URL ?","code":null,"choices":["`access_control`","`firewalls`","`role_hierarchy`","`providers`"],"answers":[0],"explanation":"`access_control` est évalué dans l'ordre : la première entrée qui matche est utilisée."},{"id":"10-security-6","theme":"10-security","type":"single","question":"Que fait un « user provider » ?","code":null,"choices":["Recharge\/charge l'utilisateur depuis un identifiant (BDD, mémoire, LDAP…)","Vérifie le mot de passe","Gère les sessions","Génère les tokens CSRF"],"answers":[0],"explanation":"Il charge l'utilisateur (`loadUserByIdentifier`) et le rafraîchit depuis la session."},{"id":"10-security-7","theme":"10-security","type":"single","question":"Quelle variable de template de login contient l'exception d'authentification ?","code":null,"choices":["`error` (à afficher avec `error.messageKey`)","`exception` (à afficher avec `error.message`)","`app.error.message`","`security_error`"],"answers":[0],"explanation":"Ne jamais afficher `error.message` (peut contenir des infos sensibles) : utiliser `messageKey`."},{"id":"10-security-8","theme":"10-security","type":"single","question":"Quel attribut d'accès n'est vrai que pour un utilisateur authentifié par « remember me » ?","code":null,"choices":["`IS_REMEMBERED`","`IS_AUTHENTICATED_REMEMBERED`","`ROLE_REMEMBERED`","`IS_AUTHENTICATED_FULLY`"],"answers":[0],"explanation":"`IS_AUTHENTICATED_FULLY` exclut les remember-me ; `IS_REMEMBERED` ne matche qu'eux."},{"id":"10-security-9","theme":"10-security","type":"single","question":"Combien de firewalls Symfony utilise-t-il pour traiter une même requête ?","code":null,"choices":["Un seul : le premier dont le `pattern` correspond","Tous ceux dont le `pattern` correspond","Deux : un pour l'authentification, un pour l'autorisation","Autant que de providers déclarés"],"answers":[0],"explanation":"Seul le premier firewall qui matche est utilisé ; d'où l'ordre important (ex. un firewall `dev` sans sécurité en premier)."},{"id":"10-security-10","theme":"10-security","type":"multiple","question":"Lesquels sont des authenticators fournis (built-in) par Symfony ?","code":null,"choices":["`form_login`","`json_login`","`http_basic`","`oauth2_login`"],"answers":[0,1,2],"explanation":"Il existe aussi `access_token`, `login_link`, `x509`, `remote_user`, `custom_authenticators`."},{"id":"10-security-11","theme":"10-security","type":"multiple","question":"Quels sont des attributs\/rôles spéciaux d'`isGranted()` ?","code":null,"choices":["`IS_AUTHENTICATED_FULLY`","`IS_AUTHENTICATED`","`PUBLIC_ACCESS`","`ROLE_ANONYMOUS`"],"answers":[0,1,2],"explanation":"`ROLE_ANONYMOUS` n'existe plus ; `PUBLIC_ACCESS` marque une ressource publique."},{"id":"10-security-12","theme":"10-security","type":"multiple","question":"Que contient un `Passport` d'authenticator personnalisé ?","code":null,"choices":["Un `UserBadge`","Des credentials (ex. `PasswordCredentials`)","Un `PasswordUpgradeBadge` (ajouté auto avec `PasswordCredentials`)","Un `RequestBadge`"],"answers":[0,1,2],"explanation":"`RequestBadge` n'existe pas ; d'autres badges : `CsrfTokenBadge`, `RememberMeBadge`."},{"id":"10-security-13","theme":"10-security","type":"multiple","question":"Quelles affirmations sur les voters sont vraies ?","code":null,"choices":["Ils étendent `Voter` et implémentent `supports()` et `voteOnAttribute()`","Ils peuvent s'abstenir (`ACCESS_ABSTAIN`)","Ils sont enregistrés via le tag `security.voter` (autoconfiguré)","Un seul voter est appelé par attribut"],"answers":[0,1,2],"explanation":"Tous les voters concernés sont consultés puis la stratégie décide."}]}</script>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/quiz.js"></script>
+</body>
+</html>

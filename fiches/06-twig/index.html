@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Templating with Twig — Fiche 6</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 06</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-pourquoi-twig-">1. Pourquoi Twig ?</a></li>
+                            <li class="l2"><a href="#2-échappement-escaping-">2. Échappement (escaping) 🧪</a></li>
+                            <li class="l2"><a href="#3-syntaxes-du-langage-vraifaux-du-quiz">3. Syntaxes du langage (vrai/faux du quiz)</a></li>
+                            <li class="l2"><a href="#4-variables-globales">4. Variables globales</a></li>
+                            <li class="l2"><a href="#5-héritage-de-templates-blocs">5. Héritage de templates (blocs)</a></li>
+                            <li class="l2"><a href="#6-filtres-fonctions-tests">6. Filtres, fonctions, tests</a></li>
+                            <li class="l2"><a href="#7-fonctionstags-ajoutés-par-symfony-twigbridge">7. Fonctions/tags ajoutés par Symfony (TwigBridge)</a></li>
+                            <li class="l2"><a href="#8-divers">8. Divers</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/06-twig/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 06 — Templating with Twig</h1>
+<blockquote>
+<p>Note : lire <strong>toute la doc Twig dans l'ordre</strong> (chaque tag, filtre, fonction). Pour les filtres/fonctions, l'examen demande de <strong>reconnaître l'intrus</strong> parmi une liste, pas de tout réciter.
+🆕 L'examen 8 porte sur <strong>Twig ≤ 3.22</strong> (Twig 3.8 pour l'examen 7) → nouvelles fonctionnalités entre 3.8 et 3.22 possibles.</p>
+</blockquote>
+<hr />
+<h2 id="1-pourquoi-twig-">1. Pourquoi Twig ?<a href="#1-pourquoi-twig-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Moteur de template <strong>par défaut</strong> de Symfony, mais c'est un <strong>composant autonome</strong> (utilisable hors Symfony). Licence BSD.</li>
+<li>🧪 <strong>Raison principale : l'échappement automatique</strong> (<code>htmlspecialchars</code> sur toute variable affichée) → protège des <strong>failles XSS</strong> (injection de JavaScript dans la page, persistante ou réfléchie). <em>Même sans aucune autre fonctionnalité, ça justifie un moteur de template.</em></li>
+<li>Syntaxe simple, pensée aussi pour les intégrateurs/front.</li>
+<li>Trois délimiteurs : <strong><code>{{ … }}</code></strong> (affiche), <strong><code>{% … %}</code></strong> (logique : ce sont des <strong>tags</strong>, pas des « attributs »), <strong><code>{# … #}</code></strong> (commentaire).</li>
+</ul>
+<h2 id="2-échappement-escaping-">2. Échappement (escaping) 🧪<a href="#2-échappement-escaping-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Auto-échappement HTML activé par défaut</strong> dans les templates <code>.html.twig</code>. Remplace <code>&lt; &gt; &amp; &quot; '</code> par des entités.</li>
+<li>Désactiver pour une valeur : filtre <strong><code>|raw</code></strong> → équivaut à <em>désactiver la sécurité</em> ; à n'utiliser que si le contenu est de confiance.</li>
+<li>🧪 <strong><code>|raw</code> ne suffit pas</strong> : si le HTML vient d'un utilisateur (ex. éditeur riche), il faut <strong>assainir</strong> le HTML avec une librairie — le <strong>composant <code>HtmlSanitizer</code></strong> (<code>html_sanitize</code> filtre ➕) — plutôt que d'essayer de bloquer des balises « à la main » (on ne peut pas énumérer les failles : <code>onclick</code>, CSS, etc. ; <strong>liste blanche</strong> &gt; liste noire).</li>
+<li>Tag <strong><code>{% autoescape %}</code></strong> : active/désactive l'échappement pour un bloc (<code>{% autoescape false %}</code> ; ou stratégie : <code>'html'</code>, <code>'js'</code>, <code>'css'</code>, <code>'url'</code>, <code>'html_attr'</code>).</li>
+<li>Filtre <strong><code>|escape</code> / <code>|e</code></strong> : échappe explicitement, avec une stratégie : <code>{{ var|e('js') }}</code>, <code>|e('html_attr')</code>, <code>|e('css')</code>, <code>|e('url')</code>.</li>
+<li>🧪 Le contenu <strong>statique</strong> (chaîne littérale) n'est pas échappé ; seul ce qui vient d'une <strong>variable</strong> l'est.</li>
+</ul>
+<h2 id="3-syntaxes-du-langage-vraifaux-du-quiz">3. Syntaxes du langage (vrai/faux du quiz)<a href="#3-syntaxes-du-langage-vraifaux-du-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Interpolation de chaînes</strong> : <code>&quot;Hello #{name}&quot;</code> ✅ (guillemets <strong>doubles</strong> uniquement ; simples guillemets = pas d'interpolation). Alternative : <strong>concaténation avec <code>~</code></strong> (<code>'Hello ' ~ name</code>).</li>
+<li>Boucle <strong><code>for … else</code></strong> ✅ : le bloc <code>else</code> s'affiche si la séquence est <strong>vide</strong> (n'existe pas en PHP).</li>
+<li>Le filtre peut être appliqué <strong>sur un tag <code>for</code></strong> ✅ ; un <code>if</code> peut être utilisé dans un <code>for</code>… (⚠️ le tag <code>break</code>/<code>continue</code> n'existe <strong>pas</strong> en Twig → on filtre : <code>{% for u in users|filter(u =&gt; u.active) %}</code>).</li>
+<li><strong>Opérateurs</strong> : <code>+ - * / % **</code>, <code>//</code> (division entière), comparaisons, <code>and or not</code> (mots-clés simples), <code>b-and b-or b-xor</code>, <code>~</code> (concaténation), <code>..</code> (plage), <code>in</code> / <code>not in</code>, <code>starts with</code>, <code>ends with</code>, <code>matches</code> (regex), <code>is</code> (tests), <code>??</code> (<strong>null-coalescing</strong> = ternaire + <code>isset</code> → ne plante pas si la variable n'existe pas), <code>?:</code> (Elvis), ternaire <code>a ? b : c</code>, <code>...</code> (<strong>spread</strong>), <code>=&gt;</code> (<strong>arrow functions</strong> dans <code>filter/map/reduce/sort</code>).</li>
+<li><strong>Tests (<code>is</code>)</strong> : <code>is defined</code>, <code>is empty</code> (✅ vide/<code>null</code>/<code>[]</code>/<code>''</code>), <code>is null</code>, <code>is even</code> / <code>is odd</code> (⚠️ « père/impair »), <code>is divisible by(3)</code>, <strong><code>is same as(x)</code></strong> (≈ <code>===</code>, comparaison <strong>stricte</strong>, pour vérifier une même instance), <code>is iterable</code>, <code>is constant(…)</code>.</li>
+<li><strong>Boucle <code>for</code> uniquement</strong> (pas de <code>while</code>) ; <code>for i in 0..10</code>, <code>for key, value in array</code>.</li>
+<li><strong>Variable <code>loop</code></strong> (dans un <code>for</code>, facultative) : <code>loop.index</code> (<strong>commence à 1</strong>), <code>loop.index0</code> (commence à 0), <code>loop.first</code>, <code>loop.last</code>, <code>loop.length</code>, <code>loop.revindex</code>, <code>loop.revindex0</code>, <strong><code>loop.parent</code></strong> (boucle parente dans une boucle imbriquée).</li>
+<li><strong>Expressions courtes</strong> : ternaire, <code>??</code>, <code>match</code> n'existe pas dans Twig ; <code>in</code> marche avec tableaux <strong>et</strong> chaînes ; les <strong>arrow functions</strong> sont supportées.</li>
+</ul>
+<h2 id="4-variables-globales">4. Variables globales<a href="#4-variables-globales" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Globales définies en config</strong> (<code>config/packages/twig.yaml</code>) :</li>
+</ul>
+<pre><code class="language-yaml">twig:
+    globals:
+        ga_tracking: 'UA-xxxxx'
+        uuid: '@App\Generator\UuidGenerator'   # injecter un SERVICE : préfixe @
+</code></pre>
+<ul>
+<li><strong>Extension Twig</strong> (classe <code>Twig\Extension\AbstractExtension</code> avec <code>getGlobals()</code> → interface <strong><code>GlobalsInterface</code></strong>), pour globales, filtres, fonctions, tests.</li>
+<li>🧪 ⚠️ Une globale est injectée dans <strong>tous</strong> les templates (même si inutilisée) → à réserver aux petites valeurs/paramètres (version, URL…).</li>
+<li><strong>Variable <code>app</code></strong> (<code>AppVariable</code>, fournie par Symfony) : <code>app.user</code>, <code>app.request</code>, <code>app.session</code>, <code>app.environment</code>, <strong><code>app.debug</code></strong> (booléen), <code>app.token</code>, <code>app.flashes</code>, ➕ <code>app.current_route</code>, <code>app.locale</code>… 🧪 <code>app.debug</code> <strong>existe</strong> (vrai/faux).</li>
+<li><strong><code>{{ dump() }}</code> sans argument</strong> : affiche <strong>toutes</strong> les variables du contexte (composant <strong>VarDumper</strong> : fonctions globales <strong><code>dump()</code></strong> et <strong><code>dd()</code></strong> seulement — les seules fonctions globales de Symfony).</li>
+</ul>
+<h2 id="5-héritage-de-templates-blocs">5. Héritage de templates (blocs)<a href="#5-héritage-de-templates-blocs" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>{% extends 'base.html.twig' %}</code> + <code>{% block name %}…{% endblock %}</code>. Fonctionne comme l'héritage objet : on peut <strong>vider</strong> un bloc, le <strong>redéfinir</strong>, ou l'<strong>étendre</strong>.</li>
+<li>🧪 <strong><code>{{ parent() }}</code></strong> : affiche le contenu du bloc <strong>du parent</strong> (ajout avant/après = « append/prepend »). <em>Oui, on peut « appender » le contenu du parent.</em></li>
+<li><strong>Bloc court</strong> (une seule valeur) : <code>{% block title 'My website' %}</code> (sans <code>endblock</code>), même avec un filtre (<code>{% block title page_title|title %}</code>) ; ne marche que si le contenu tient sur <strong>une expression</strong>.</li>
+<li><strong><code>extends</code> dynamique</strong> : <code>{% extends ['a.html.twig', 'b.html.twig'] %}</code> (le 1er qui <strong>existe</strong> est utilisé : <em>fallback</em>, pas d'héritage multiple) ; <code>{% extends condition ? 'a.html.twig' : 'b.html.twig' %}</code> ✅ possible.</li>
+<li><strong><code>{% use %}</code></strong> : <strong>héritage horizontal</strong> (comme les traits de PHP) : importe des <strong>blocs</strong> d'un autre template. Rare.</li>
+<li><strong><code>{% include 'x.html.twig' with {…} only %}</code></strong> : inclut un template (rendu dans le contexte courant).
+<ul>
+<li><code>only</code> : <strong>n'importe pas le contexte</strong> (aucune variable du template courant) ; on ne passe que celles listées dans <code>with</code>.</li>
+<li>Fonction <strong><code>{{ include('x.html.twig', vars, with_context = true) }}</code></strong> : équivalent, <strong>recommandée</strong> aujourd'hui (peut être assignée à une variable). <code>ignore missing</code> pour ne pas planter si absent.</li>
+</ul>
+</li>
+<li>➕ <strong><code>{% embed %}</code></strong> : <code>include</code> + possibilité de surcharger des blocs. <strong><code>{% macro %}</code> / <code>{% import %}</code></strong> : fonctions de template réutilisables. <strong><code>{% set %}</code></strong>, <code>{% apply upper %}…{% endapply %}</code> (applique un filtre à un bloc), <code>{% verbatim %}</code>, <code>{% with %}</code>.</li>
+<li>➕ Bonne pratique : un template parent définit un <strong>maximum de blocs vides</strong> ; les enfants ne redéfinissent que le minimum (rien à « oublier », contrairement à des <code>include</code> répétés).</li>
+</ul>
+<h2 id="6-filtres-fonctions-tests">6. Filtres, fonctions, tests<a href="#6-filtres-fonctions-tests" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Filtres</strong> (à appliquer avec <code>|</code>) : <code>length</code>, <code>date</code>, <code>upper</code>, <code>lower</code>, <code>capitalize</code>, <code>title</code>, <code>trim</code>, <code>replace</code>, <code>default</code>, <code>join</code>, <code>split</code>, <code>slice</code>, <code>first</code>, <code>last</code>, <code>reverse</code>, <code>sort</code>, <code>merge</code>, <code>keys</code>, <code>abs</code>, <code>round</code>, <code>number_format</code>, <code>nl2br</code>, <code>striptags</code>, <code>escape/e</code>, <code>raw</code>, <code>json_encode</code>, <code>url_encode</code>, <code>format</code>, <code>map</code>, <code>filter</code>, <code>reduce</code> (arrow functions) ➕, <code>batch</code>, <code>column</code>, <code>find</code>/<code>shuffle</code> (récents ➕).
+<ul>
+<li>🧪 <strong><code>|date</code></strong> pour formater les dates (un <code>DateTime</code> ne s'affiche pas directement : <em>Object of class DateTime could not be converted to string</em>).</li>
+<li>⚠️ Le quiz : <strong><code>|nl2br</code>, <code>|length</code>, <code>|date</code>, <code>|upper</code> existent ; « <code>|append</code> / <code>|peine</code> » n'existe pas</strong> (repérer l'intrus).</li>
+</ul>
+</li>
+<li><strong>Fonctions</strong> : <code>range</code>, <code>cycle</code>, <code>dump</code>, <code>include</code>, <code>source</code>, <code>max/min</code>, <code>random</code>, <code>date</code>, <code>constant('…')</code>, <code>attribute()</code>, <code>block()</code>, <code>parent()</code>, ➕ <code>enum()</code>/<code>enum_cases()</code> (récents).</li>
+<li><strong>Filtre = fonction avec au moins 1 argument</strong> (la valeur sur laquelle il s'applique) ; une fonction peut avoir 0 argument.</li>
+<li>🧪 <strong>Créer un filtre/une fonction</strong> → classe <strong>Extension</strong> (<code>AbstractExtension</code>) :</li>
+</ul>
+<pre><code class="language-php">class AppExtension extends AbstractExtension {
+    public function getFilters(): array   { return [new TwigFilter('price', [$this, 'formatPrice'])]; }
+    public function getFunctions(): array { return [new TwigFunction('area', [$this, 'calculateArea'])]; }
+    // getTests(): TwigTest ; getGlobals() (GlobalsInterface) ; getTokenParsers() ; getOperators()
+}
+</code></pre>
+<ul>
+<li>Le 2ᵉ argument de <code>TwigFilter</code>/<code>TwigFunction</code> est un <strong>callable PHP valide</strong> (<code>[$this, 'methode']</code>, <code>'fn'</code>, closure). Symfony autoconfigure l'extension (tag <code>twig.extension</code>).</li>
+<li>➕ Attributs Symfony modernes (Twig 3.20+/Symfony 7.3) : <code>#[AsTwigFilter]</code>, <code>#[AsTwigFunction]</code>, <code>#[AsTwigTest]</code> 🆕 (à vérifier dans la doc 8.0).</li>
+</ul>
+<h2 id="7-fonctionstags-ajoutés-par-symfony-twigbridge">7. Fonctions/tags ajoutés par Symfony (TwigBridge)<a href="#7-fonctionstags-ajoutés-par-symfony-twigbridge" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>🧪 <strong>Génération d'URL</strong> :
+<ul>
+<li><strong><code>path('route', {params})</code></strong> → <strong>chemin absolu</strong> (<code>/blog/x</code>) ;</li>
+<li><strong><code>url('route', {params})</code></strong> → <strong>URL absolue</strong> (<code>https://…</code>).</li>
+<li>⚠️ L'intervenant : « <code>path</code> génère un lien relatif » — c'est un <strong>chemin absolu</strong> (commence par <code>/</code>), pas une URL complète.</li>
+<li>Le 3ᵉ argument (relative/absolute) n'existe pas en Twig : préférer <code>path</code>/<code>url</code>. (<code>relative_path()</code> ➕ existe.)</li>
+</ul>
+</li>
+<li>🧪 <strong><code>asset('img/logo.png')</code></strong> : produit une URL <strong>absolue</strong> ou relative selon <code>base_path/base_urls</code>, gère le <strong>versioning</strong> (<code>framework.assets.version</code>, <code>json_manifest_path</code>) ; sert à préfixer/versionner les fichiers statiques → <strong>cache-busting</strong> géré par le composant <strong>Asset</strong>. <code>absolute_url('/x')</code> transforme un <strong>chemin en URL absolue</strong>.</li>
+<li><strong><code>{{ render(controller('App\\Controller\\X::method', {…})) }}</code></strong> : <strong>incorpore la sortie d'un contrôleur</strong> dans un template (sous-requête). Utile pour un <strong>bloc dynamique autonome</strong> réutilisable (ex. « 5 derniers articles »). <strong><code>render_esi()</code> / <code>render_hinclude()</code></strong> ➕ : idem via <strong>ESI/hinclude</strong> → une stratégie de <strong>cache par fragment</strong> (Varnish) — se verra en HTTP Caching.</li>
+<li><strong>Traduction</strong> : <code>{{ 'app.hello'|trans }}</code>, <code>{% trans %}</code> (fiche Misc).</li>
+<li>➕ <code>is_granted('ROLE_ADMIN')</code>, <code>csrf_token('id')</code>, <code>form_*</code>, <code>app.*</code>, <code>t()</code>, <code>importmap()</code>, <code>encore_entry_*</code>, <code>absolute_url</code>, <code>link()</code>…</li>
+</ul>
+<h2 id="8-divers">8. Divers<a href="#8-divers" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Extension de fichiers : <code>nom.format.twig</code> (<code>index.html.twig</code>, <code>data.json.twig</code>) — le format sert à choisir la stratégie d'échappement.</li>
+<li>Twig <strong>compile</strong> les templates en classes PHP (cache dans <code>var/cache</code>) → performances.</li>
+<li>Erreur classique : on ne peut pas mettre du PHP dans Twig.</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Source : <code>templates.rst</code>.)</em></p>
+<ul>
+<li>🧪 ⚠️ <strong>Héritage (<code>extends</code>)</strong> : un template enfant <strong>ne peut pas</strong> définir de contenu <strong>hors d'un <code>{% block %}</code></strong> → <code>SyntaxError</code> (seuls les blocs sont autorisés à côté de l'<code>extends</code>).</li>
+<li><strong>Contrôleurs embarqués</strong> (<code>render(controller(...))</code>) : chaque embed = <strong>sous-requête</strong> + rendu de templates → impact perf si on en embarque beaucoup → mettre le fragment en cache (<strong>ESI</strong>). Pour des « blocs d'UI réutilisables », la doc préfère les <strong>Twig Components</strong> ; l'embed reste pertinent quand on veut vraiment une sous-requête (ex. cache ESI séparé).</li>
+<li><strong>hinclude.js</strong> (contenu asynchrone) : technique <strong>legacy</strong> (préférer les <em>Live Components</em>) ; avec <code>controller()</code> il faut configurer l'option <strong><code>framework.fragments.path</code></strong>.</li>
+<li><strong>Namespaces de templates</strong> : un même namespace Twig peut avoir <strong>plusieurs dossiers</strong> ; l'<strong>ordre</strong> d'ajout compte (Twig cherche dans le premier chemin défini d'abord).</li>
+<li><code>String</code> (composant) : <code>InflectorInterface</code> disponible pour écrire son propre inflector.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Une extension Twig peut aussi enregistrer des <strong>variables globales</strong> (en plus de filtres/fonctions). Les templates de bundles se <strong>surchargent</strong> (<code>templates/bundles/&lt;Bundle&gt;/…</code>).</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Pourquoi Twig plutôt que du HTML+PHP ? → <strong>échappement automatique</strong> (XSS).</li>
+<li><code>{{ description|raw }}</code> suffit-il pour afficher du HTML utilisateur en sécurité ? → <strong>Non</strong> : il faut <strong>assainir</strong> (HtmlSanitizer).</li>
+<li>Interpolation en Twig ? → <code>&quot;Hello #{name}&quot;</code>, guillemets <strong>doubles</strong> seulement.</li>
+<li><code>for … else</code> existe-t-il ? → <strong>Oui</strong> (<code>else</code> = liste vide).</li>
+<li><code>loop.index</code> commence à ? → <strong>1</strong> (<code>loop.index0</code> à 0).</li>
+<li>Comment appeler le contenu d'un bloc parent ? → <strong><code>{{ parent() }}</code></strong>.</li>
+<li>Comment définir une globale Twig ? → <code>twig.globals</code> dans la config, ou une <strong>extension</strong> (<code>GlobalsInterface</code>).</li>
+<li><code>path()</code> vs <code>url()</code> ? → chemin absolu vs URL absolue.</li>
+<li>Comment afficher <strong>toutes</strong> les variables d'un template ? → <code>{{ dump() }}</code> sans argument.</li>
+<li>Quelles sont les 2 fonctions globales ajoutées par VarDumper ? → <strong><code>dump()</code></strong> et <strong><code>dd()</code></strong>.</li>
+<li>Comment créer un filtre ? → une <strong>extension Twig</strong> avec <code>getFilters()</code> renvoyant des <code>TwigFilter</code> (nom + callable).</li>
+<li><code>include ... only</code> ? → n'envoie <strong>aucune</strong> variable du contexte, seulement celles de <code>with</code>.</li>
+<li>Intégrer la sortie d'un autre contrôleur dans un template ? → <strong><code>render(controller(...))</code></strong>.</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/05-routing/">← Routing</a>            <a class="btn primary" href="../../quiz/06-twig/">🧠 Passer le quiz</a>            <a href="../../fiches/07-forms/">Forms →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz — Templating with Twig</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><section class="container quiz-wrap">
+    <div class="quiz-head">
+        <div>
+                            <p class="crumb"><a href="../../fiches/06-twig/">← Fiche 06</a></p>
+                <h1>Quiz : Templating with Twig</h1>
+                    </div>
+        <div id="timer" class="timer" hidden></div>
+    </div>
+    <div id="quiz-root"></div>
+</section>
+<script id="quiz-data" type="application/json">{"mode":"training","key":"06-twig","questions":[{"id":"06-twig-1","theme":"06-twig","type":"tf","question":"Twig échappe automatiquement les variables affichées avec `{{ }}` (autoescape HTML).","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Pour afficher du HTML brut : `|raw` (à utiliser avec précaution)."},{"id":"06-twig-2","theme":"06-twig","type":"tf","question":"Dans un template qui `{% extends %}` un autre, on peut écrire du HTML en dehors de tout `{% block %}`.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Contenu hors bloc dans un template enfant → `SyntaxError`."},{"id":"06-twig-3","theme":"06-twig","type":"tf","question":"La balise `{% trans %}` applique l'échappement automatique comme le filtre `|trans`.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Avec la balise, l'auto-escaping n'est **pas** appliqué (différence majeure avec le filtre)."},{"id":"06-twig-4","theme":"06-twig","type":"single","question":"Quelle syntaxe Twig génère une URL à partir d'un nom de route ?","code":null,"choices":["`{{ path('home') }}`","`{{ route('home') }}`","`{{ url_for('home') }}`","`{{ link('home') }}`"],"answers":[0],"explanation":"`path()` = chemin relatif ; `url()` = URL absolue."},{"id":"06-twig-5","theme":"06-twig","type":"single","question":"Quel délimiteur sert à exécuter de la logique (boucle, condition) ?","code":null,"choices":["`{% … %}`","`{{ … }}`","`{# … #}`","`\u003C?twig … ?\u003E`"],"answers":[0],"explanation":"`{{ }}` affiche, `{% %}` exécute, `{# #}` commente."},{"id":"06-twig-6","theme":"06-twig","type":"single","question":"Comment appeler le contenu du bloc parent dans un bloc enfant ?","code":null,"choices":["`{{ parent() }}`","`{{ super() }}`","`{% parent %}`","`{{ block.parent }}`"],"answers":[0],"explanation":"`parent()` renvoie le contenu du bloc du template parent."},{"id":"06-twig-7","theme":"06-twig","type":"single","question":"Quelle variable globale Twig donne accès à l'utilisateur connecté ?","code":null,"choices":["`app.user`","`user`","`security.user`","`app.security.user`"],"answers":[0],"explanation":"`app` est l'objet `AppVariable` : `app.user`, `app.request`, `app.session`, `app.environment`, `app.debug`…"},{"id":"06-twig-8","theme":"06-twig","type":"single","question":"Quel filtre échappe explicitement une variable pour un contexte JavaScript ?","code":null,"choices":["`|escape('js')`","`|js`","`|json`","`|script`"],"answers":[0],"explanation":"`|e('js')` ; stratégies : html, js, css, url, html_attr."},{"id":"06-twig-9","theme":"06-twig","type":"multiple","question":"Lesquelles de ces fonctions\/tags sont ajoutés par le TwigBridge de Symfony ?","code":null,"choices":["`path()`","`asset()`","`render()`","`for`"],"answers":[0,1,2],"explanation":"`for` est natif à Twig."},{"id":"06-twig-10","theme":"06-twig","type":"multiple","question":"Comment inclure un autre template ?","code":null,"choices":["`{% include 'a.html.twig' %}`","`{{ include('a.html.twig') }}`","`{% import 'a.html.twig' %}` pour importer des macros","`{% require 'a.html.twig' %}`"],"answers":[0,1,2],"explanation":"`import` charge des macros, ce n'est pas un include de rendu ; `require` n'existe pas."},{"id":"06-twig-11","theme":"06-twig","type":"multiple","question":"Quelles affirmations sur les contrôleurs embarqués (`render(controller(...))`) sont vraies ?","code":null,"choices":["Ils créent une sous-requête","Ils peuvent avoir un impact perf s'ils sont nombreux","Ils sont l'unique moyen d'utiliser ESI","Ils sont insensibles au cache"],"answers":[0,1],"explanation":"ESI passe par `render_esi`. Les Twig Components sont préférés pour les blocs d'UI réutilisables."},{"id":"06-twig-12","theme":"06-twig","type":"multiple","question":"Quels types de tags Twig sont valides ?","code":null,"choices":["`{% set %}`","`{% if %}`","`{% macro %}`","`{% loop %}`"],"answers":[0,1,2],"explanation":"La boucle s'écrit `{% for %}`."}]}</script>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/quiz.js"></script>
+</body>
+</html>

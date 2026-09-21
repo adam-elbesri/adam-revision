@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Miscellaneous (partie 2) — Fiche 15</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 15</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-mime-composant-symfonymime-">1. Mime (composant symfony/mime) 🧪</a></li>
+                            <li class="l2"><a href="#2-mailer-composant-symfonymailer-">2. Mailer (composant symfony/mailer) 🧪</a></li>
+                            <li class="l2"><a href="#3-filesystem-composant-symfonyfilesystem-">3. Filesystem (composant symfony/filesystem) 🧪</a></li>
+                            <li class="l2"><a href="#4-finder-composant-symfonyfinder-">4. Finder (composant symfony/finder) 🧪</a></li>
+                            <li class="l2"><a href="#5-lock-composant-symfonylock-">5. Lock (composant symfony/lock) 🧪</a></li>
+                            <li class="l2"><a href="#6-profiler--data-collectors-personnalisés-">6. Profiler &amp; data collectors personnalisés 🧪</a></li>
+                            <li class="l2"><a href="#7-internationalisation-i18n--localisation-l10n-">7. Internationalisation (i18n) &amp; localisation (l10n) 🧪</a></li>
+                            <li class="l3"><a href="#composant-intl-symfonyintl-basé-sur-icu-indépendant-de-lextension-intl">Composant Intl (symfony/intl, basé sur ICU, indépendant de l&#039;extension intl)</a></li>
+                            <li class="l3"><a href="#traduction-composant-translation">Traduction (composant Translation)</a></li>
+                            <li class="l2"><a href="#8-runtime-composant-symfonyruntime-">8. Runtime (composant symfony/runtime) 🧪</a></li>
+                            <li class="l2"><a href="#9-clock-composant-symfonyclock-">9. Clock (composant symfony/clock) 🧪</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#mailer">Mailer</a></li>
+                            <li class="l3"><a href="#filesystem">Filesystem</a></li>
+                            <li class="l3"><a href="#finder">Finder</a></li>
+                            <li class="l3"><a href="#lock">Lock</a></li>
+                            <li class="l3"><a href="#traduction--i18n">Traduction / i18n</a></li>
+                            <li class="l3"><a href="#runtime-clock">Runtime, Clock</a></li>
+                            <li class="l3"><a href="#profiler--data-collectors">Profiler &amp; data collectors</a></li>
+                            <li class="l3"><a href="#autres-composants-notes-complément-">Autres composants (notes, complément ➕)</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/15-miscellaneous-part2/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 15 — Miscellaneous (partie 2)</h1>
+<blockquote>
+<p>Note : le nombre de questions par thème est <strong>aléatoire</strong>, mais chaque thème du programme peut tomber ; <strong>maîtriser les autres chapitres d'abord</strong>, garder Misc pour la fin. Le <strong>Fast Track</strong> (tutoriel officiel) aide à réviser. L'examen <strong>ne cherche pas à piéger</strong> : les noms de méthodes Symfony sont <strong>explicites</strong> (on peut souvent les déduire).</p>
+</blockquote>
+<hr />
+<h2 id="1-mime-composant-symfonymime-">1. Mime (composant <code>symfony/mime</code>) 🧪<a href="#1-mime-composant-symfonymime-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Créer et formater des e-mails</strong> : contenu texte/HTML, images intégrées, pièces jointes, en-têtes. Le composant Mailer les <strong>envoie</strong> ; le composant Mime les <strong>construit</strong>.</li>
+</ul>
+<pre><code class="language-php">use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Address;
+
+$email = (new Email())
+    -&gt;from(new Address('fabien@example.com', 'Fabien'))     // ou 'fabien@example.com'
+    -&gt;to('you@example.com')-&gt;cc('cc@…')-&gt;bcc('bcc@…')-&gt;replyTo('reply@…')   // ⚠️ replyTo ≠ from
+    -&gt;priority(Email::PRIORITY_HIGH)
+    -&gt;subject('Hello')
+    -&gt;text('Plain text version')          // texte brut
+    -&gt;html('&lt;p&gt;HTML version&lt;/p&gt;');        // HTML
+</code></pre>
+<ul>
+<li>🧪 <strong>Bonne pratique : fournir texte ET HTML</strong> (<code>multipart/alternative</code>) : certains clients (et anti-spam) l'exigent ; le texte sert aussi à l'aperçu de la boîte de réception. Ce n'est <strong>pas obligatoire</strong> d'envoyer les deux.</li>
+<li>Sous le capot : un <code>Message</code> = <strong><code>Headers</code></strong> + <strong>body</strong> (<code>TextPart</code>, <code>DataPart</code>, <code>AlternativePart</code>, <code>MixedPart</code>, <code>RelatedPart</code>). Le <strong>sujet est un en-tête</strong> ; <code>Headers::addMailboxListHeader('From', [...])</code>, <code>addTextHeader</code>, <code>addDateHeader</code>.</li>
+<li><strong>Pièces jointes/images</strong> : <code>-&gt;attachFromPath('/path/file.pdf', 'nom.pdf', 'application/pdf')</code> ; <strong><code>-&gt;addPart(new DataPart(fopen(...), 'logo', 'image/png'))</code></strong> ou <strong><code>-&gt;embed(fopen(...), 'logo', 'image/png')</code></strong> / <code>embedFromPath()</code> puis dans le HTML <code>&lt;img src=&quot;cid:logo&quot;&gt;</code> (<strong>image en ligne</strong>, pas de téléchargement externe ; une image intégrée n'est référencée qu'une fois).</li>
+<li><strong>E-mails Twig</strong> : <strong><code>Symfony\Bridge\Twig\Mime\TemplatedEmail</code></strong> : <code>-&gt;htmlTemplate('emails/signup.html.twig')</code>, <code>-&gt;textTemplate('emails/signup.txt.twig')</code>, <strong><code>-&gt;context([...])</code></strong> (<strong>un seul contexte pour les 2 templates</strong>). Extensions Twig : <code>inline_css</code> (CSS inline), <strong>Inky</strong> (<code>inky_to_html</code>, e-mails <strong>responsive</strong>), <code>markdown_to_html</code>.</li>
+<li><strong>Types MIME</strong> (<code>MimeTypes::getDefault()</code>) : <code>-&gt;getExtensions('application/javascript')</code> (type → extensions), <code>-&gt;getMimeTypes('js')</code> (extension → types), <strong><code>-&gt;guessMimeType($path)</code></strong> : 🧪 <strong>devine à partir du CONTENU du fichier</strong> (pas de l'extension) via des <em>guessers</em> (<code>FileinfoMimeTypeGuesser</code>, <code>FileBinaryMimeTypeGuesser</code>) — ⚠️ <strong>non fiable pour la sécurité</strong> (un fichier peut être forgé) → pour de la vraie sécurité d'upload, isoler/scanner.</li>
+<li><strong>Formulaire multipart avec HttpClient</strong> : <code>new FormDataPart(['field' =&gt; 'v', 'file' =&gt; DataPart::fromPath('/x.pdf')])</code> puis <code>$client-&gt;request('POST', $url, ['headers' =&gt; $formData-&gt;getPreparedHeaders()-&gt;toArray(), 'body' =&gt; $formData-&gt;bodyToIterable()])</code> — <strong><code>bodyToIterable()</code></strong> envoie <strong>par morceaux</strong> (chunk) sans charger tout le fichier en mémoire.</li>
+<li>Signature/chiffrement (S/MIME, PGP) : existent (➕ <code>SMimeSigner</code>, <code>DkimSigner</code>).</li>
+</ul>
+<h2 id="2-mailer-composant-symfonymailer-">2. Mailer (composant <code>symfony/mailer</code>) 🧪<a href="#2-mailer-composant-symfonymailer-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Envoyer</strong> les e-mails (remplace <strong>SwiftMailer</strong>) ; sécurisé, extensible. Injecter <strong><code>MailerInterface</code></strong> → <strong><code>$mailer-&gt;send($email)</code></strong>.</li>
+<li><strong>Transports</strong> : SMTP, sendmail, native, et <strong>API/SaaS</strong> via paquets indépendants : <code>symfony/amazon-mailer</code> (SES), <code>mailgun-mailer</code>, <code>postmark-mailer</code>, <code>sendgrid-mailer</code>, <code>mailjet-mailer</code>, <code>brevo-mailer</code>, <code>resend-mailer</code>… → maintenance répartie sur la communauté ; une API est préférable à SMTP pour les gros envois.</li>
+<li><strong>DSN</strong> (<code>MAILER_DSN</code> dans <code>.env</code>, format URL, non normalisé) : <code>smtp://user:pass@smtp.example.com:587</code> ; <code>postmark+api://ID@default</code> (<code>+api</code> = API HTTP ; <code>+smtp</code> = SMTP) ; <code>sendmail://default</code> ; <strong><code>null://null</code></strong> (pour dev/test : ignore).
+<ul>
+<li><strong>Fonctions de DSN</strong> : <strong><code>failover(dsn1 dsn2)</code></strong> (⚠️ séparateur : <strong>espace</strong>) → bascule sur le suivant si le 1ᵉʳ échoue ; <strong><code>roundrobin(dsn1 dsn2)</code></strong> → répartition de charge.</li>
+</ul>
+</li>
+<li>Config : <code>config/packages/mailer.yaml</code> → <code>framework.mailer.dsn: '%env(MAILER_DSN)%'</code> (⚠️ l'intervenant dit <code>mailer.yaml</code>).</li>
+<li><strong>Asynchrone</strong> : via <strong>Messenger</strong> (<code>SendEmailMessage</code> routé vers un transport async). Test : <code>assertEmailCount()</code>, <code>assertQueuedEmailCount()</code>.</li>
+<li>➕ <code>Envelope</code> (expéditeur/destinataires SMTP ≠ en-têtes), <code>MailerEnvelopeListener</code>, événements <code>MessageEvent</code>.</li>
+</ul>
+<h2 id="3-filesystem-composant-symfonyfilesystem-">3. Filesystem (composant <code>symfony/filesystem</code>) 🧪<a href="#3-filesystem-composant-symfonyfilesystem-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Philosophie</strong> (à retenir pour deviner les réponses) : <strong>combler les manques de PHP</strong> (opérations natives absentes, complexes ou non portables), <strong>pas</strong> couvrir tous les cas. Comportement <strong>identique sous Windows/Linux/macOS</strong>. Question type : « cette méthode existe-t-elle ? » → si PHP la fait déjà en une ligne, elle est <strong>probablement absente</strong>.</li>
+<li>Classe <code>Filesystem</code> :
+<ul>
+<li><strong><code>mkdir($dirs, $mode = 0777)</code></strong> : <strong>récursif</strong> (crée tous les niveaux : <code>/a/b/c</code>) — PHP nu ne crée qu'un niveau sans <code>recursive: true</code> ;</li>
+<li><code>exists()</code>, <code>copy()</code>, <code>touch()</code>, <strong><code>remove()</code></strong> (fichier/dossier, récursif), <code>chmod()</code>, <code>chown()</code>, <code>chgrp()</code>, <strong><code>rename()</code></strong>, <code>symlink()</code>, <code>hardlink()</code>, <code>tempnam()</code>, <code>dumpFile()</code> (<strong>écriture atomique</strong>), <code>appendToFile()</code>, ➕ <code>readFile()</code> (7.1) ;</li>
+<li><strong><code>readlink($path, $canonicalize = false)</code></strong> : lien symbolique. <code>false</code> → renvoie <strong>uniquement la cible suivante</strong> (un lien peut pointer un autre lien) ; <code>true</code> → <strong>la cible finale</strong> ;</li>
+<li><strong><code>makePathRelative($end, $start)</code></strong> : calcule le <strong>chemin relatif</strong> entre deux dossiers ;</li>
+<li><strong><code>mirror($origin, $target)</code></strong> : <strong>copie récursive d'un dossier</strong> (miroir : le contenu est répliqué, <strong>pas déplacé</strong> — il n'existe pas de « move directory » natif, on utilise <code>rename</code>).</li>
+</ul>
+</li>
+<li><strong><code>Path</code></strong> (méthodes <strong>statiques</strong>) : <code>Path::canonicalize()</code>, <code>Path::join()</code>, <code>Path::getDirectory()</code>, <code>Path::isAbsolute()</code>/<code>isRelative()</code>, <code>Path::makeRelative()</code>, <code>Path::getExtension()</code>, <code>Path::getHomeDirectory()</code>… — normalise <code>/</code> et <code>\</code>.</li>
+<li>⚠️ Comportements PHP : <code>rmdir</code> d'un dossier non vide échoue (le composant gère la récursion) ; le composant lève <strong><code>IOException</code></strong> (<code>IOExceptionInterface</code>).</li>
+</ul>
+<h2 id="4-finder-composant-symfonyfinder-">4. Finder (composant <code>symfony/finder</code>) 🧪<a href="#4-finder-composant-symfonyfinder-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Rechercher des fichiers/dossiers</strong> avec une <strong>API fluide</strong> (chaînage de méthodes, <em>fluent interface</em>) ; <strong>local</strong>, <strong>distant</strong> (flux <code>ftp://</code>…), <strong>archives</strong> (<code>phar://</code>). Retourne un <strong>itérateur de <code>SplFileInfo</code></strong> (<code>getRealPath()</code>, <code>getRelativePathname()</code>, <code>getContents()</code>, <code>getFilename()</code>…) ; le <code>Finder</code> est <strong><code>Countable</code></strong>.</li>
+</ul>
+<pre><code class="language-php">$finder = new Finder();                        // 🧪 nouvelle instance par recherche : le Finder est STATEFUL (garde ses critères)
+$finder-&gt;files()-&gt;in([__DIR__.'/src', __DIR__.'/tests'])
+       -&gt;name('*.php')-&gt;notName('*Test.php')
+       -&gt;path('Controller')-&gt;notPath('vendor')
+       -&gt;contains('Lorem')-&gt;depth('&lt; 3')-&gt;size('&gt;= 1K')-&gt;date('since yesterday')
+       -&gt;exclude('var')-&gt;ignoreDotFiles(false)-&gt;ignoreVCS(false)-&gt;ignoreVCSIgnored(true)
+       -&gt;filter(fn (\SplFileInfo $f) =&gt; $f-&gt;isReadable())
+       -&gt;sortByName();                          // sortByType(), sortByModifiedTime(), reverseSorting()
+foreach ($finder as $file) { … }
+</code></pre>
+<ul>
+<li><code>files()</code> / <code>directories()</code> ; <code>in()</code> (<strong>obligatoire</strong>) ; <code>name()</code> (glob <code>*</code> ou regex), <code>notName()</code>, <code>path()</code>, <code>notPath()</code>, <code>contains()</code>, <code>notContains()</code>, <strong><code>depth('&lt; 3')</code></strong>, <strong><code>size('&gt;= 1.5K')</code></strong>, <strong><code>date('until 2 days ago')</code></strong>, <code>exclude()</code>, <code>ignoreDotFiles()</code>, <strong><code>ignoreVCS()</code></strong>, <strong><code>ignoreVCSIgnored()</code></strong> (respecte <code>.gitignore</code>), <strong><code>ignoreUnreadableDirs()</code></strong>, <code>followLinks()</code>, <strong><code>filter(closure)</code></strong>, <code>sort*()</code>.</li>
+<li><strong>Ne pas réutiliser</strong> une instance de Finder pour plusieurs recherches.</li>
+</ul>
+<h2 id="5-lock-composant-symfonylock-">5. Lock (composant <code>symfony/lock</code>) 🧪<a href="#5-lock-composant-symfonylock-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Verrous</strong> pour éviter l'<strong>exécution concurrente d'une section critique</strong> (<strong>race conditions</strong>) : cron, workers, ressources partagées. Cas particulier des <strong>sémaphores</strong>.</li>
+</ul>
+<pre><code class="language-php">$factory = new LockFactory(new SemaphoreStore());       // ou service LockFactory injecté (config framework.lock)
+$lock = $factory-&gt;createLock('pdf-invoice-generation', ttl: 30);
+if ($lock-&gt;acquire()) {                                  // acquire(false) NON bloquant (défaut) ; acquire(true) BLOQUANT (attend)
+    try { /* section critique */ $lock-&gt;refresh(); }     // refresh() : prolonge le TTL
+    finally { $lock-&gt;release(); }                        // ← finally : toujours libéré
+}
+</code></pre>
+<ul>
+<li>🧪 <strong>Affirmations vraies</strong> (quiz) : <strong>évite</strong> l'exécution concurrente ; <strong>supporte l'expiration</strong> (TTL) ; gère <strong>verrous exclusifs ET partagés</strong> (<code>acquireRead()</code> : <strong>plusieurs lecteurs, un seul écrivain</strong>) ; supporte <strong>bloquant / non bloquant</strong>. <strong>Ne nécessite pas Redis</strong> (stores multiples).</li>
+<li><strong>Stores</strong> : <strong><code>flock</code></strong> (fichiers, local), <code>semaphore</code>, <code>redis</code>, <code>memcached</code>, <code>pdo</code>, <code>doctrine_dbal</code>, <code>mongodb</code>, <code>zookeeper</code>, <code>in-memory</code>, <code>combined</code> ; certains sont <strong>locaux</strong>, d'autres <strong>distants</strong> ; <strong>avec/sans expiration</strong> natives (émulée sinon) ; choisir selon besoin/stack. Config : <code>LOCK_DSN</code> (<code>flock</code>, <code>redis://…</code>).</li>
+<li>Console : <strong><code>LockableTrait</code></strong> (fiche 12).</li>
+</ul>
+<h2 id="6-profiler--data-collectors-personnalisés-">6. Profiler &amp; data collectors personnalisés 🧪<a href="#6-profiler--data-collectors-personnalisés-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Profiler</strong> (<strong>WebProfilerBundle</strong>) : outil <strong>de développement seulement</strong> — inspecte requêtes, réponses, logs, SQL, cache, sécurité (voters), événements, mails ; <strong>Web Debug Toolbar</strong> = aperçu rapide en bas de page.</li>
+<li><strong>Data collector</strong> : classe qui <strong>collecte les données</strong> d'une requête ; étend <strong><code>AbstractDataCollector</code></strong> (<code>Symfony\Bundle\FrameworkBundle\DataCollector\AbstractDataCollector</code>).
+<ul>
+<li>Méthode <strong><code>collect(Request $request, Response $response, ?\Throwable $exception = null): void</code></strong> — 🧪 (le quiz : « quelle méthode collecte la donnée ? » → <strong><code>collect</code></strong>) ; appelée <strong>à la fin de la requête</strong> ; on remplit <strong><code>$this-&gt;data</code></strong> (<strong>tableau associatif</strong>).</li>
+<li>🧪 <code>$this-&gt;data</code> est <strong>sérialisé et stocké</strong> dans <code>var/cache/{env}/profiler</code> : y mettre des <strong>valeurs légères</strong> (scalaires : <code>string</code>, <code>int</code>, <code>float</code>, <code>bool</code>, <code>null</code>, tableaux) — <strong>pas</strong> d'objets lourds/de ressources.</li>
+<li>On <strong>expose des méthodes publiques</strong> (<code>getMethod()</code>, <code>getAcceptableContentTypes()</code>) consommées par le <strong>template</strong> et par les <strong>tests</strong> (<code>$client-&gt;getProfile()-&gt;getCollector('request')</code>).</li>
+<li><code>reset()</code> ➕ ; <strong><code>static getTemplate(): ?string</code></strong> (renvoie le template du panneau ; utilisé pour le tag).</li>
+<li>Le service est <strong>autoconfiguré</strong> avec le tag <strong><code>data_collector</code></strong> (options : <strong><code>template</code></strong>, <strong><code>id</code></strong>, <strong><code>priority</code></strong> — plus grand = affiché plus tôt ; défaut : à la fin).</li>
+</ul>
+</li>
+<li><strong>Template de panneau</strong> : étend <strong><code>@WebProfiler/Profiler/layout.html.twig</code></strong> ; blocs Twig : <strong><code>toolbar</code></strong> (avec <code>icon</code>/<code>text</code>), <strong><code>head</code></strong> (CSS/JS custom), <strong><code>menu</code></strong> (entrée du menu gauche), <strong><code>panel</code></strong> (contenu affiché après clic) ; la variable <strong><code>collector</code></strong> = l'instance du data collector.</li>
+<li><strong>Injection de la toolbar</strong> : listener sur <strong><code>kernel.response</code></strong> ; injectée <strong>seulement si</strong> la réponse est du <strong>HTML</strong> (pas JSON) <strong>et contient <code>&lt;/body&gt;</code></strong>. (Sans balise fermante <code>body</code>, pas de toolbar.)</li>
+</ul>
+<h2 id="7-internationalisation-i18n--localisation-l10n-">7. Internationalisation (i18n) &amp; localisation (l10n) 🧪<a href="#7-internationalisation-i18n--localisation-l10n-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<h3 id="composant-intl-symfonyintl-basé-sur-icu-indépendant-de-lextension-intl">Composant Intl (<code>symfony/intl</code>, basé sur <strong>ICU</strong>, indépendant de l'extension <code>intl</code>)<a href="#composant-intl-symfonyintl-basé-sur-icu-indépendant-de-lextension-intl" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Classes statiques : <strong><code>Languages</code></strong> (<code>getName('fr')</code>, <strong><code>getAlpha3Name('fr')</code></strong>, <code>getAlpha3Code()</code>), <strong><code>Countries</code></strong> (<code>getName('FR', 'fr')</code>, <code>getAlpha3Code</code>…), <strong><code>Currencies</code></strong> (<code>getName('EUR')</code>, <code>getSymbol</code>), <strong><code>Locales</code></strong>, <strong><code>Timezones</code></strong>, <code>Scripts</code>. 🧪 Codes <strong>ISO alpha-2</strong> (2 lettres) et <strong>alpha-3</strong> (3 lettres) → le nom de méthode contient explicitement <code>Alpha3</code> (Symfony est <strong>explicite</strong> : on peut deviner).</li>
+<li>Les <strong>noms dépendent de la locale</strong> courante (<code>Countries::getName('FR')</code> → « France » en <code>fr</code>, « French » en <code>en</code>…). Les listes de pays des <code>CountryType</code> (formulaires) viennent d'ici.</li>
+<li><strong>Formats de locale</strong> : <code>fr</code> (langue), <code>fr_FR</code> (langue + région), <code>fr_CA</code>… ; ne pas confondre avec les codes pays.</li>
+</ul>
+<h3 id="traduction-composant-translation">Traduction (composant Translation)<a href="#traduction-composant-translation" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong><code>TranslatorInterface::trans($id, $parameters = [], $domain = null, $locale = null)</code></strong> (interface de <code>Symfony\Contracts\Translation</code>) — injectée dans un service/contrôleur : <code>$translator-&gt;trans('user.greet', ['%name%' =&gt; 'Fabien'])</code>.</li>
+<li>🧪 <strong>Un contrôleur est un <em>callable</em></strong> (<code>App\Controller\FooController::__invoke</code>), pas une classe.</li>
+<li><strong>ICU Message Format</strong> (standard, pas propre à Symfony) : messages dans un domaine <strong>suffixé <code>+intl-icu</code></strong> (<code>messages+intl-icu.fr.yaml</code>) ; <strong>pluriel</strong> : <code>{count, plural, =0 {There are no apples} =1 {There is one apple} other {There are # apples}}</code> ; aussi <code>select</code>, <code>selectordinal</code>, <code>date</code>, <code>time</code>, <code>number</code> (à connaître comme catégories de formatters). ⚠️ Sans le suffixe <code>+intl-icu</code> dans le nom de domaine, le message est traité comme du texte normal.</li>
+<li><strong>Twig</strong> : filtre <strong><code>{{ 'apple_count'|trans({count: 45}) }}</code></strong> (✅ recommandé) vs tag <code>{% trans with {...} %}apple_count{% endtrans %}</code> ; l'intervenant : <strong><code>{{ ... }}</code> pour afficher</strong>, <code>{% ... %}</code> pour la logique (sémantique). Aussi <code>{{ t('key')|trans }}</code>.</li>
+<li><strong>Formats localisés (Twig Intl extra)</strong> : <code>format_date</code>, <code>format_datetime</code>, <code>format_time</code>, <code>format_number</code>, <code>format_currency</code> (séparateur des milliers/décimal et position de la devise selon la locale : FR « 1 234,56 € » / US « $1,234.56 »).</li>
+<li>Config : <code>framework.default_locale</code>, <code>framework.translator.fallbacks</code>, <code>default_path</code> ; fichiers <code>translations/domaine.locale.format</code>.</li>
+</ul>
+<h2 id="8-runtime-composant-symfonyruntime-">8. Runtime (composant <code>symfony/runtime</code>) 🧪<a href="#8-runtime-composant-symfonyruntime-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Objectif</strong> : <strong>découpler la logique de démarrage (bootstrap) de l'état global</strong> (<code>$_SERVER</code>, <code>$_ENV</code>, <code>$argv</code>…) pour <strong>supporter plusieurs runtimes PHP</strong> : <strong>FPM/Apache</strong>, <strong>FrankenPHP (worker)</strong>, <strong>Swoole</strong>, <strong>RoadRunner</strong>, <strong>ReactPHP</strong>, <strong>PHP-PM</strong>, CLI… <strong>Le même code</strong> s'exécute partout ; on peut aussi retourner « un <code>Kernel</code>, une <code>Response</code>, une <code>Command</code>, une <code>Application</code> » simplement.</li>
+<li><strong><code>public/index.php</code> moderne</strong> :</li>
+</ul>
+<pre><code class="language-php">use App\Kernel;
+require_once dirname(__DIR__).'/vendor/autoload_runtime.php';   // 🧪 remplace autoload.php (fichier généré par Composer/Runtime)
+return function (array $context) {                                // $context = $_SERVER + $_ENV
+    return new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);
+};
+</code></pre>
+<ul>
+<li><strong><code>vendor/autoload_runtime.php</code></strong> (généré) enrobe <code>autoload.php</code> ; <strong><code>bin/console</code></strong> retourne aussi un callable qui reçoit <code>array $context</code> et retourne <code>new Application($kernel)</code>.</li>
+<li><strong>Arguments injectables</strong> dans le callable (résolus par un <strong><code>ArgumentResolver</code></strong> selon le <strong>type/nom</strong>) : <code>Request</code>, <code>InputInterface</code>, <code>OutputInterface</code>, <code>Command</code>, <code>Application</code>, <code>array $context</code> (variables serveur/env), <code>array $argv</code>, <code>array $request</code> (get/post/cookies/files/server)… <strong>Valeurs retournables</strong> (interprétées par un <strong><code>Runner</code></strong> : <code>RunnerInterface::run()</code>) : <code>HttpKernelInterface</code>, <code>Response</code>, <code>Application</code>, <code>Command</code>, <code>callable</code>, <code>RunnerInterface</code>.</li>
+<li>Mode <strong>worker</strong> (FrankenPHP) : le process reste vivant entre les requêtes → le Kernel doit <strong>remettre à zéro l'état</strong> (<code>reset()</code>/<code>ResetInterface</code>) entre deux requêtes.</li>
+<li>Config : <code>composer.json</code> → <code>extra.runtime</code> ; variable <code>APP_RUNTIME</code>. Charge aussi <strong>Dotenv</strong> (le <code>.env</code>).</li>
+</ul>
+<h2 id="9-clock-composant-symfonyclock-">9. Clock (composant <code>symfony/clock</code>) 🧪<a href="#9-clock-composant-symfonyclock-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Découpler l'application de l'horloge système</strong> pour la <strong>testabilité</strong> (les tests doivent être <strong>déterministes</strong>) : ne plus appeler <code>new \DateTimeImmutable()</code>/<code>time()</code> directement.</li>
+<li><strong><code>Psr\Clock\ClockInterface</code></strong> (<strong>PSR-20</strong>) : <strong>une seule méthode <code>now(): \DateTimeImmutable</code></strong> (⚠️ <strong><code>DateTimeImmutable</code></strong>, pas <code>DateTime</code>/<code>DateTimeInterface</code> : « DateTime, c'est le mal » — l'intervenant). <strong><code>Symfony\Component\Clock\ClockInterface</code></strong> <strong>étend</strong> PSR-20 et ajoute <strong><code>sleep(float|int $seconds)</code></strong> et <strong><code>withTimeZone($tz)</code></strong> (horloges immuables par fuseau).</li>
+<li>Utilisation : injecter <strong><code>ClockInterface</code></strong> (autowiring) ; ou <strong><code>ClockAwareTrait</code></strong> (<code>use ClockAwareTrait;</code> → <code>$this-&gt;clock</code>/<code>$this-&gt;now()</code>, méthode <code>setClock()</code>) ; ou la fonction/classe <strong><code>Clock::get()-&gt;now()</code></strong>, ➕ helper global <code>now()</code>.</li>
+<li>Implémentations : <strong><code>NativeClock</code></strong> (par défaut, horloge système), <strong><code>MonotonicClock</code></strong>, <strong><code>MockClock</code></strong> (temps figé/contrôlé, <code>sleep()</code> <strong>n'attend pas</strong> : avance l'horloge instantanément) ; ➕ <code>DatePoint</code> (un <code>DateTimeImmutable</code> étendu).</li>
+<li><strong>Tests</strong> : trait <strong><code>ClockSensitiveTrait</code></strong> → <code>static::mockTime('2021-12-01')</code> (ou <code>MockClock</code>) ; classe de test « sensible à l'horloge ». Alternative historique : <strong><code>ClockMock</code></strong> du <strong>PHPUnit Bridge</strong> (<code>#[Group('time-sensitive')]</code>, fiche 13).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>mailer.rst</code>, <code>components/{filesystem,finder,clock,runtime,intl,semaphore}</code>, <code>lock.rst</code>, <code>translation.rst</code>, <code>reference/formats/message_format</code>, <code>profiler.rst</code>, + composants complément.)</em></p>
+<h3 id="mailer">Mailer<a href="#mailer" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ Caractères spéciaux d'URI dans le DSN (<code>: / ? # [ ] @ ! $ &amp; ' ( ) * + , ; =</code>) → <strong>encoder</strong> (<code>urlencode</code>) : <code>ses+smtp://ABC1234:abc+12/345@default</code> → <code>abc%2B12%2F345</code>. <code>ses+smtp</code> + Messenger (envoi en arrière-plan) → <strong><code>ping_threshold</code> &lt; 10</strong> (ex. 9).</li>
+<li>⚠️ <strong><code>native://default</code></strong> : si <code>php.ini</code> utilise <code>sendmail -t</code> → pas de rapport d'erreur et <strong><code>Bcc</code> non retiré</strong> → à éviter, préférer <code>sendmail://default</code>.</li>
+<li>Transports : Gmail (<code>symfony/google-mailer</code>) <strong>pour les tests seulement</strong> (2FA + <em>App Password</em>, XOAUTH2/Gmail API non supportés) ; en dev → <em>email catcher</em>. Transports API → installer aussi <code>symfony/http-client</code>. <code>&lt;provider&gt;+smtp</code> : <strong>changer le port en l'ajoutant au DSN n'est pas supporté</strong> → utiliser <code>smtp://</code>. Timeout SMTP par défaut = <code>default_socket_timeout</code> (php.ini).</li>
+<li>TLS : désactiver le TLS automatique / forcer TLS / bind IPv4-IPv6 : options valables <strong>uniquement avec <code>smtp://</code></strong> (désactiver TLS déconseillé sur Internet).</li>
+<li>🧪 Adresses : la partie locale peut contenir de l'<strong>UTF-8</strong>, <strong>sauf l'adresse expéditeur</strong> (bounces).</li>
+<li>Headers globaux : certains providers refusent <code>from</code> dans <code>headers</code>. <code>SentMessage::getMessageId()</code> renvoie l'ID <strong>final</strong> (même si le provider le change).</li>
+<li>⚠️ <strong>Signature/chiffrement</strong> : le contenu doit être <strong>entièrement rendu</strong> → pour les emails templatés (rendus par <code>MessageListener</code>), le faire dans un listener <strong><code>MessageEvent</code></strong> avec une <strong>priorité négative</strong> ; avec signature, <code>Bcc</code> est <strong>supprimé</strong> (nouvelle signature par destinataire).</li>
+<li>Async : en script longue durée avec <code>SmtpTransport</code>, <code>stop()</code> ferme la connexion. <code>DraftEmail</code> (sans To/From) <strong>ne peut pas être envoyé</strong> par le mailer. Désactiver la livraison (<code>delivery_enabled: false</code>) : avec Messenger, le message est <strong>quand même envoyé au transport Messenger</strong>.</li>
+</ul>
+<h3 id="filesystem">Filesystem<a href="#filesystem" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>La plupart des méthodes (<code>mkdir</code>, <code>exists</code>, <code>touch</code>, <code>chown</code>, <code>chgrp</code>, <code>chmod</code>, <code>remove</code>) acceptent un <strong>tableau ou <code>Traversable</code></strong>. <code>mkdir</code> <strong>ignore les dossiers existants</strong> et ses permissions dépendent de l'<strong>umask</strong> ; échec → <code>IOException</code>. <code>Path::canonicalize()</code> pour canonicaliser un chemin <strong>sans vérifier son existence</strong> (contrairement à <code>readlink</code>).</li>
+</ul>
+<h3 id="finder">Finder<a href="#finder" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ <code>Finder</code> est <strong>stateful</strong> : chaque appel modifie l'instance → <strong>cloner</strong> (<code>clone $finder</code>) après la config commune pour plusieurs recherches.</li>
+<li><code>.gitignore</code> : Git part de la <strong>racine du dépôt</strong>, Finder part du <strong>dossier de recherche</strong> → chercher depuis la racine du repo pour le même comportement. <code>sort*()</code> doit charger <strong>tous</strong> les éléments (lent sur gros volumes).</li>
+</ul>
+<h3 id="lock">Lock<a href="#lock" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 ⚠️ Le composant distingue les <strong>instances</strong> de <code>Lock</code> même pour la même ressource : <code>acquire()</code> répété sur la <strong>même instance</strong> dans le même processus ne bloque pas → chaque service injecte <strong><code>LockFactory</code></strong> et crée <strong>son propre</strong> <code>Lock</code> ; ne partager l'instance que pour coopérer (un acquiert, l'autre libère).</li>
+<li>🧪 ⚠️ <strong><code>isAcquired()</code></strong> = acquis par le <strong>processus courant</strong> seulement (pas « par n'importe qui ») → pour tester, appeler <code>acquire()</code>. Les vrais propriétaires partagent la même <strong><code>Key</code></strong>.</li>
+<li>Libération auto au destructeur (nécessite l'extension <strong>PCNTL</strong> pour les signaux) ; sérialisation d'un lock → <code>autoRelease: false</code>. Shared locks : la <em>priority policy</em> dépend du store (Redis : lecteurs prioritaires).</li>
+<li>Stores : <strong>Flock</strong> (⚠️ certains NFS ne supportent pas les locks → disque local) ; <strong>Memcached/PDO/DoctrineDbal</strong> : TTL <strong>≥ 1 s</strong> ; <strong>Semaphore</strong> store : ⚠️ systemd <code>RemoveIPC=yes</code> supprime les locks au logout d'un utilisateur non-système ; <strong>CombinedStore</strong> + <code>ConsensusStrategy</code> : cluster de <strong>≥ 3</strong> serveurs (majorité) ; Memcached : jamais derrière un LoadBalancer/DNS round-robin ; Mongo : paramètre <code>collection</code> du DSN hors spec MongoDB.</li>
+<li><strong>Semaphore</strong> (composant) : comme Lock, distingue les instances → partager l'instance de <code>createSemaphore</code> entre services.</li>
+</ul>
+<h3 id="traduction--i18n">Traduction / i18n<a href="#traduction--i18n" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Locale</strong> : langue + pays, recommandé <code>fr_FR</code> (ISO 639-1 + <code>_</code> + ISO 3166-1 alpha-2).</li>
+<li>⚠️ Balise Twig <code>{% trans %}</code> : notation <code>%var%</code> <strong>obligatoire</strong> pour les placeholders et <strong>pas d'échappement automatique</strong> (contrairement au filtre <code>|trans</code>).</li>
+<li>⚠️ Nouveau catalogue (ou bundle avec traductions) → <strong><code>cache:clear</code></strong> ; autres dossiers via <code>framework.translator.paths</code>.</li>
+<li>🧪 Locale : un listener custom doit s'exécuter <strong>avant <code>LocaleListener</code></strong> (priorité <strong>plus haute</strong> ; voir <code>debug:event kernel.request</code>) ; <code>$request-&gt;setLocale()</code> dans un contrôleur est <strong>trop tard</strong> pour le translator (→ listener, URL, ou <code>setLocale()</code> du service <code>translator</code>).</li>
+<li>Traduction manquante en locale demandée → fallback + <strong>log</strong>. <strong><code>LocaleSwitcher</code></strong> : effet limité à la <strong>requête courante</strong> (perdu après redirection) ; pseudo-localisation = dev uniquement.</li>
+<li><code>translation:extract</code> : ne trouve pas les messages hors templates (formulaires, contrôleurs) sauf <strong>objets traduisibles</strong> ou <code>trans()</code>, ni les traductions <strong>dynamiques</strong> (<code>{% set message = '...' %}{{ message|trans }}</code>).</li>
+<li>🧪 <strong>ICU MessageFormat</strong> : le <code>%</code> des placeholders (<code>%name%</code>) <strong>n'est plus valide</strong> → <code>{name}</code> ; <code>offset</code> pour la pluralisation (« You and # other people »).</li>
+<li>Intl : <code>SYMFONY_INTL_WITH_USER_ASSIGNED</code> → reconnaît <code>XK</code>, <code>XKK</code>, <code>983</code> (Kosovo).</li>
+</ul>
+<h3 id="runtime-clock">Runtime, Clock<a href="#runtime-clock" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ Runtime : avec <code>composer --no-plugins</code>, <code>autoload_runtime.php</code> <strong>n'est pas créé</strong> ; avec <code>--no-scripts</code>, Composer ≥ <strong>2.1.3</strong> requis.</li>
+<li>Clock : <code>DatePoint</code> a des types de retour plus stricts et polyfille PHP <strong>8.3</strong> (gestion d'erreurs) et <strong>8.4</strong> (microsecondes).</li>
+</ul>
+<h3 id="profiler--data-collectors">Profiler &amp; data collectors<a href="#profiler--data-collectors" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Toolbar <strong>uniquement sur réponses HTML</strong> (JSON → header <code>X-Debug-Token-Link</code>) ; pas pour <code>StreamedResponse</code> ; profils supprimés après ~2 jours ; <code>Profiler</code> autowirable.</li>
+<li>🧪 ⚠️ <strong>Data collector</strong> : <code>collect()</code> n'est appelé <strong>qu'une fois</strong> et sert à <strong>récupérer</strong> les données stockées par ton service (pas à « collecter » activement) ; le profiler <strong>sérialise</strong> les collectors → pas d'objets non sérialisables (PDO) sans <code>serialize()</code> propre. Avec autoconfigure, pris en compte au prochain refresh ; la <strong>priorité</strong> (position du panneau dans la toolbar) ne se définit qu'en config <strong>manuelle</strong> du tag.</li>
+</ul>
+<h3 id="autres-composants-notes-complément-">Autres composants (notes, complément ➕)<a href="#autres-composants-notes-complément-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>OptionsResolver</strong> : ⚠️ le callable d'une valeur dépendante doit typer son argument <strong><code>Options</code></strong> (sinon c'est le callable lui-même qui devient la valeur par défaut) ; options imbriquées : closure typée <code>OptionsResolver</code>+<code>Options</code> ; option <em>prototype</em> seulement dans une option imbriquée (tableau de tableaux) ; dépréciation déclenchée seulement si l'option est utilisée (<code>offsetGet($name, false)</code> pour ne pas la déclencher).</li>
+<li><strong>PropertyAccess</strong> : l'accès à une propriété <strong>publique</strong> est le <strong>dernier</strong> recours (getter d'abord) ; <code>__get()</code> → implémenter aussi <strong><code>__isset()</code></strong> ; <code>__call()</code> <strong>désactivé</strong> par défaut (<code>enableMagicCall</code>) ; <code>__set()</code> activé par défaut.</li>
+<li><strong>PropertyInfo</strong> : passer un <strong>nom de classe</strong> (<code>Foo::class</code>), pas un objet ; <code>framework.property_info.enabled</code>. <strong>TypeInfo</strong> : alias <code>@phpstan-type</code> avec ou sans <code>=</code> ; l'annotation PHPDoc prime sur un alias de config.</li>
+<li><strong>Uid</strong> : UUID en clé primaire déconseillé (index plus gros/lents) ; <strong>v6 et v7</strong> seuls variants évitant la fragmentation ; ULID = séquentiel mais index aussi plus gros ; ULID générés dans la même ms → partie aléatoire <strong>incrémentée</strong> (monotonie).</li>
+<li><strong>Rate limiter</strong> : <code>interval</code> = nombre + unité PHP ; vérifier via un listener <code>kernel.request</code> ; <code>reserve()</code> peut lever <code>ReserveNotSupportedException</code> (→ <code>consume()</code> + <code>wait()</code>) ; <code>TooManyRequestsHttpException</code> pose <code>Retry-After</code> ; storage custom = <code>StorageInterface</code> (<code>storage_service</code>).</li>
+<li><strong>Scheduler</strong> : <code>every()</code> ne supporte pas « Monday, Thursday » → utiliser <strong><code>RecurringMessage::cron('5 12 * * 1,4,6', …)</code></strong> ; cron <em>hashé</em> : jour du mois <strong>1–28</strong> ; <code>#[AsPeriodicTask]</code> : <code>from</code>/<code>until</code> optionnels ; en framework → <strong><code>messenger:consume</code></strong>.</li>
+<li><strong>Workflow</strong> : <code>workflow</code> → marking store <strong>multiple_state</strong> ; <code>state_machine</code> → <strong>single_state</strong> (laisser le défaut) ; ⚠️ ne pas utiliser le type Doctrine <strong><code>simple_array</code></strong> pour un marking store multiple (une seule place → stockée comme simple string, place perdue) ; événements <code>leaving</code>/<code>entering</code> déclenchés <strong>même si on reste sur la même place</strong> ; <code>getMarking()</code> initial → événement <code>entered.&lt;place_initiale&gt;</code> avec <code>Workflow::DEFAULT_INITIAL_CONTEXT</code>.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<p><strong>Mailer</strong></p>
+<ul>
+<li>Surcharger l'hôte d'un provider pour déboguer : remplacer <code>default</code> par ton hôte (<code>mailgun+https://KEY:DOMAIN@requestbin.com</code>). Callbacks de statut via <strong>webhooks</strong> (composant Webhook). Config <strong>globale</strong> (<code>from</code>, headers) plutôt que <code>-&gt;from()</code>/<code>-&gt;addTextHeader()</code> à chaque email. Contenu HTML/texte via <strong>templates Twig</strong> ; <strong>Inky</strong> recommandé (alternative plus maintenue : <strong>MJML</strong>).</li>
+<li>Signature : OpenSSL → option <code>-addtrust emailProtection</code> ; <code>SMimeSigner</code> accepte des certificats intermédiaires et des options bitwise (<code>openssl_pkcs7_sign</code>).</li>
+<li>🧪 <strong>Test fonctionnel</strong> : si le contrôleur redirige après l'envoi, le client <strong>ne doit pas suivre la redirection</strong> (le kernel est rebooté et le message est perdu du handler d'événements).</li>
+</ul>
+<p><strong>Lock / Semaphore</strong></p>
+<ul>
+<li>Lock expirant : <code>try/catch/finally</code> pour toujours libérer ; <code>refresh()</code> accepte un <strong>TTL custom</strong> (<code>$lock-&gt;refresh(30)</code>). Stores de test : <code>InMemoryStore</code> (<code>LOCK_DSN=in-memory</code>) et <code>NullStore</code> (<code>LOCK_DSN=null</code>). <code>MongoDbStore</code> : <code>gcProbability: 0.0</code> si l'index TTL est créé à la main.</li>
+<li>Semaphore : libération auto à la destruction ; pour garder la ressource verrouillée entre requêtes → 5ᵉ argument de <code>createSemaphore</code> (auto-release) à désactiver.</li>
+</ul>
+<p><strong>Traduction</strong></p>
+<ul>
+<li><code>enabled_locales</code> restreint les locales de l'app. Fonction <strong><code>t()</code></strong> (<code>Symfony\Component\Translation\t</code>) pour créer des objets traduisibles en Twig et PHP ; les paramètres d'un <code>TranslatableMessage</code> peuvent eux-mêmes être des <code>TranslatableMessage</code>.</li>
+<li>🧪 <code>{% trans_default_domain 'app' %}</code> : concerne <strong>le template courant seulement</strong> (pas les templates inclus). Dans <code>{% trans %}</code>, <code>%</code> littéral → <strong><code>%%</code></strong> (<code>Percent: %percent%%%</code>).</li>
+<li><code>translation:extract</code> s'améliore avec <strong><code>nikic/php-parser</code></strong> (parser AST). Providers tiers : Crowdin (codes de langue custom), Lokalise (Custom Language Name pour <code>en</code>/<code>fr</code>), Phrase (tags ↔ domaines). Exigence de locale dans l'URL → <strong>paramètre de conteneur</strong>. Lint des fichiers YAML de traduction : <code>vendor/bin/yaml-lint translations/</code>.</li>
+<li>ICU MessageFormat : mettre <code>select</code> <strong>le plus à l'extérieur</strong> (avec <code>plural</code> à l'intérieur) pour la lisibilité des traducteurs ; traduction possible <strong>directement en code</strong> sans fichier ; éditeur en ligne ICU pour tester.</li>
+</ul>
+<p><strong>Finder / OptionsResolver / PropertyAccess / PropertyInfo / Uid</strong></p>
+<ul>
+<li><code>sortByName()</code> utilise <code>strcmp</code> (<code>file1</code>, <code>file10</code>, <code>file2</code>) ; passer <strong><code>true</code></strong> pour l'ordre <strong>naturel</strong> (<code>file1</code>, <code>file2</code>, <code>file10</code>).</li>
+<li>OptionsResolver : validation possible via le Validator (<code>Validation::createIsValidCallable()</code>). PropertyAccess : clé de tableau contenant <code>.</code> ou <code>[</code> → <strong>échapper avec <code>\</code></strong>. <code>PropertyInfoExtractor</code> implémente toutes les interfaces et délègue aux extracteurs enregistrés.</li>
+<li>🧪 <strong>Uid</strong> : préférer <strong>UUIDv7</strong> à v1 et v6 (meilleure entropie).</li>
+</ul>
+<p><strong>Autres (complément ➕)</strong></p>
+<ul>
+<li><strong>WebLink</strong> : <code>importmap()</code> (AssetMapper) ajoute lui-même le header <code>Link</code> (pas besoin de <code>&lt;link rel=&quot;preload&quot;&gt;</code>) ; constantes <code>Link::REL_PRELOAD</code>, <code>Link::REL_PRECONNECT</code>…</li>
+<li><strong>Rate limiter</strong> : tous tagués <code>rate_limiter</code> (tagged iterator/locator). <strong>Scheduler</strong> : nom de schedule unique (défaut <code>default</code>), transport <strong><code>scheduler_&lt;nom&gt;</code></strong> (ex. <code>scheduler_default</code>) ; <em>memoizer</em> le schedule ; <code>#[AsCronTask]</code> / <code>#[AsPeriodicTask]</code> ; prévoir une fréquence <strong>supérieure</strong> au temps de traitement d'un message ; worker supervisé (cron/Supervisor/systemd).</li>
+<li><strong>Workflow</strong> : <code>workflow:dump</code> pour déboguer ; constantes PHP en YAML via <strong><code>!php/const</code></strong> ; <code>places</code> <strong>omissible</strong> si les transitions les définissent toutes (extraites automatiquement) ; <code>marking_store.type</code> et <code>property</code> (défaut <code>['marking']</code>) optionnels ; <code>audit_trail.enabled: true</code> → logs détaillés ; <strong>enums</strong> et globs de constantes/enums pour les places ; injection : tags <code>workflow</code> (tous), <code>#[AutowireLocator('workflow.workflow', 'name')]</code> / <code>'workflow.state_machine'</code> ; <code>debug:autowiring workflow</code> ; les événements built-in ont <code>getName(?string $workflowName, ?string $transitionOrPlaceName)</code>.</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Mime crée / Mailer envoie ? → <strong>Mime construit</strong> les e-mails ; <strong>Mailer</strong> les <strong>envoie</strong>.</li>
+<li>Texte <strong>et</strong> HTML : obligatoire ? → <strong>non</strong>, mais <strong>recommandé</strong>.</li>
+<li>Comment intégrer une image dans l'e-mail ? → <code>embed()</code>/<code>DataPart</code> avec un <strong><code>cid:</code></strong> dans le HTML.</li>
+<li>E-mail Twig ? → <strong><code>TemplatedEmail</code></strong> (<code>htmlTemplate</code>, <code>textTemplate</code>, <strong><code>context</code></strong>).</li>
+<li>Fonctions de DSN Mailer ? → <strong><code>failover(…)</code></strong> (bascule), <strong><code>roundrobin(…)</code></strong> (répartition).</li>
+<li><code>guessMimeType()</code> se base sur ? → le <strong>contenu</strong> du fichier (pas l'extension).</li>
+<li>Filesystem : <code>mkdir</code> récursif ? copier un dossier ? → <strong>oui</strong> ; <strong><code>mirror()</code></strong>. Chemin relatif ? → <code>makePathRelative()</code>. Lien : cible finale ? → <code>readlink($p, true)</code>.</li>
+<li>Finder est-il réutilisable ? → <strong>non</strong> : <strong>stateful</strong>, nouvelle instance à chaque recherche ; <strong><code>ignoreVCSIgnored</code></strong> pour <code>.gitignore</code>.</li>
+<li>Lock : vrai ? → évite la concurrence, <strong>expiration (TTL)</strong>, <strong>verrous exclusifs et partagés</strong>, bloquant/non bloquant, <strong>Redis non obligatoire</strong> (<code>flock</code>).</li>
+<li>Data collector : méthode pour collecter ? → <strong><code>collect(Request, Response, ?Throwable)</code></strong>, données dans <strong><code>$this-&gt;data</code></strong> (léger, sérialisable) ; tag <strong><code>data_collector</code></strong>.</li>
+<li>Quand la toolbar s'affiche-t-elle ? → réponse <strong>HTML</strong> avec <strong><code>&lt;/body&gt;</code></strong>, en <strong>dev</strong>.</li>
+<li>Nom de la méthode Intl pour le code 3 lettres d'une langue ? → <strong><code>Languages::getAlpha3Name()</code></strong> (« <strong>alpha3</strong> » explicite).</li>
+<li>Objectif de Runtime ? → <strong>découpler le bootstrap de l'état global</strong> pour exécuter la même app sous FPM/FrankenPHP/Swoole/RoadRunner… ; <code>vendor/autoload_runtime.php</code>.</li>
+<li>Clock : interface et méthodes ? → PSR-20 <strong><code>now(): DateTimeImmutable</code></strong> ; Symfony ajoute <strong><code>sleep()</code></strong> et <strong><code>withTimeZone()</code></strong> ; test avec <strong><code>MockClock</code>/<code>ClockSensitiveTrait::mockTime()</code></strong>.</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/14-miscellaneous-part1/">← Miscellaneous (partie 1)</a>            <a class="btn primary" href="../../quiz/15-miscellaneous-part2/">🧠 Passer le quiz</a>            <span></span>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

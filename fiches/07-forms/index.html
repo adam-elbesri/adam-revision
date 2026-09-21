@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forms — Fiche 7</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 07</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-principes">1. Principes</a></li>
+                            <li class="l2"><a href="#2-créer-un-formulaire-3-façons">2. Créer un formulaire (3 façons)</a></li>
+                            <li class="l2"><a href="#3-form-types-classes">3. Form types (classes)</a></li>
+                            <li class="l3"><a href="#types-de-champs-fournis-à-reconnaître">Types de champs fournis (à reconnaître)</a></li>
+                            <li class="l3"><a href="#form-type-extensions">Form type extensions</a></li>
+                            <li class="l2"><a href="#4-événements-du-formulaire-composant-eventdispatcher">4. Événements du formulaire (composant EventDispatcher)</a></li>
+                            <li class="l2"><a href="#5-affichage-twig-">5. Affichage (Twig) 🧪</a></li>
+                            <li class="l2"><a href="#6-thèmes-de-formulaire-form-themes-">6. Thèmes de formulaire (form themes) 🧪</a></li>
+                            <li class="l2"><a href="#7-protection-csrf-">7. Protection CSRF 🧪</a></li>
+                            <li class="l2"><a href="#8-upload-de-fichier-">8. Upload de fichier 🧪</a></li>
+                            <li class="l2"><a href="#9-data-transformers-">9. Data transformers 🧪</a></li>
+                            <li class="l2"><a href="#10-tags--autoconfiguration-rappel-utile">10. Tags &amp; autoconfiguration (rappel utile)</a></li>
+                            <li class="l2"><a href="#11-quiz-réponses">11. Quiz (réponses)</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#traitement-du-formulaire">Traitement du formulaire</a></li>
+                            <li class="l3"><a href="#rendu--thèmes">Rendu / thèmes</a></li>
+                            <li class="l3"><a href="#événements--modification-dynamique">Événements &amp; modification dynamique</a></li>
+                            <li class="l3"><a href="#data-mappers--transformers--inheritdata">Data mappers / transformers / inherit_data</a></li>
+                            <li class="l3"><a href="#collections">Collections</a></li>
+                            <li class="l3"><a href="#form-flow-formulaires-multi-étapes-">Form Flow (formulaires multi-étapes) 🆕</a></li>
+                            <li class="l3"><a href="#groupes-de-validation-dans-les-forms">Groupes de validation dans les forms</a></li>
+                            <li class="l3"><a href="#types-de-champs-reference">Types de champs (reference)</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/07-forms/">🧠 Quiz du thème (13)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 07 — Forms</h1>
+<blockquote>
+<p>Note : chapitre <strong>très large</strong> (beaucoup de types et d'options), mais peu difficile. Il faut <strong>reconnaître</strong> les noms (intrus) plutôt que tout retenir. Surtout <strong><code>handleRequest</code>, thèmes, CSRF, upload, data transformers, événements</strong>.
+Piège de connaissance générale : le <strong>plus gros composant de Symfony est maintenant Security</strong> (avant : Form) ; Security est découpé en sous-composants (Core, Http, Csrf, PasswordHasher…). 🆕 L'examen 8 cite Security Core, CSRF, PasswordHasher.</p>
+</blockquote>
+<hr />
+<h2 id="1-principes">1. Principes<a href="#1-principes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Composant Form</strong> (autonome) : créer, afficher, <strong>soumettre</strong>, <strong>lier (binder) à des données</strong>, valider, transformer, protéger (CSRF), uploader.</li>
+<li>Les données liées peuvent être <strong>un tableau, un objet quelconque, ou une entité</strong> (Doctrine n'est pas obligatoire : formulaire de contact, login, recherche… sans entité).</li>
+<li><strong>Validation</strong> : le Form ne valide pas lui-même, il appelle le composant <strong>Validator</strong> (contraintes). ✅ La validation est <strong>supportée par défaut</strong> (« out of the box »), mais un formulaire <strong>peut</strong> ne pas en avoir de contrainte (optionnelle).</li>
+<li>🧪 <strong>Un formulaire n'est pas lié à Symfony</strong> (c'est un composant autonome).</li>
+<li>Formulaire vs API : soit un formulaire HTML (serveur), soit une API (front JS) ; les étapes sont les mêmes (binding, validation, sécurité).</li>
+</ul>
+<h2 id="2-créer-un-formulaire-3-façons">2. Créer un formulaire (3 façons)<a href="#2-créer-un-formulaire-3-façons" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li><strong>Dans un contrôleur</strong> (<code>AbstractController</code>) : <code>$this-&gt;createForm(MyFormType::class, $data = null, $options = [])</code> — le plus courant.</li>
+<li><strong>Form builder</strong> : <code>$this-&gt;createFormBuilder($data)-&gt;add('title', TextType::class)-&gt;add('save', SubmitType::class)-&gt;getForm();</code> — <strong><code>getForm()</code></strong> (⚠️ transcrit « g forme ») est obligatoire pour obtenir le <code>Form</code>.</li>
+<li><strong>Hors contrôleur</strong> : service <strong><code>FormFactoryInterface</code></strong> (<code>create()</code> / <code>createBuilder()</code> / <code>createNamed()</code>).</li>
+</ol>
+<ul>
+<li><strong><code>MyFormType::class</code></strong> = <strong>FQCN</strong> (Fully Qualified Class Name) : namespace + nom de classe, <strong>chaîne de caractères</strong> (PHP ≥ 5.5). Utilisé partout dans Symfony comme identifiant unique.</li>
+<li><strong>Soumission</strong> (contrôleur) :</li>
+</ul>
+<pre><code class="language-php">$form = $this-&gt;createForm(TaskType::class, $task);
+$form-&gt;handleRequest($request);
+if ($form-&gt;isSubmitted() &amp;&amp; $form-&gt;isValid()) {
+    $task = $form-&gt;getData();   // ... persist ... redirect
+    return $this-&gt;redirectToRoute('task_success');
+}
+return $this-&gt;render('task/new.html.twig', ['form' =&gt; $form]);   // 🆕 on peut passer $form directement (createView() implicite)
+</code></pre>
+<ul>
+<li>🧪 <strong><code>handleRequest()</code> fait ~90 % du travail</strong> : vérifie que la <strong>méthode HTTP</strong> correspond (POST par défaut), lit <strong>GET/POST/fichiers</strong>, <strong>soumet</strong>, <strong>binde</strong> les données, déclenche les <strong>événements</strong>, la <strong>validation</strong>, la gestion des erreurs.</li>
+<li><strong><code>submit()</code></strong> : appelé <strong>automatiquement</strong> par <code>handleRequest</code> (événements) ; on l'appelle soi-même surtout pour les <strong>API</strong> (<code>$form-&gt;submit($data)</code>).</li>
+<li><code>isSubmitted()</code> ✅ / <code>isValid()</code> ✅ existent ; ne pas appeler <code>isValid()</code> avant <code>isSubmitted()</code> (lève une exception).</li>
+<li>➕ Formulaire invalide → renvoyer un statut <strong>422</strong> (Turbo/Hotwire) avec <code>new Response(status: 422)</code>.</li>
+<li>Accès aux données : <code>$form-&gt;getData()</code>, ou <code>$request-&gt;request-&gt;all()</code> (mais ne pas contourner le form).</li>
+<li>⚠️ La <strong>validation peut être ignorée</strong> si elle n'est pas configurée (option <code>validation_groups: false</code>, ou absence de contraintes).</li>
+</ul>
+<h2 id="3-form-types-classes">3. Form types (classes)<a href="#3-form-types-classes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Une <strong>classe</strong> de formulaire étend <code>AbstractType</code> (<code>FormTypeInterface</code>). Un <strong>champ</strong> est aussi un « form type » : <strong>tout est un <code>Form</code></strong> (design pattern <strong>Composite</strong>) → arbre de formulaires imbriquables à l'infini (<code>getParent()</code>, <code>get('champ')</code>, <code>all()</code>).
+<ul>
+<li>🧪 Le pattern derrière « tout est un <code>FormType</code> » : <strong>Composite</strong>.</li>
+</ul>
+</li>
+<li><strong>Méthodes</strong> de <code>AbstractType</code> (à reconnaître) :
+<ul>
+<li><strong><code>buildForm(FormBuilderInterface $builder, array $options): void</code></strong> — <strong>la plus utilisée</strong> : <code>$builder-&gt;add('name', TextType::class, [...])</code>. 🧪 argument = <strong><code>FormBuilderInterface</code></strong>.</li>
+<li><strong><code>configureOptions(OptionsResolver $resolver): void</code></strong> — 2ᵉ plus utilisée : <code>$resolver-&gt;setDefaults(['data_class' =&gt; Task::class, ...])</code>. (⚠️ s'appelait <code>setDefaultOptions</code> avant Symfony 3.)</li>
+<li><code>buildView(FormView $view, FormInterface $form, array $options)</code> — <strong>passer des variables à la vue</strong> (rare).</li>
+<li><code>finishView()</code> — rare.</li>
+<li><code>getBlockPrefix()</code> — préfixe des blocs Twig (<code>task</code> → <code>task_row</code>…).</li>
+<li><code>getParent()</code> — <strong>type parent</strong> dont on hérite (rare).</li>
+</ul>
+</li>
+<li>Créer un form type : <strong><code>make:form</code></strong> (MakerBundle), copier depuis la doc, ou dupliquer un existant.</li>
+</ul>
+<h3 id="types-de-champs-fournis-à-reconnaître">Types de champs fournis (à reconnaître)<a href="#types-de-champs-fournis-à-reconnaître" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Texte</strong> : <code>TextType</code>, <code>TextareaType</code>, <code>EmailType</code>, <code>IntegerType</code>, <code>MoneyType</code>, <code>NumberType</code>, <code>PasswordType</code>, <code>PercentType</code>, <code>SearchType</code>, <code>UrlType</code>, <code>RangeType</code>, <code>TelType</code>, <code>ColorType</code>.</li>
+<li><strong>Choix</strong> : <code>ChoiceType</code>, <code>EnumType</code> (enums PHP), <code>EntityType</code> (Doctrine), <strong><code>CountryType</code>, <code>LanguageType</code>, <code>LocaleType</code>, <code>TimezoneType</code>, <code>CurrencyType</code></strong> (sous-types de <code>ChoiceType</code> avec listes intégrées ; 🧪 la liste des <strong>pays</strong> vient de l'extension PHP <strong>intl</strong>/ICU, donc se met à jour avec elle).</li>
+<li><strong>Date/heure</strong> : <code>DateType</code>, <code>DateTimeType</code>, <code>TimeType</code>, <code>DateIntervalType</code>, <code>BirthdayType</code>, <code>WeekType</code>.</li>
+<li><strong>Autres</strong> : <code>CheckboxType</code>, <code>RadioType</code>, <code>FileType</code>, <code>CollectionType</code>, <code>RepeatedType</code>, <code>HiddenType</code>, ➕ <code>UuidType</code>, <code>UlidType</code>.</li>
+<li><strong>Boutons</strong> : <code>ButtonType</code>, <code>SubmitType</code>, <code>ResetType</code>. 🧪 <code>SubmitType</code> a <code>isClicked()</code> (via <code>$form-&gt;get('save')-&gt;isClicked()</code>).</li>
+<li>⚠️ <code>ImageType</code> <strong>n'existe pas</strong> dans le composant Form (l'intervenant hésite) : c'est <strong><code>FileType</code></strong> + la <strong>contrainte <code>Image</code></strong>.</li>
+<li><strong>Options communes à (presque) tous les champs</strong> : <strong><code>required</code></strong> (défaut <strong>true</strong>), <code>label</code>, <code>attr</code>, <code>data</code>, <code>disabled</code>, <strong><code>mapped</code></strong>, <code>constraints</code>, <code>empty_data</code>, <code>help</code>, <code>error_bubbling</code>, <code>label_attr</code>, <code>row_attr</code>, <code>trim</code>, <code>property_path</code>, <code>by_reference</code>, <code>inherit_data</code>, <code>translation_domain</code>. ➕ <code>required</code> génère l'attribut HTML5 <code>required</code> (côté navigateur seulement !).</li>
+<li>Options <strong>spécifiques</strong> à un type (ex. <code>choices</code>, <code>multiple</code>, <code>expanded</code>, <code>widget</code>, <code>html5</code>, <code>input</code>, <code>format</code>, <code>allow_add</code>…) : à survoler dans la doc.</li>
+</ul>
+<h3 id="form-type-extensions">Form type <strong>extensions</strong><a href="#form-type-extensions" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Étendre</strong> un type existant (ajouter des options/comportements) <strong>sans créer un nouveau type</strong> ; s'applique à <strong>tous</strong> les champs de ce type. Classe <strong><code>AbstractTypeExtension</code></strong> avec <strong><code>getExtendedTypes(): iterable</code></strong> (⚠️ l'ancien <code>getExtendedType()</code> est retiré) qui renvoie ex. <code>[TextType::class]</code> ; <code>configureOptions()</code> pour ajouter une option (ex. <code>placeholder</code>), <code>buildView()</code> pour la passer à la vue.</li>
+<li>Elle <strong>ne remplace pas</strong> un type. Plusieurs extensions peuvent s'empiler.</li>
+<li>L'option ajoutée n'a <strong>pas d'effet HTML</strong> tant qu'on ne la gère pas dans <strong>Twig / le form theme</strong>.</li>
+<li><strong>Enregistrement</strong> : tag <strong><code>form.type_extension</code></strong> — ⚠️ <strong>automatique via l'autoconfiguration</strong> (voir §9), on ne tague pas à la main dans une application moderne.</li>
+</ul>
+<h2 id="4-événements-du-formulaire-composant-eventdispatcher">4. Événements du formulaire (composant EventDispatcher)<a href="#4-événements-du-formulaire-composant-eventdispatcher" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><code>FormEvents</code> (à connaître <strong>dans l'ordre</strong>) :</p>
+<table>
+<thead>
+<tr>
+<th>Événement</th>
+<th>Quand</th>
+<th>Données</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>PRE_SET_DATA</code></strong></td>
+<td><strong>avant</strong> que les données du modèle soient mappées au formulaire (le plus tôt)</td>
+<td>données du modèle ; <strong>idéal pour ajouter/enlever des champs dynamiquement</strong> (le + utilisé)</td>
+</tr>
+<tr>
+<td><strong><code>POST_SET_DATA</code></strong></td>
+<td><strong>après</strong> que le formulaire a reçu les données (avant l'envoi à l'utilisateur)</td>
+<td>idem ; ajouter des champs</td>
+</tr>
+<tr>
+<td><strong><code>PRE_SUBMIT</code></strong></td>
+<td><strong>avant</strong> la soumission : données brutes de la requête</td>
+<td>tableau/chaîne tels qu'envoyés</td>
+</tr>
+<tr>
+<td><strong><code>SUBMIT</code></strong></td>
+<td><strong>pendant</strong> la soumission : données <strong>normalisées</strong></td>
+<td>après transformation du view→norm</td>
+</tr>
+<tr>
+<td><strong><code>POST_SUBMIT</code></strong></td>
+<td><strong>après</strong> la soumission : données <strong>modèle</strong> finales</td>
+<td>ne pas modifier les données ici</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Écouter : <code>$builder-&gt;addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) { $event-&gt;getData(); $event-&gt;getForm()-&gt;add(...); });</code> ou <code>addEventSubscriber()</code> (⚠️ <code>FormEvent</code> = <code>getData()</code>, <code>getForm()</code>, <code>setData()</code>).</li>
+<li>🧪 On peut, avec les événements : <strong>ajouter/modifier/retirer des champs</strong>, <strong>modifier les données</strong>, ajouter de la validation. <strong>On ne peut pas</strong> « surcharger le mécanisme de token CSRF » (question pièce de l'intervenant).</li>
+<li>La méthode <code>submit()</code> est appelée <strong>automatiquement</strong> par <code>handleRequest</code> (déclenche <code>PRE_SUBMIT</code>…).</li>
+</ul>
+<h2 id="5-affichage-twig-">5. Affichage (Twig) 🧪<a href="#5-affichage-twig-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Fonction Twig</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>form_start(form)</code></td>
+<td>ouvre la balise <code>&lt;form&gt;</code> (méthode, action, <code>enctype</code> si besoin, champ caché <code>_method</code> si PUT/PATCH/DELETE)</td>
+</tr>
+<tr>
+<td><code>form_end(form)</code></td>
+<td>ferme le formulaire <strong>et appelle <code>form_rest</code></strong></td>
+</tr>
+<tr>
+<td><code>form_row(field)</code></td>
+<td><strong>label + erreurs + widget + aide</strong> d'un champ</td>
+</tr>
+<tr>
+<td><code>form_widget(field)</code></td>
+<td>le champ seul (l'<code>&lt;input&gt;</code>)</td>
+</tr>
+<tr>
+<td><code>form_label(field)</code></td>
+<td>le label</td>
+</tr>
+<tr>
+<td><code>form_errors(field)</code></td>
+<td>les erreurs</td>
+</tr>
+<tr>
+<td><code>form_help(field)</code></td>
+<td>le texte d'aide</td>
+</tr>
+<tr>
+<td><code>form_rest(form)</code></td>
+<td><strong>tous les champs pas encore affichés</strong> (y compris les champs cachés, le <strong>jeton CSRF</strong>)</td>
+</tr>
+<tr>
+<td><code>form(form)</code></td>
+<td><strong>tout</strong> : <code>form_start</code> + <code>form_widget</code> (qui boucle sur <code>form_row</code>) + <code>form_end</code></td>
+</tr>
+<tr>
+<td>➕ <code>field_name()</code>, <code>field_value()</code>, <code>field_label()</code>, <code>field_help()</code>, <code>field_errors()</code>, <code>field_choices()</code></td>
+<td>accès chirurgical aux infos d'un champ (récents)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>form_row</code> = <code>form_label</code> + <code>form_errors</code> + <code>form_widget</code> + <code>form_help</code>.</li>
+<li>🧪 <strong>Masquer un champ dans la vue ne suffit pas</strong> : au <code>handleRequest</code>, Symfony <strong>ne fait pas confiance au navigateur</strong> ; il valide selon la <strong>définition du <code>FormType</code></strong> (champ obligatoire absent → erreur). Pour afficher plus/moins de champs : gérer ça <strong>dans le FormType</strong> (options, événements), pas dans le template. <code>form_rest</code> réaffichera tout ce qui a été oublié.</li>
+<li>🧪 <code>form_start</code> gère les méthodes <strong>autres que GET/POST</strong> avec un champ caché <strong><code>_method</code></strong> (les navigateurs ne supportent que GET/POST) ; ➕ nécessite <code>framework.http_method_override</code>.</li>
+</ul>
+<h2 id="6-thèmes-de-formulaire-form-themes-">6. Thèmes de formulaire (form themes) 🧪<a href="#6-thèmes-de-formulaire-form-themes-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Le HTML des champs est généré par des <strong>blocs Twig</strong> définis dans des <strong>form themes</strong>. Thème par défaut : <strong><code>form_div_layout.html.twig</code></strong> ⚠️ (l'intervenant dit « form_div_layout ») — <strong>on ne peut pas ne pas avoir de thème</strong> (« pas de thème = pas de HTML ».</li>
+<li>Autres thèmes fournis : <code>form_table_layout</code>, <code>bootstrap_3/4/5_layout</code>, <code>bootstrap_5_horizontal_layout</code>, <code>foundation_5/6_layout</code>, <code>tailwind_2_layout</code>.</li>
+<li><strong>Global</strong> : <code>twig.form_themes: ['bootstrap_5_layout.html.twig']</code> dans <code>config/packages/twig.yaml</code>.</li>
+<li><strong>Par template</strong> : <code>{% form_theme form 'foo.html.twig' %}</code> (1ʳᵉ ligne), aussi <strong>par champ</strong> (<code>{% form_theme form.name 'foo.html.twig' %}</code>), <strong>plusieurs</strong> (<code>with [...]</code>), ou <strong>local</strong> avec <strong><code>_self</code></strong> (surcharger un bloc dans le template courant) ; <code>only</code> pour ne garder que ce thème.</li>
+<li>Choisir Bootstrap 5 <strong>ne charge pas</strong> Bootstrap CSS : il ajoute seulement les <strong>classes</strong> au HTML.</li>
+<li><strong>Thème personnalisé</strong> : un template Twig qui <strong>hérite/<code>use</code></strong> d'un thème existant et <strong>redéfinit des blocs</strong>, nommés <strong><code>{préfixe}_{partie}</code></strong> : <code>form_row</code>, <code>form_widget</code>, <code>text_widget</code>, <code>integer_widget</code>, <code>form_label</code>, <code>form_errors</code>, <code>form_help</code>, <code>form_start</code>, <code>form_end</code>, <code>form_rest</code>… Exemple : <code>{% block text_widget %}…{{ parent() }}…{% endblock %}</code>. Permet d'ajouter des classes CSS partout facilement.</li>
+</ul>
+<h2 id="7-protection-csrf-">7. Protection CSRF 🧪<a href="#7-protection-csrf-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>CSRF</strong> (Cross-Site Request Forgery) : un site tiers force le navigateur de l'utilisateur à soumettre une requête à l'insu de l'utilisateur.</li>
+<li>Protection : un <strong>jeton (token) secret</strong> dans un <strong>champ caché <code>_token</code></strong> du formulaire, comparé côté serveur. Le token dépend du <strong>contexte (utilisateur/session, identifiant du formulaire)</strong> : l'attaquant ne peut pas le deviner.</li>
+<li>✅ <strong>Automatique</strong> : les formulaires Symfony <strong>incluent le token CSRF sans configuration</strong>, et la validation est faite dans <code>handleRequest</code>/<code>isValid</code>.</li>
+<li><strong>Service</strong> : <strong><code>CsrfTokenManagerInterface</code></strong> (<code>getToken()</code>, <code>isTokenValid()</code>, <code>refreshToken()</code>, ⚠️ l'intervenant dit « CSRF token manager »).</li>
+<li><strong>Options de formulaire</strong> (<code>configureOptions</code>) : <code>csrf_protection</code> (<strong>true par défaut</strong>), <code>csrf_field_name</code> (<strong><code>_token</code></strong> par défaut), <code>csrf_message</code> (message d'erreur), <code>csrf_token_id</code> (identifiant, par défaut dérivé du nom/de la classe du formulaire), <code>csrf_token_manager</code>. Possibilité de désactiver <strong>globalement</strong> (<code>framework.csrf_protection: false</code>) — mais déconseillé (utile pour des API).</li>
+<li>➕ Le token peut expirer avec la session (« formulaire expiré » si la session a expiré).</li>
+<li>En contrôleur (hors formulaire) : <code>$this-&gt;isCsrfTokenValid('delete-item', $request-&gt;request-&gt;get('_token'))</code> ; Twig : <code>csrf_token('delete-item')</code>.</li>
+</ul>
+<h2 id="8-upload-de-fichier-">8. Upload de fichier 🧪<a href="#8-upload-de-fichier-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong><code>FileType</code></strong> : champ de fichier ; renvoie un objet <strong><code>Symfony\Component\HttpFoundation\File\UploadedFile</code></strong> (extends <code>File</code>), disponible via <code>$request-&gt;files</code> (<strong><code>FileBag</code></strong>).</li>
+<li>Contraintes : <strong><code>File</code></strong> et <strong><code>Image</code></strong> (taille, mimeTypes…).</li>
+<li>🧪 <strong>Par défaut le fichier n'est pas stocké en base de données</strong> : on le <strong>déplace</strong> (<code>$file-&gt;move($dir, $newName)</code>) et on stocke <strong>le chemin/nom</strong> (string) dans l'entité. Quand le champ ne correspond à aucune propriété : <strong><code>mapped: false</code></strong> (fréquent).</li>
+<li>Méthodes utiles : <code>getClientOriginalName()</code>, <code>getClientOriginalExtension()</code>, <code>guessExtension()</code>, <code>getMimeType()</code>, <code>getSize()</code>, <code>move()</code>. ⚠️ Ne jamais faire confiance au nom fourni par le client ; utiliser <code>SluggerInterface</code> pour générer un nom sûr.</li>
+<li>➕ <code>multiple: true</code> pour plusieurs fichiers ; 🆕 <code>#[MapUploadedFile]</code> (7.1) dans un contrôleur.</li>
+</ul>
+<h2 id="9-data-transformers-">9. Data transformers 🧪<a href="#9-data-transformers-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Convertissent les données entre deux représentations</strong> : ce que <strong>le modèle</strong> (entité/objet) contient ↔ ce que <strong>le formulaire/le navigateur</strong> affiche (souvent une <strong>chaîne</strong>).</li>
+<li>Interface <strong><code>DataTransformerInterface</code></strong> avec <strong>deux méthodes</strong> :
+<ul>
+<li><strong><code>transform($value)</code></strong> : <strong>modèle → formulaire</strong> (affichage/édition) ;</li>
+<li><strong><code>reverseTransform($value)</code></strong> : <strong>formulaire → modèle</strong> (soumission). Lever <strong><code>TransformationFailedException</code></strong> si la valeur est invalide.</li>
+</ul>
+</li>
+<li>Exemple type : un champ texte « tag1, tag2, tag3 » ↔ tableau <code>['tag1', 'tag2', 'tag3']</code> ; une date saisie ↔ un <code>DateTime</code>.</li>
+<li>Attacher au champ : <code>$builder-&gt;get('tags')-&gt;addModelTransformer(new TagsTransformer())</code> (ou <code>addViewTransformer()</code>). ➕ <code>CallbackTransformer</code> pour des cas simples.</li>
+<li>⚠️ <strong>Il n'y en a pas d'appliqué automatiquement à tous les champs</strong> (chaque type a les siens intégrés ; on ajoute les nôtres).</li>
+<li>3 représentations : <strong>model data</strong> (objet), <strong>norm data</strong> (données normalisées), <strong>view data</strong> (chaîne pour le HTML).</li>
+</ul>
+<h2 id="10-tags--autoconfiguration-rappel-utile">10. Tags &amp; autoconfiguration (rappel utile)<a href="#10-tags--autoconfiguration-rappel-utile" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Un <strong>tag</strong> = une <strong>étiquette (chaîne libre)</strong> sur un service ; d'autres composants recherchent les services ayant tel tag. Une faute de frappe dans le tag = <strong>aucune erreur</strong>, il est simplement ignoré.</li>
+<li>Ex. : <code>form.type</code>, <code>form.type_extension</code>, <code>controller.service_arguments</code>, <code>kernel.event_subscriber</code>, <code>console.command</code>, <code>twig.extension</code>.</li>
+<li><strong><code>autoconfigure: true</code></strong> (par défaut dans <code>config/services.yaml</code>) : Symfony <strong>tague automatiquement</strong> selon l'interface/la classe parente (un <code>AbstractType</code> → <code>form.type</code> ; un <code>AbstractTypeExtension</code> → <code>form.type_extension</code> ; contrôleur → <code>controller.service_arguments</code>…). <strong><code>autowire: true</code></strong> injecte les dépendances par type. Introduit vers <strong>Symfony 3.3/4.0</strong>.</li>
+<li>Donc <strong>inutile de tagger à la main</strong> aujourd'hui (mais il faut savoir lire la config).</li>
+</ul>
+<h2 id="11-quiz-réponses">11. Quiz (réponses)<a href="#11-quiz-réponses" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>« Pourquoi utilise-t-on les événements du formulaire ? » → tout <strong>sauf</strong> surcharger le mécanisme CSRF.</li>
+<li>« Peut-on n'avoir <strong>aucun thème</strong> de formulaire ? » → <strong>Non</strong> (toujours un thème par défaut).</li>
+<li>« Qui gère l'upload ? » → <strong><code>FileType</code></strong> (renvoie <code>UploadedFile</code>), fichier <strong>non stocké en base</strong> par défaut.</li>
+<li>« Les data transformers » → convertissent des données entre formats ; s'appliquent à un champ ; on écrit les siens ; <strong>pas</strong> appliqués à tous les champs par défaut.</li>
+<li>« <code>form_factory</code> » → on l'utilise peu (raccourci <code>createForm</code>) ; peut créer un <code>FormBuilder</code>, mais <strong>n'enregistre pas</strong> de type.</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>forms.rst</code>, <code>form/*</code>, <code>reference/forms/types/*</code>.)</em></p>
+<h3 id="traitement-du-formulaire">Traitement du formulaire<a href="#traitement-du-formulaire" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 ⚠️ <strong><code>createView()</code> doit être appelé APRÈS <code>handleRequest()</code></strong> — sinon les modifications faites dans les événements <code>*_SUBMIT</code> (ex. erreurs de validation) ne sont pas appliquées à la vue.</li>
+<li>Redirection après soumission réussie = bonne pratique (empêche le re-POST au refresh).</li>
+<li>🧪 <strong><code>submit($data, $clearMissing)</code></strong> : avec <code>$clearMissing = false</code> (cas <strong>PATCH</strong>), la validation ne porte que sur les <strong>champs soumis</strong> ; pour valider tout, ajouter manuellement les champs manquants (<code>['email' =&gt; null, ...]</code>). Même principe : soumission partielle = seules les contraintes des champs soumis sont évaluées.</li>
+<li>🧪 <strong>Méthode <code>PUT/PATCH/DELETE</code></strong> : Symfony ajoute un champ caché <strong><code>_method</code></strong> (requête réellement en POST) ; nécessite <strong><code>http_method_override</code></strong> activé ; on peut restreindre avec <code>allowed_http_method_override</code>.</li>
+<li>⚠️ <strong>Type guessing</strong> : même avec un groupe de validation spécifique, le guesser considère <strong>toutes</strong> les contraintes (y compris hors du/des groupe(s) utilisé(s)).</li>
+<li><strong>Champs en trop</strong> : le formulaire est <strong>invalide</strong> sauf si <code>allow_extra_fields: true</code>.</li>
+<li>Composant standalone : traduction Twig → filtres de traduction nécessaires ; garder le <code>$formFactory</code> accessible globalement.</li>
+</ul>
+<h3 id="rendu--thèmes">Rendu / thèmes<a href="#rendu--thèmes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 Bonne pratique : <code>{{ form_rest(form) }}</code> <strong>avant</strong> <code>form_end()</code> (rend champs cachés, <strong>CSRF</strong>, champs oubliés). (Note : <code>form_end()</code> appelle <code>form_rest</code> seul sauf <code>render_rest: false</code>.)</li>
+<li>Les variables passées à <code>form_widget(form)</code>/<code>form_row(form)</code> ne sont <strong>pas appliquées récursivement</strong> aux enfants.</li>
+<li>Thèmes Bootstrap 4/5 : <code>form_errors()</code> est déjà inclus dans <code>form_label()</code>. Bootstrap 5 : container <code>mb-3</code> par défaut (écrasé si on redéfinit <code>row_attr.class</code>) ; <strong>switches = checkbox uniquement</strong> ; <em>input group</em> → le <code>help</code> est rendu dans le groupe ; <strong>floating labels</strong> → <code>label</code> <strong>et</strong> <code>placeholder</code> obligatoires.</li>
+<li>⚠️ <strong>Thèmes</strong> : avec <code>only</code> (désactive les thèmes globaux), le thème doit définir <strong>tous</strong> les blocs (ou étendre via <code>{% use 'form_div_layout.html.twig' %}</code>). Un thème défini <strong>dans le même template</strong> ne marche que dans un template qui <strong>étend</strong> un autre (pas dans un partial <code>include</code>).</li>
+<li>⚠️ <strong>Type de champ custom</strong> dont le nom de classe = celui d'un type natif (<code>App\Form\PasswordType</code>) → même <em>block name</em> → rendu cassé → surcharger <code>getBlockPrefix()</code> (ex. <code>app_password</code>).</li>
+</ul>
+<h3 id="événements--modification-dynamique">Événements &amp; modification dynamique<a href="#événements--modification-dynamique" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 <strong><code>POST_SUBMIT</code></strong> : on <strong>ne peut pas</strong> modifier le formulaire auquel le listener est attaché → modifier le <strong>parent</strong> (pattern Pays/État : écouter <code>POST_SUBMIT</code> sur l'enfant, modifier le champ sur le parent).</li>
+<li>🧪 <strong><code>PRE_SET_DATA</code></strong> = modifier les <strong>données</strong> (<code>$event-&gt;setData()</code>) ; pour modifier la <strong>structure</strong> selon les données → <strong><code>POST_SET_DATA</code></strong>. <code>PRE_SUBMIT</code> reçoit les <strong>données brutes</strong> (tableau ; une checkbox = <code>&quot;1&quot;</code> ou absente, pas un booléen).</li>
+<li><code>SUBMIT</code> : ex. <code>FixUrlProtocolListener</code> de <code>UrlType</code> (modifie les données normalisées).</li>
+<li>⚠️ Appels à des services externes dans les événements → exécutés à <strong>chaque rendu et soumission</strong> (perf).</li>
+</ul>
+<h3 id="data-mappers--transformers--inheritdata">Data mappers / transformers / inherit_data<a href="#data-mappers--transformers--inheritdata" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ Les données passées au <strong>data mapper</strong> ne sont <strong>pas encore validées</strong> → les objets doivent pouvoir exister dans un <strong>état invalide</strong>.</li>
+<li>🧪 <strong><code>inherit_data: true</code></strong> : le mapper n'est pas utilisé (le parent mappe), les <strong>transformers ne s'appliquent pas</strong>, et les événements <strong><code>PRE_SET_DATA</code>/<code>POST_SET_DATA</code> ne sont pas dispatchés</strong> (pas de cycle de données propre) → mettre les listeners sur le <strong>parent</strong>. <code>inherit_data</code> peut aussi être passé en 3ᵉ argument de <code>$builder-&gt;add()</code>.</li>
+<li><code>transform(null)</code> doit renvoyer une valeur <strong>équivalente vide</strong> du type cible (<code>''</code>, <code>0</code>, <code>0.0</code>).</li>
+<li>⚠️ <code>$builder-&gt;add('issue', TextType::class)-&gt;addModelTransformer($t)</code> : <strong>erreur classique</strong> → le transformer s'applique à <strong>tout le formulaire</strong> ; il faut l'ajouter sur le champ (<code>$builder-&gt;get('issue')-&gt;addModelTransformer(...)</code>).</li>
+<li>⚠️ Model transformer + <strong>CollectionType</strong> : ne peut pas <strong>réduire</strong> le nombre d'items (les enfants sont créés en <code>PRE_SET_DATA</code>) → utiliser un <strong>DTO</strong>.</li>
+</ul>
+<h3 id="collections">Collections<a href="#collections" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Imbriquer autant de niveaux que voulu ; avec Xdebug → erreur <code>Maximum function nesting level of '100'</code> → <code>xdebug.max_nesting_level</code> ou rendre les champs à la main (<code>form_row()</code>).</li>
+<li><code>data-prototype</code> ajouté automatiquement si on rend <code>form_row(form.tags)</code>.</li>
+<li>⚠️ Il faut créer <strong><code>addTag()</code> ET <code>removeTag()</code></strong> sinon le form utilise <code>setTag()</code> même avec <code>by_reference: false</code> ; la conversion pluriel→singulier ne marche qu'en <strong>anglais</strong>.</li>
+<li><code>allow_add</code> : penser à fixer la <strong>clé étrangère</strong> (Doctrine ne le fait pas). <code>allow_delete</code> : suppression des objets/FK <strong>non automatique</strong>. ⚠️ <code>delete_empty</code> ne supprime que si la valeur normalisée est <code>null</code> → avec un <code>entry_type</code> composé : <code>required: false</code> ou <code>empty_data: null</code> (dans <code>entry_options</code>).</li>
+</ul>
+<h3 id="form-flow-formulaires-multi-étapes-">Form Flow (formulaires multi-étapes) 🆕<a href="#form-flow-formulaires-multi-étapes-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Groupes de validation <strong>automatiquement limités à l'étape courante</strong> : <code>['Default', '&lt;nom_étape&gt;']</code>.</li>
+<li>⚠️ <strong><code>getStepForm()</code></strong> fait avancer le flow <strong>et</strong> retourne le formulaire de l'étape → à appeler <strong>une seule fois</strong> par requête, après tous les tests (<code>isSubmitted()</code>, <code>isValid()</code>, <code>isFinished()</code>).</li>
+<li><code>SessionDataStorage</code> nécessite une <strong>session HTTP active</strong>.</li>
+</ul>
+<h3 id="groupes-de-validation-dans-les-forms">Groupes de validation dans les forms<a href="#groupes-de-validation-dans-les-forms" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Noms libres ; convention <strong>lower snake case</strong> (<code>foo_bar</code>) alors que les groupes auto-générés sont en UpperCamelCase (<code>Default</code>, <code>SomeClassName</code>). Ajouter <code>Default</code> aux groupes est courant mais <strong>pas obligatoire</strong>.</li>
+</ul>
+<h3 id="types-de-champs-reference">Types de champs (reference)<a href="#types-de-champs-reference" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ <strong>Override des <code>choices</code></strong> de <code>CountryType</code>, <code>CurrencyType</code>, <code>LanguageType</code>, <code>LocaleType</code>, <code>TimezoneType</code> → il faut aussi mettre <strong><code>choice_loader: null</code></strong>. <code>CountryType</code>/<code>LanguageType</code>/<code>LocaleType</code> devinent la locale via <code>Locale::getDefault()</code> (<strong>extension <code>intl</code></strong> requise).</li>
+<li><code>ChoiceType</code> avec callbacks : gérer le choix vide <code>null</code> (placeholder).</li>
+<li><code>DateType</code> : le format d'un date-picker JS (<code>yyyy-mm-dd</code>) ≠ format Symfony (<code>yyyy-MM-dd</code>).</li>
+<li><code>DateIntervalType</code> : <code>with_days</code> et <code>with_weeks</code> <strong>incompatibles</strong> entre eux. <code>MoneyType</code> : <code>html5</code> incompatible avec <code>grouping</code>.</li>
+<li><code>TimeType</code> : si <code>model_timezone</code> ≠ <code>view_timezone</code> → <strong><code>reference_date</code></strong> obligatoire ; <code>single_text</code> + <code>with_minutes: false</code> peut se comporter bizarrement.</li>
+<li><code>PasswordType</code> : <code>hash_property_path</code> <strong>uniquement avec <code>mapped: false</code></strong> (ou via <code>RepeatedType</code> avec <code>mapped: false</code>) — limite le risque de fuite du mot de passe en clair.</li>
+<li><code>RepeatedType</code> : sous-champs nommés <code>first</code>/<code>second</code> (options <code>first_name</code>/<code>second_name</code>) ; <code>mapped</code> toujours <code>true</code> pour les deux.</li>
+<li><code>TextareaType</code> : HTML libre = risque XSS/clickjacking/CSS injection → option <strong><code>sanitize_html</code></strong>.</li>
+<li><code>EntityType</code> (Doctrine, hors programme mais fréquent) : <code>choice_label</code> string = <strong>property path</strong> ; l'entité du <code>FROM</code> du <code>query_builder</code> doit correspondre à <code>class</code>.</li>
+<li>Type guesser : <code>guessMaxLength()</code> avec un float → <code>null</code> + <code>MEDIUM_CONFIDENCE</code>.</li>
+<li>Tests unitaires de forms : <strong>ne pas tester la validation</strong> (listener inactif) ; seul <code>CoreExtension</code> est enregistré par défaut ; avec <code>EntityType</code> → <code>DoctrineOrmExtension</code> (mock du <code>ManagerRegistry</code>) ou <code>KernelTestCase</code> + <code>form.factory</code>.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong><code>debug:form</code></strong> : liste types, extensions et guessers ; avec un FQCN (ou le nom court d'un type natif) → options du type, de ses parents et extensions. Vérifie aussi l'enregistrement d'un type/extension/guesser custom. MakerBundle : <code>make:form</code>, <code>make:registration-form</code>.</li>
+<li>Propriété non publique → il faut un <strong>getter/setter</strong> (boolean : <code>isX()</code>/<code>hasX()</code>).</li>
+<li>🧪 <code>submit()</code> : les formulaires composés attendent un <strong>tableau</strong> ; on peut soumettre un champ seul (<code>$form-&gt;get('firstName')-&gt;submit('Fabien')</code>). PATCH → 2ᵉ argument <code>false</code> ; sinon les champs manquants sont mis à <code>null</code>.</li>
+<li>Les <code>&lt;label&gt;</code> de champs requis ont la classe CSS <strong><code>required</code></strong> (astérisque via CSS) ; avec Bootstrap 4 les erreurs sont <em>dans</em> le label → utiliser <code>label</code>/<code>label_html</code> plutôt que <code>:after</code>.</li>
+<li>Sans data class : <code>$request-&gt;getPayload()-&gt;get('name')</code> possible, mais <code>getData()</code> est préférable (données transformées).</li>
+<li>🧪 Contraintes au niveau du champ + groupes : référencer <code>Default</code> à la création du form ou fixer les bons <code>groups</code> sur la contrainte. Formulaire <strong>non mappé</strong> : chaque valeur du tableau est validée via <strong><code>Valid</code></strong> sauf si validation désactivée. Objet embarqué : ajouter <strong><code>Valid</code></strong> sur la propriété, sinon l'enfant n'est <strong>pas</strong> validé.</li>
+<li>CSRF sans HttpFoundation : <code>NativeSessionTokenStorage</code>.</li>
+<li><strong>Événements</strong> : <code>PRE_SET_DATA</code> (données <strong>initiales</strong>, venant de l'objet) vs <code>PRE_SUBMIT</code> (données <strong>soumises</strong>, venant de la requête). Cas simple (champ seulement pour une entité nouvelle) → <strong>options de formulaire</strong> (<code>'is_new' =&gt; null === $product-&gt;getId()</code>), moins flexible mais plus simple ; seulement des <strong>règles de validation</strong> différentes → contrainte <strong><code>When</code></strong> ; dépendances de champs → Live Components.</li>
+<li>Collections : personnaliser les champs enfants selon les données (ex. readonly si persisté) → <code>PRE_SET_DATA</code> dans le type enfant ; <code>form.tags.vars.prototype</code> se rend comme un champ normal (<code>form_widget</code>, <code>form_row</code>, <code>form_label</code>).</li>
+<li>Thèmes : nom d'un bloc introuvable → panneau <strong>Form du profiler</strong> (block prefixes) ou attribut <code>id</code> du HTML. Variables d'un champ : <code>dump(form.field.vars)</code> (définies dans <code>buildView()</code>/<code>finishView()</code>). Héritage de blocs : voir le type parent de chaque type dans la référence.</li>
+<li>Data mapper : objet <strong>mutable avec arguments de constructeur</strong> → préférer l'option <strong><code>empty_data</code> avec closure</strong> (ou enregistrer le form comme service tagué <code>form.type</code> pour lui passer des arguments). Model transformer : les données <strong>normalisées</strong> doivent contenir le plus d'informations possible ; <code>addModelTransformer()</code> accepte tout objet <code>DataTransformerInterface</code>.</li>
+<li>Extension de type : tag avec <code>priority</code> (défaut 0, plus haut = chargé plus tôt). <code>ChoiceType</code> en Twig : le <strong>test <code>selectedchoice</code></strong> est bien plus rapide que <code>is_selected()</code>. <code>CollectionType</code> : prototype dans <code>data-prototype</code> si rendu global. Tests : data providers PHPUnit.</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Le <strong>pattern</strong> derrière « tout est un <code>FormType</code> » ? → <strong>Composite</strong>.</li>
+<li>Méthode qui fait l'essentiel de la soumission ? → <strong><code>handleRequest($request)</code></strong>.</li>
+<li>Méthode où l'on <strong>ajoute les champs</strong> ? → <strong><code>buildForm(FormBuilderInterface $builder, array $options)</code></strong>.</li>
+<li>Méthode où l'on définit <strong><code>data_class</code></strong> ? → <strong><code>configureOptions(OptionsResolver $resolver)</code></strong>.</li>
+<li>Ordre des événements ? → <strong><code>PRE_SET_DATA</code> → <code>POST_SET_DATA</code> → <code>PRE_SUBMIT</code> → <code>SUBMIT</code> → <code>POST_SUBMIT</code></strong>.</li>
+<li>Quelle fonction Twig affiche les champs restants + le token CSRF ? → <strong><code>form_rest</code></strong> (appelée par <code>form_end</code>).</li>
+<li>Nom par défaut du champ CSRF ? → <strong><code>_token</code></strong>. Option pour désactiver ? → <strong><code>csrf_protection: false</code></strong>.</li>
+<li>Thème par défaut ? → <strong><code>form_div_layout.html.twig</code></strong>. Comment en changer globalement ? → <strong><code>twig.form_themes</code></strong>.</li>
+<li><code>transform()</code> vs <code>reverseTransform()</code> ? → modèle→vue / vue→modèle.</li>
+<li>Le fichier uploadé est un objet de quelle classe ? → <strong><code>UploadedFile</code></strong> ; stocké en base ? → <strong>non</strong> (on stocke le chemin).</li>
+<li>Comment ajouter une option à <strong>tous</strong> les <code>TextType</code> ? → <strong><code>AbstractTypeExtension</code></strong> + <code>getExtendedTypes()</code>.</li>
+<li>Différence form type / form type extension ? → un type <strong>définit</strong> un champ ; une extension <strong>modifie</strong> un type existant.</li>
+<li>Le <strong>tag</strong> <code>form.type_extension</code> : faut-il le poser à la main ? → <strong>Non</strong> (autoconfigure).</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/06-twig/">← Templating with Twig</a>            <a class="btn primary" href="../../quiz/07-forms/">🧠 Passer le quiz</a>            <a href="../../fiches/08-data-validation/">Data Validation →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

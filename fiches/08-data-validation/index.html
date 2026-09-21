@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Validation — Fiche 8</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 08</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-le-composant-validator">1. Le composant Validator</a></li>
+                            <li class="l2"><a href="#2-où-mettre-les-contraintes--">2. Où mettre les contraintes ? 🧪</a></li>
+                            <li class="l2"><a href="#3-catalogue-des-contraintes-à-reconnaître-par-familles">3. Catalogue des contraintes (à reconnaître, par familles)</a></li>
+                            <li class="l2"><a href="#4-valid--validation-en-cascade-">4. Valid — validation en cascade 🧪</a></li>
+                            <li class="l2"><a href="#5-all-lintervenant-lappelle--hall-">5. All (l&#039;intervenant l&#039;appelle « hall »)</a></li>
+                            <li class="l2"><a href="#6-collection---count-">6. Collection ➕ / Count ➕</a></li>
+                            <li class="l2"><a href="#7-callback--validation-custom-sans-classe-dédiée---la-meilleure-contrainte-du-monde-">7. Callback — validation custom sans classe dédiée 🧪 (« la meilleure contrainte du monde »)</a></li>
+                            <li class="l2"><a href="#8-groupes-de-validation-">8. Groupes de validation 🧪</a></li>
+                            <li class="l3"><a href="#séquences-de-groupes">Séquences de groupes</a></li>
+                            <li class="l2"><a href="#9-contraintes-personnalisées-custom-">9. Contraintes personnalisées (custom) ➕</a></li>
+                            <li class="l2"><a href="#10-divers-">10. Divers ➕</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#bases">Bases</a></li>
+                            <li class="l3"><a href="#groupes">Groupes</a></li>
+                            <li class="l3"><a href="#contraintes--pièges-du-catalogue">Contraintes — pièges du catalogue</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/08-data-validation/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 08 — Data Validation</h1>
+<blockquote>
+<p>Petit chapitre, mais à bien bosser : <strong>les contraintes « spéciales »</strong> (<code>Valid</code>, <code>All</code>, <code>Callback</code>, groupes/séquences) sont les plus importantes. L'intervenant : on demande de <strong>reconnaître</strong> les contraintes (intrus), <strong>pas</strong> de retenir leurs options.</p>
+</blockquote>
+<hr />
+<h2 id="1-le-composant-validator">1. Le composant Validator<a href="#1-le-composant-validator" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Composant autonome</strong> ; sert à <strong>valider des valeurs, des objets/propriétés</strong> (attributs, YAML, XML, PHP). Ce n'est <strong>pas</strong> adapté pour valider du JSON/YAML/XML « bruts » (il valide des <strong>objets/valeurs PHP</strong>).</li>
+<li>Utilisé par : <strong>Form</strong> (<code>handleRequest</code>/<code>isValid</code>), <strong>API Platform</strong>, le <strong>Serializer/MapRequestPayload</strong> ➕, etc.</li>
+<li>Peut valider <strong>une simple valeur</strong> (<code>$validator-&gt;validate('abc', new Assert\Email())</code>), une <strong>propriété</strong> ou un <strong>objet entier</strong> ; <strong>en cascade</strong> (objet dans objet) via <code>Valid</code>.</li>
+<li>Récupération du service : injecter <strong><code>Symfony\Component\Validator\Validator\ValidatorInterface</code></strong> (autowiring).</li>
+<li><strong>API (2 méthodes principales)</strong> :
+<ul>
+<li><strong><code>validate($value, $constraints = null, $groups = null): ConstraintViolationListInterface</code></strong> (valeur ou objet) ;</li>
+<li><strong><code>validateProperty($object, string $property, $groups)</code></strong> ; ➕ <code>validatePropertyValue($objectOrClass, $property, $value, $groups)</code>.</li>
+</ul>
+</li>
+<li>🧪 <strong>Retour = <code>ConstraintViolationList</code></strong> (collection de violations), <strong>pas</strong> un booléen ni un tableau :
+<ul>
+<li><code>count($errors)</code> / <code>$errors-&gt;count()</code> ; itérable sur des <code>ConstraintViolationInterface</code> (<code>getMessage()</code>, <code>getPropertyPath()</code>, <code>getInvalidValue()</code>, <code>getCode()</code>, <code>getParameters()</code>).</li>
+<li><strong><code>validate()</code> ne lève JAMAIS d'exception</strong> : c'est <strong>au développeur</strong> de décider quoi faire des erreurs.</li>
+<li>Liste vide = valide (même si tout est bon, on reçoit toujours une liste).</li>
+</ul>
+</li>
+<li>🧪 <strong>Poser des attributs <code>#[Assert\...]</code> ne valide rien tant que quelqu'un n'appelle pas <code>validate()</code></strong>. Qui l'appelle ? Le plus souvent <strong>le composant Form</strong> : <strong><code>$form-&gt;handleRequest()</code></strong> appelle le validator, puis <strong><code>$form-&gt;isValid()</code></strong> regarde s'il y a des violations (<code>count &gt; 0</code> → invalide). API Platform le fait aussi.</li>
+<li>Usage autonome : <code>Validation::createValidator()</code> ; <code>Validation::createValidatorBuilder()-&gt;enableAttributeMapping()-&gt;getValidator()</code> (rarement demandé à l'examen).</li>
+</ul>
+<h2 id="2-où-mettre-les-contraintes--">2. Où mettre les contraintes ? 🧪<a href="#2-où-mettre-les-contraintes--" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<pre><code class="language-php">use Symfony\Component\Validator\Constraints as Assert;
+
+class User {
+    public function __construct(
+        #[Assert\NotBlank]
+        #[Assert\Email]
+        private string $email,          // (promotion de constructeur OK, propriété privée OK)
+    ) {}
+}
+</code></pre>
+<ul>
+<li>Sur des <strong>propriétés</strong> : <strong>publiques, privées ou protégées</strong> (toutes marchent).</li>
+<li>Sur des <strong>getters</strong> : méthodes qui commencent par <strong><code>get</code>, <code>is</code> ou <code>has</code></strong> (accesseurs booléens <code>isXxx()</code>).</li>
+<li>Sur la <strong>classe</strong> (contraintes « de classe ») : ex. <strong><code>UniqueEntity</code></strong> (⚠️ vient du <strong>Doctrine Bridge</strong>, pas du composant Validator : vérifie qu'un email n'existe pas déjà en base), <strong><code>Callback</code></strong>, <strong><code>Expression</code></strong>, <code>Cascade</code> ➕, <code>GroupSequence</code>.</li>
+<li>⚠️ L'intervenant cite des attributs Doctrine d'héritage (<code>InheritanceType</code>…) qui <strong>ne sont pas des contraintes</strong>.</li>
+<li>Formats de définition : <strong>attributs PHP</strong> (préférés, 🆕 examen 8 = attributs + YAML), YAML ; XML/annotations retirés.</li>
+<li>Chaque contrainte a les options <strong><code>message</code></strong> (message d'erreur), <strong><code>groups</code></strong> (⚠️ <strong>option universelle</strong>), <code>payload</code>.</li>
+</ul>
+<h2 id="3-catalogue-des-contraintes-à-reconnaître-par-familles">3. Catalogue des contraintes (à <em>reconnaître</em>, par familles)<a href="#3-catalogue-des-contraintes-à-reconnaître-par-familles" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Basiques</strong> : <code>NotBlank</code>, <code>Blank</code>, <code>NotNull</code>, <code>IsNull</code>, <code>IsTrue</code>, <code>IsFalse</code>, <code>Type</code>.</li>
+<li><strong>Chaînes</strong> : <code>Length</code> (<code>min</code>, <code>max</code>), <code>Regex</code>, <code>Email</code>, <code>Url</code>, <code>Ip</code>, <code>Uuid</code>, <code>Ulid</code>, <code>Json</code>, <code>Hostname</code>, <code>CssColor</code>, <code>NoSuspiciousCharacters</code>, <code>NotCompromisedPassword</code>, <code>PasswordStrength</code> ➕.</li>
+<li><strong>Comparaison</strong> : <code>EqualTo</code>, <code>NotEqualTo</code>, <code>IdenticalTo</code>, <code>NotIdenticalTo</code>, <code>LessThan(OrEqual)</code>, <code>GreaterThan(OrEqual)</code>, <code>Range</code>, <code>DivisibleBy</code>, <code>Unique</code> ➕.</li>
+<li><strong>Nombres</strong> : <code>Positive</code>, <code>PositiveOrZero</code>, <code>Negative</code>, <code>NegativeOrZero</code>.</li>
+<li><strong>Dates</strong> : <code>Date</code>, <code>DateTime</code>, <code>Time</code>, <code>Timezone</code>.</li>
+<li><strong>Choix</strong> : <code>Choice</code>, <code>Language</code>, <code>Locale</code>, <code>Country</code>.</li>
+<li><strong>Fichiers</strong> : <code>File</code>, <code>Image</code> (📌 la contrainte avec <strong>le plus d'options</strong> : dimensions, ratio, pixels…).</li>
+<li><strong>Financières/identifiants</strong> : <code>Bic</code>, <code>CardScheme</code>, <code>Currency</code>, <code>Iban</code>, <code>Isbn</code>, <code>Issn</code>, <code>Luhn</code>.</li>
+<li><strong>Autres / composées</strong> (« un peu à part, à bien regarder ») : <strong><code>Valid</code></strong>, <strong><code>All</code></strong>, <strong><code>Callback</code></strong>, <strong><code>Collection</code></strong>, <strong><code>Count</code></strong>, <code>Expression</code>, <code>UniqueEntity</code>, <code>Sequentially</code>, <code>Compound</code>, <code>AtLeastOneOf</code>, <code>When</code> ➕, <code>Cascade</code> ➕, <code>Traverse</code> ➕.</li>
+<li>🧪 <strong>Valeurs vides</strong> : la plupart des contraintes (<code>Length</code>, <code>Email</code>, <code>Url</code>, <code>Range</code>…) <strong>acceptent <code>null</code> et <code>''</code></strong> ; pour les rendre obligatoires, ajouter <strong><code>NotBlank</code></strong> (ou <code>NotNull</code>). <code>NotBlank</code> refuse <code>null</code>, <code>''</code>, <code>false</code>, <code>[]</code>. <code>NotNull</code> refuse seulement <code>null</code>.</li>
+<li>Quiz : « lesquelles existent ? » → <code>NotBlank</code>, <code>Email</code>… ✅ (un nom inventé = intrus).</li>
+</ul>
+<h2 id="4-valid--validation-en-cascade-">4. <code>Valid</code> — validation en cascade 🧪<a href="#4-valid--validation-en-cascade-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Par défaut, seules les propriétés de l'objet courant sont validées</strong>, <strong>pas</strong> les objets contenus. Pour valider l'objet <strong>inclus</strong> (<code>$address</code> dans <code>User</code>, ou une <strong>collection</strong> d'objets), il faut <strong><code>#[Assert\Valid]</code></strong> sur la propriété.</li>
+<li>Les contraintes de la classe <code>Address</code> sont ignorées tant que <code>User::$address</code> n'a pas <code>Valid</code> (et ce <strong>même si</strong> <code>Address</code> a ses propres contraintes).</li>
+<li><strong>Groupes</strong> : les groupes de validation sont <strong>ignorés</strong> dans les sous-objets tant qu'on n'a pas mis <code>Valid</code>.</li>
+<li><code>Valid</code> est <strong>récursif</strong> (sous-sous-objets aussi, si chaque niveau a <code>Valid</code>).</li>
+</ul>
+<h2 id="5-all-lintervenant-lappelle--hall-">5. <code>All</code> (l'intervenant l'appelle « hall »)<a href="#5-all-lintervenant-lappelle--hall-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong><code>#[Assert\All([new Assert\NotBlank(), new Assert\Length(min: 3)])]</code></strong> : applique <strong>plusieurs contraintes à chaque élément</strong> d'un <strong>tableau/Traversable</strong> (récursif avec <code>Valid</code>). Évite d'écrire des boucles.</li>
+</ul>
+<h2 id="6-collection---count-">6. <code>Collection</code> ➕ / <code>Count</code> ➕<a href="#6-collection---count-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>Collection</code> : valide la <strong>structure</strong> d'un tableau (clés <code>fields</code>, <code>allowExtraFields</code>, <code>allowMissingFields</code>) ; <code>Count</code> : nombre d'éléments (<code>min</code>, <code>max</code>).</li>
+</ul>
+<h2 id="7-callback--validation-custom-sans-classe-dédiée---la-meilleure-contrainte-du-monde-">7. <code>Callback</code> — validation custom sans classe dédiée 🧪 (« la meilleure contrainte du monde »)<a href="#7-callback--validation-custom-sans-classe-dédiée---la-meilleure-contrainte-du-monde-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<pre><code class="language-php">#[Assert\Callback]
+public function validate(ExecutionContextInterface $context, mixed $payload): void
+{
+    if ($this-&gt;price &gt; 100 &amp;&amp; 'fruits_legumes' === $this-&gt;category) {
+        $context-&gt;buildViolation('Le prix est trop élevé.')
+            -&gt;atPath('price')                       // à quelle propriété rattacher l'erreur
+            -&gt;setParameter('{{ value }}', $this-&gt;price)
+            -&gt;setCode('X')                          // code d'erreur personnalisé
+            -&gt;addViolation();                       // ← ajoute la violation, NE LÈVE PAS d'exception
+    }
+}
+</code></pre>
+<ul>
+<li>Avantage : <strong>pas de classe à créer</strong>, accès à <strong>l'état complet de l'objet</strong> → règles qui croisent <strong>plusieurs propriétés</strong> ; inconvénient : <strong>non réutilisable</strong>.</li>
+<li>Peut aussi être une <strong>méthode statique</strong> ou un callable (<code>#[Assert\Callback('method')]</code>, ou <code>callback:</code> sur la classe).</li>
+<li>🧪 Le <strong>contexte de validation</strong> (<code>ExecutionContextInterface</code>) sert à <strong>ajouter des violations</strong> : <code>buildViolation($message)</code> → <code>ConstraintViolationBuilderInterface</code> (<code>atPath()</code>, <code>setParameter()</code>, <code>setCode()</code>, <code>setTranslationDomain()</code>, <code>addViolation()</code>). Sans <code>atPath</code>, l'erreur est <strong>globale</strong> (dans un formulaire, elle remonte au niveau du formulaire, pas d'un champ).</li>
+<li>⚠️ <strong>Aucun système de validation ne « logue »</strong> ni ne lève d'exception : il génère des violations.</li>
+</ul>
+<h2 id="8-groupes-de-validation-">8. Groupes de validation 🧪<a href="#8-groupes-de-validation-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Une contrainte peut avoir <strong><code>groups: ['create']</code></strong> (<strong>option universelle à toutes les contraintes</strong>).</li>
+<li><strong><code>Default</code></strong> : groupe <strong>par défaut</strong> (aussi le nom de la classe) — une contrainte sans <code>groups</code> est dans <code>Default</code>. ⚠️ Attention à la casse : <code>Default</code>.</li>
+<li><strong>Utiliser un groupe</strong> : <code>$validator-&gt;validate($user, null, ['update'])</code> (tableau de groupes) ; dans un formulaire : option <strong><code>validation_groups</code></strong> (<code>configureOptions</code>) — peut être un <strong>callable</strong> ➕.</li>
+<li>Cas d'usage : même entité, <strong>plusieurs formulaires/parcours</strong> (création vs mise à jour, ex. mot de passe obligatoire à la création seulement).</li>
+<li>⚠️ Déclarer des groupes ne fait rien tant qu'on <strong>ne demande pas</strong> ce groupe à la validation.</li>
+</ul>
+<h3 id="séquences-de-groupes">Séquences de groupes<a href="#séquences-de-groupes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong><code>#[Assert\GroupSequence(['Default', 'Strict'])]</code></strong>… ⚠️ <strong>Piège</strong> : dans une séquence <strong>sur la classe</strong>, on <strong>remplace <code>Default</code> par le nom de la classe</strong> (sinon récursion infinie) ; l'intervenant y consacre une question (« le groupe <code>Default</code> est-il inclus ou exclu ? » → il est <strong>exclu tant qu'on ne le liste pas</strong>).</li>
+<li><strong>But</strong> : valider dans un <strong>ordre précis</strong> et <strong>s'arrêter au premier groupe en échec</strong> (éviter des validations coûteuses : appels externes) ; « validation en cascade avec arrêt ».</li>
+<li><strong>Séquence dynamique</strong> : <strong><code>#[Assert\GroupSequenceProvider]</code></strong> sur la classe + implémenter <strong><code>GroupSequenceProviderInterface::getGroupSequence(): array|GroupSequence</code></strong> → on décide <strong>en PHP</strong>, selon l'état de l'objet, quels groupes/quelle séquence appliquer. 🧪 Retenir <strong>le nom de l'attribut et de l'interface</strong>.</li>
+</ul>
+<h2 id="9-contraintes-personnalisées-custom-">9. Contraintes personnalisées (custom) ➕<a href="#9-contraintes-personnalisées-custom-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Deux classes</strong> : une <strong><code>Constraint</code></strong> (options/messages, <code>validatedBy()</code>, <code>getTargets()</code>) + un <strong><code>ConstraintValidator</code></strong> (<code>validate(mixed $value, Constraint $constraint): void</code>, utilise <code>$this-&gt;context-&gt;buildViolation(...)-&gt;addViolation()</code>).</li>
+<li>Le validator par défaut est <strong><code>{NomContrainte}Validator</code></strong> dans le même namespace ; il peut être un <strong>service</strong> (injection de dépendances, tag autoconfiguré <code>validator.constraint_validator</code>).</li>
+<li>Contrainte de <strong>classe</strong> : <code>getTargets()</code> renvoie <code>self::CLASS_CONSTRAINT</code>.</li>
+<li>Choisir : <strong><code>Callback</code></strong> pour un besoin ponctuel ; <strong>contrainte custom</strong> si <strong>réutilisée</strong> dans le projet.</li>
+<li>🆕 Depuis 7.4 les méthodes <code>getRequiredOptions()</code>/<code>getDefaultOption()</code> sont <strong>dépréciées</strong> (remplacées par des <strong>arguments de constructeur obligatoires</strong>) → <strong>retirées en 8.0</strong>. Les contraintes se déclarent en <strong>attributs avec arguments nommés</strong>.</li>
+</ul>
+<h2 id="10-divers-">10. Divers ➕<a href="#10-divers-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Messages traduits dans le domaine <strong><code>validators</code></strong> ; placeholders <code>{{ value }}</code>, <code>{{ limit }}</code>…</li>
+<li>Débogage : profiler (onglet Validator), <code>bin/console debug:validator [Classe]</code>.</li>
+<li>Auto-mapping Doctrine → contraintes automatiques (<code>framework.validation.auto_mapping</code>).</li>
+<li>Formulaire : option <strong><code>constraints</code></strong> sur un champ (formulaires sans entité) ; <code>data_class</code> (validation de l'objet lié).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>validation.rst</code>, <code>validation/*</code>, <code>reference/constraints/*</code>, <code>components/validator/resources</code>.)</em></p>
+<h3 id="bases">Bases<a href="#bases" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Chaque erreur = un objet <strong><code>ConstraintViolation</code></strong> (<code>getConstraint()</code> donne la contrainte fautive).</li>
+<li>⚠️ <strong>Propriété typée non initialisée</strong> → le validateur la traite comme <strong><code>null</code></strong> → comportement inattendu → initialiser avant de valider.</li>
+<li><strong>Getters</strong> : le préfixe (<code>get</code>/<code>is</code>/<code>has</code>) est <strong>omis</strong> dans les mappings YAML/XML/PHP (on peut déplacer la contrainte vers une propriété de même nom).</li>
+<li>Hors framework : indiquer explicitement où lire les métadonnées (attributs, YAML, XML) ; YAML → composant Yaml requis ; les loaders parsent un fichier <strong>une seule fois</strong> (singleton) mais le Validator refusionne les métadonnées d'une classe ; avec un <code>MetadataFactory</code> custom, on ne peut plus utiliser <code>add*Mapping()</code>.</li>
+</ul>
+<h3 id="groupes">Groupes<a href="#groupes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 ⚠️ <strong><code>Valid</code> n'utilise PAS le groupe <code>Default</code></strong> (contrairement aux autres contraintes) : il s'applique <strong>toujours</strong>, même si on précise un groupe à la validation ; pour le restreindre → définir son option <code>groups</code>.</li>
+<li>🧪 Groupe <code>Default</code> ≡ groupe du nom de classe (<code>User</code>), <strong>sauf</strong> pour une classe <strong>embarquée</strong> dans l'objet validé (validation avec <code>Default</code> → contraintes <code>Default</code> de <code>Address</code> ; validation avec <code>User</code> → seulement celles de <code>Address</code> du groupe <code>User</code>). Héritage : valider avec le nom de la sous-classe valide <code>User</code> <strong>et</strong> <code>BaseUser</code>.</li>
+<li>🧪 ⚠️ <strong>Group sequence</strong> (<code>#[GroupSequence]</code>) : <code>Default</code> référence désormais <strong>la séquence</strong> (plus les contraintes sans groupe) → il faut utiliser le groupe <code>{NomDeClasse}</code> dans la séquence, sinon <strong>récursion infinie</strong>. Valider avec un groupe de la séquence (ex. <code>Strict</code>) ne valide <strong>que ce groupe</strong>.</li>
+<li>Contrainte <code>Collection</code> + groupes : utiliser <code>Optional</code> quand approprié.</li>
+</ul>
+<h3 id="contraintes--pièges-du-catalogue">Contraintes — pièges du catalogue<a href="#contraintes--pièges-du-catalogue" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 <strong><code>EqualTo</code> (<code>==</code>)</strong> et <strong><code>NotEqualTo</code> (<code>!=</code>)</strong> : <code>3</code> et <code>&quot;3&quot;</code> sont considérés <strong>égaux</strong> ; <strong><code>IdenticalTo</code> (<code>===</code>)</strong> / <strong><code>NotIdenticalTo</code> (<code>!==</code>)</strong> : <code>3</code> ≠ <code>&quot;3&quot;</code>.</li>
+<li><strong><code>Length</code></strong> : <code>#[Assert\Length(20)]</code> ≡ <code>#[Assert\Length(exactly: 20)]</code> (<code>exactly</code> = option par défaut).</li>
+<li><strong><code>Callback</code></strong> : la méthode ne « retourne » rien, elle <strong>ajoute directement des violations</strong> ; ne supporte <strong>ni fonctions globales ni méthodes de service</strong> (pour un service → contrainte custom). ⚠️ Une <code>Closure</code> avec les attributs <strong>désactive le cache d'attributs</strong> de la classe/propriété → préférer une méthode <strong>statique</strong>.</li>
+<li><strong><code>File</code></strong> : préférer l'option <strong><code>extensions</code></strong> à <code>mimeTypes</code> (sécurité : vérifie la cohérence extension/contenu). <code>mimeTypes</code> est repris dans l'attribut HTML <code>accept</code> du <code>&lt;input type=&quot;file&quot;&gt;</code> (uniquement avec <em>type guessing</em> et sans <code>accept</code> défini).</li>
+<li><strong><code>Url</code>/<code>Hostname</code></strong> <code>requireTld</code> : ne vérifie <strong>pas</strong> que le TLD existe dans la liste officielle.</li>
+<li><strong><code>Iban</code></strong> : accepte plusieurs types d'espaces (retirés avant validation) → normaliser (sans espaces, majuscules) avant stockage/API.</li>
+<li><strong><code>Cidr</code></strong> : les vérifications de plage (<code>*_private</code>…) ne valident que l'<strong>adresse IP</strong>, pas le masque entier (ex. <code>9.0.0.0/6</code> est <code>*_public</code> mais inclut <code>10.0.0.0/8</code> privé) → fixer un <code>netmask</code> min.</li>
+<li><strong><code>UniqueEntity</code></strong> (Doctrine bridge) : ⚠️ ne gère pas <code>simple_array</code>/<code>json</code>/<code>jsonb</code> ni les associations <code>OneToMany</code>/<code>ManyToMany</code> (→ <code>repositoryMethod</code> custom) ; <strong>aucune protection contre les race conditions</strong> ; ne détecte pas les doublons dans une collection d'objets non persistés ; <code>ignoreNull</code> sur des champs d'un index unique → erreurs d'insertion possibles.</li>
+<li><strong><code>UserPassword</code></strong> : ne <strong>pas</strong> l'utiliser pour valider un formulaire de login (géré par la sécurité) ; requiert <code>symfony/security-core</code>.</li>
+<li><strong><code>Video</code></strong> : requiert le binaire <strong><code>ffprobe</code></strong> (FFmpeg). <strong><code>Twig</code></strong> : requiert <code>symfony/twig-bridge</code>.</li>
+<li><strong><code>When</code></strong> : closures dans <code>expression</code> → requiert <strong>PHP 8.5</strong>.</li>
+<li><strong>Contrainte custom</strong> : les contraintes sont mises en cache ; <code>Constraint</code> implémente <code>__serialize()</code> → propriétés <strong>privées</strong> autorisées sans config supplémentaire.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Le validator utilise la <strong>réflexion</strong> et les getters → propriétés publiques, privées ou protégées OK. Schéma JSON (<code>'$schema': https://symfony.com/schema/dic/constraint-mapping/…</code>) pour l'autocomplétion des fichiers YAML de mapping.</li>
+<li>Loaders : <code>ValidatorBuilder::addMethodMappings()</code>, <code>addYamlMappings()</code>, <code>addXmlMappings()</code> (tableaux) au lieu de multiples appels unitaires.</li>
+<li><code>Email</code> : option <code>mode</code> → constantes <code>Email::VALIDATION_MODE_STRICT</code>… <code>Expression</code> : utilise le service <strong><code>validator.expression_language</code></strong> (décorable). <code>Range</code> : <code>minPropertyPath</code>/<code>maxPropertyPath</code> exposent <code>{{ min_limit_path }}</code>/<code>{{ max_limit_path }}</code> dans le message. <code>UniqueEntity</code> <code>repositoryMethod</code> : pour <code>blob</code>/<code>binary</code>, comparer un <strong>hash</strong> (<code>xxh128</code>). <code>Valid</code> ne vérifie pas le type → ajouter <strong><code>Type</code></strong> pour imposer la classe.</li>
+<li>Contrainte custom : les messages sont <strong>traduits automatiquement</strong> (→ <code>disableTranslation()</code> du <code>ConstraintViolationBuilderInterface</code> ou option <code>framework.validation.disable_translation</code>) ; <code>atPath()</code> associe l'erreur à une propriété (syntaxe PropertyAccess) pour un validateur de <strong>classe</strong>.</li>
+<li><code>enabled_locales</code> restreint les locales pour lesquelles Symfony génère les traductions des messages natifs (léger gain de perf).</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Le service à injecter ? → <strong><code>ValidatorInterface</code></strong> (<code>validate()</code>, <code>validateProperty()</code>).</li>
+<li><code>validate()</code> lève-t-il une exception si invalide ? → <strong>Non</strong>, il retourne une <strong><code>ConstraintViolationList</code></strong>.</li>
+<li>Qui appelle <code>validate()</code> dans un formulaire ? → <strong><code>handleRequest()</code></strong> ; <code>isValid()</code> compte les violations.</li>
+<li>Peut-on mettre une contrainte sur une propriété privée ? sur un getter ? → <strong>Oui / oui</strong> (<code>get</code>, <code>is</code>, <code>has</code>).</li>
+<li>Comment valider un objet contenu dans un autre ? → <strong><code>#[Assert\Valid]</code></strong>.</li>
+<li>Appliquer plusieurs contraintes à chaque élément d'un tableau ? → <strong><code>#[Assert\All]</code></strong>.</li>
+<li>Option universelle de toutes les contraintes ? → <strong><code>groups</code></strong>. Groupe par défaut ? → <strong><code>Default</code></strong>.</li>
+<li>Comment ne valider que certains groupes dans un formulaire ? → option <strong><code>validation_groups</code></strong>.</li>
+<li>Valider dans l'ordre et stopper au 1ᵉʳ échec ? → <strong><code>GroupSequence</code></strong> ; dynamique → <strong><code>GroupSequenceProvider</code></strong> (+ <code>GroupSequenceProviderInterface</code>).</li>
+<li>Règle croisant 2 propriétés, sans nouvelle classe ? → <strong><code>Callback</code></strong> (<code>buildViolation()-&gt;atPath()-&gt;addViolation()</code>).</li>
+<li>Un champ vide/<code>null</code> passe <code>Email</code> ? → <strong>Oui</strong> ; il faut <strong><code>NotBlank</code></strong> pour l'exiger.</li>
+<li><code>UniqueEntity</code> vient de ? → <strong>Doctrine Bridge</strong> (contrainte de <strong>classe</strong>).</li>
+<li>Custom réutilisable ? → classes <strong><code>Constraint</code></strong> + <strong><code>ConstraintValidator</code></strong>.</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/07-forms/">← Forms</a>            <a class="btn primary" href="../../quiz/08-data-validation/">🧠 Passer le quiz</a>            <a href="../../fiches/09-dependency-injection/">Dependency Injection →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

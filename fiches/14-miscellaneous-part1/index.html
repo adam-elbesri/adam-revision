@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Miscellaneous (partie 1) — Fiche 14</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 14</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-configuration--environnements">1. Configuration &amp; environnements</a></li>
+                            <li class="l2"><a href="#2-symfony-flex-rappel--compléments-">2. Symfony Flex (rappel + compléments) 🧪</a></li>
+                            <li class="l2"><a href="#3-dotenv-symfonydotenv-">3. Dotenv (symfony/dotenv) 🧪</a></li>
+                            <li class="l2"><a href="#4-expressionlanguage-composant-autonome-">4. ExpressionLanguage (composant autonome) 🧪</a></li>
+                            <li class="l2"><a href="#5-gestion-des-erreurs-error-handler-">5. Gestion des erreurs (Error Handler) 🧪</a></li>
+                            <li class="l2"><a href="#6-debug--profiler-web-debug-toolbar-vardumper">6. Debug : profiler, web debug toolbar, VarDumper</a></li>
+                            <li class="l2"><a href="#7-déploiement--performances--deploying----performance--">7. Déploiement &amp; performances (« Deploying » / « Performance ») 🧪</a></li>
+                            <li class="l2"><a href="#8-cache-applicatif-composant-cache-">8. Cache applicatif (composant Cache) 🧪🧪</a></li>
+                            <li class="l2"><a href="#9-process-composant-process-">9. Process (composant Process) 🧪</a></li>
+                            <li class="l2"><a href="#10-serializer-">10. Serializer 🧪</a></li>
+                            <li class="l2"><a href="#11-messenger--survol---à-approfondir">11. Messenger 🧪 (survol — 🆕 à approfondir)</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#configuration--environnements">Configuration &amp; environnements</a></li>
+                            <li class="l3"><a href="#erreurs--debug--vardumper">Erreurs / debug / VarDumper</a></li>
+                            <li class="l3"><a href="#expressionlanguage">ExpressionLanguage</a></li>
+                            <li class="l3"><a href="#yaml">YAML</a></li>
+                            <li class="l3"><a href="#déploiement--performance">Déploiement / performance</a></li>
+                            <li class="l3"><a href="#cache-composant-cache">Cache (composant Cache)</a></li>
+                            <li class="l3"><a href="#process">Process</a></li>
+                            <li class="l3"><a href="#serializer">Serializer</a></li>
+                            <li class="l3"><a href="#messenger--notes-de-la-doc">Messenger 🆕 (notes de la doc)</a></li>
+                            <li class="l3"><a href="#logging">Logging</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/14-miscellaneous-part1/">🧠 Quiz du thème (13)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 14 — Miscellaneous (partie 1)</h1>
+<blockquote>
+<p>Note : <strong>Architecture et Misc sont les 2 chapitres où l'on échoue le plus</strong> (beaucoup de petits sujets). Il y a plusieurs questions par thème. 🆕 Pour l'examen 8 : <strong>HTTP Caching</strong> et <strong>Messenger</strong> semblent rattachés à ce chapitre (et Messenger est peu vu ici → <strong>le réviser sérieusement dans la doc</strong>).</p>
+</blockquote>
+<hr />
+<h2 id="1-configuration--environnements">1. Configuration &amp; environnements<a href="#1-configuration--environnements" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Formats</strong> supportés : <strong>YAML, XML, PHP</strong> (+ attributs PHP pour routes/services/validation…) — 🆕 exam 8 : <strong>YAML + attributs</strong> ; en interne tout est converti en PHP.</li>
+<li><strong>Environnement = une simple chaîne</strong> (<code>dev</code>, <code>prod</code>, <code>test</code> par défaut, mais on peut inventer <code>staging</code>, <code>toto</code>). Choisi par <strong><code>APP_ENV</code></strong> ; mode debug par <strong><code>APP_DEBUG</code></strong>.</li>
+<li><strong>Configuration spécifique à un environnement</strong> (3 façons) 🧪 :
+<ol>
+<li><strong>Sous-dossier</strong> : <code>config/packages/dev/</code>, <code>config/packages/test/</code>, <code>config/routes/dev/</code>… chargés automatiquement selon l'env (convention, rien à activer) ; les fichiers à la racine s'appliquent à tous.</li>
+<li><strong><code>services_{env}.yaml</code></strong> (uniquement pour les services) : <code>config/services_test.yaml</code>, <code>services_dev.yaml</code>… — 🧪 <strong>cas particulier</strong> de <code>services.yaml</code> supporté par défaut.</li>
+<li><strong><code>when@{env}:</code></strong> dans un fichier :</li>
+</ol>
+</li>
+</ul>
+<pre><code class="language-yaml"># config/packages/framework.yaml
+framework: { … }
+when@test:
+    framework: { test: true }
+</code></pre>
+<p>(➕ plusieurs envs : <code>when@dev,test:</code> ; attention à l'indentation).</p>
+<ul>
+<li>Le <strong>bundle</strong> qui reçoit la config : voir fiche 09 (<code>debug:config</code>, <code>config:dump-reference</code>).</li>
+</ul>
+<h2 id="2-symfony-flex-rappel--compléments-">2. Symfony Flex (rappel + compléments) 🧪<a href="#2-symfony-flex-rappel--compléments-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Plugin <strong>Composer</strong>. <strong>Recipes</strong> = « recettes d'installation » (fichiers de config, dossiers, variables <code>.env</code>, enregistrement du bundle…).</li>
+<li>Trois fichiers de « verrouillage » à distinguer : <strong><code>composer.json</code></strong> (versions <strong>demandées</strong>), <strong><code>composer.lock</code></strong> (versions <strong>installées</strong>, à commiter), <strong><code>symfony.lock</code></strong> (<strong>recettes appliquées</strong>, pour ne pas les rejouer/écraser la config) — 🧪 <strong>les trois se versionnent</strong> (question piège : « tout versionner »).</li>
+<li>Commandes : <code>composer recipes</code> (liste), <code>composer recipes vendor/paquet</code> (détail), <strong><code>composer recipes:update</code></strong>, <code>recipes:install</code>.</li>
+<li>Mise à jour du squelette (<code>bin/console</code>, <code>Kernel.php</code>, <code>public/index.php</code>) : ces fichiers ne sont plus mis à jour par <code>composer update</code> (ils sont à vous) → <code>recipes:update</code> (ou copie manuelle) lors d'un <strong>changement de version majeure</strong>. Les anciens <code>Kernel.php</code> (Symfony 2-3) faisaient ~40 lignes ; aujourd'hui ils sont quasi vides (<code>MicroKernelTrait</code>).</li>
+</ul>
+<h2 id="3-dotenv-symfonydotenv-">3. Dotenv (<code>symfony/dotenv</code>) 🧪<a href="#3-dotenv-symfonydotenv-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>But</strong> : <strong>charger les variables d'environnement</strong> définies dans les fichiers <strong><code>.env</code></strong> (format historique très rigide : <code>CLE=valeur</code>) dans <code>$_ENV</code>/<code>$_SERVER</code> ; créé par <strong>Fabien Potencier</strong>. Appelé le plus tôt possible (via le composant <strong>Runtime</strong> aujourd'hui, avant : <code>public/index.php</code>).</li>
+<li>Fichiers et <strong>priorité</strong> (du moins prioritaire au plus prioritaire) :
+| Fichier | Rôle | Versionné ? |
+|---|---|---|
+| <strong><code>.env</code></strong> | valeurs <strong>par défaut</strong> (fonctionnent en local) | ✅ <strong>commité</strong> |
+| <strong><code>.env.local</code></strong> | surcharge <strong>pour la machine</strong> (secrets locaux) | ❌ <strong>ignoré par git</strong> |
+| <strong><code>.env.{env}</code></strong> (ex. <code>.env.test</code>) | valeurs par environnement | ✅ (ex. <code>.env.test</code>) |
+| <strong><code>.env.{env}.local</code></strong> | surcharge d'un env pour la machine | ❌ |
+| <strong>vraie variable d'environnement</strong> (shell, serveur) | 🧪 <strong>gagne toujours sur tous les <code>.env*</code></strong> | — |</li>
+<li>🧪 <strong>Tout ce qui finit par <code>.local</code> n'est pas commité</strong> (spécifique à une machine/un serveur). (<code>.env.local</code> n'est <strong>pas</strong> lu en environnement <code>test</code>  ➕.)</li>
+<li>Supporté dans <code>.env</code> : commentaires <code>#</code>, <strong>références</strong> <code>${VAR}</code> (<strong>l'ordre compte</strong> : la variable doit être définie avant), valeurs par défaut <code>${VAR:-défaut}</code>, commandes <code>$(…)</code> ; ➕ <code>composer dump-env prod</code> → <code>.env.local.php</code> (perf en production) ; <code>bin/console debug:dotenv</code> ; les <strong>secrets</strong> : <code>secrets:set</code> (vault chiffré, ➕ commité) — plus sûr que des <code>.env</code> en prod.</li>
+<li><strong><code>env</code></strong> en shell (commande Unix <code>env</code>) : liste les variables d'environnement du process ; un process enfant <strong>hérite</strong> des variables du parent.</li>
+<li>🧪 <strong>Bonnes pratiques</strong> : <strong>commiter <code>.env</code></strong>, <strong>ignorer <code>.env.local</code></strong>, <strong>ne jamais y mettre de secrets réels</strong> (<code>.env</code> versionné), utiliser les <strong>secrets</strong> ou de vraies variables d'environnement (⚠️ l'intervenant nuance la recommandation « variables d'infra plutôt que <code>.env</code> »).</li>
+<li><strong>Chargées par la console</strong> aussi (le Kernel boote comme dans <code>index.php</code>).</li>
+</ul>
+<h2 id="4-expressionlanguage-composant-autonome-">4. ExpressionLanguage (composant autonome) 🧪<a href="#4-expressionlanguage-composant-autonome-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Langage d'expressions</strong> (pseudo-code) pour de la <strong>logique dynamique</strong> dans la config ; évalué (<code>evaluate()</code>), compilé (<code>compile()</code>), analysé (<code>parse()</code>, <code>lint()</code>) ; <code>ExpressionLanguage</code> peut être étendu avec ses <strong>propres fonctions</strong> (<code>ExpressionFunctionProviderInterface</code>).</li>
+<li><strong>Où l'on le rencontre</strong> : <code>condition</code> des <strong>routes</strong> (fiche 05), <strong><code>access_control</code> <code>allow_if</code></strong> de la sécurité (<code>allow_if: &quot;is_granted('ROLE_ADMIN') or request.headers.get('X-X') == 'y'&quot;</code>), <strong>injection de dépendances</strong> (<code>#[Autowire(expression: 'service(&quot;x&quot;).method()')]</code>, <code>expression()</code> en YAML), contrainte <code>Expression</code> du Validator.</li>
+<li>Fonctions/variables typiques : <strong><code>service('id')</code></strong>, <strong><code>parameter('name')</code></strong>, <strong><code>env('X')</code></strong>, <code>request</code>, <code>token</code>, <code>user</code>, <code>is_granted()</code>, <code>container</code>, <code>+ - * / and or not in matches</code>.</li>
+<li>🧪 « <code>allow_if</code> avec <code>and</code>/<code>or</code> » : c'est <strong>une seule expression</strong> évaluée ; ≠ plusieurs clés <code>roles</code> (qui se combinent en <strong>OU</strong>).</li>
+<li>Note : « c'est ce qu'on utilise <strong>le moins</strong> dans la configuration ».</li>
+</ul>
+<h2 id="5-gestion-des-erreurs-error-handler-">5. Gestion des erreurs (Error Handler) 🧪<a href="#5-gestion-des-erreurs-error-handler-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Le composant <strong>ErrorHandler</strong> convertit <strong>erreurs PHP en exceptions</strong> (<code>ErrorException</code>) et gère les exceptions (rendu dev = page Symfony + stack trace ; prod = page <code>error*.html.twig</code>). L'événement <strong><code>kernel.exception</code></strong> permet de le personnaliser (fiche 03). Une exception qui implémente <strong><code>HttpExceptionInterface</code></strong> est convertie en <strong>réponse HTTP</strong> (statut/en-têtes de l'exception) ; d'autres → <strong>500</strong>.</li>
+<li><strong>3 niveaux de personnalisation</strong> (du plus simple au plus fin) :
+<ol>
+<li><strong>Templates Twig</strong> dans <code>templates/bundles/TwigBundle/Exception/</code> : <strong><code>error404.html.twig</code></strong>, <strong><code>error403.html.twig</code></strong>, <strong><code>error.html.twig</code></strong> (« fallback » pour tous les autres codes), + formats (<code>error404.json.twig</code>). 🧪 Nom = <code>error{code}.{format}.twig</code>. Aucun PHP.</li>
+<li><strong>Contrôleur d'erreur custom</strong> : option <strong><code>framework.error_controller: App\Controller\ErrorController::show</code></strong> (reçoit la <code>Request</code> et le <code>FlattenException</code>) — pour ajouter des variables/logique ; comme n'importe quel contrôleur.</li>
+<li><strong>Listener/subscriber sur <code>kernel.exception</code></strong> : contrôle <strong>total</strong> (décider de ne pas répondre, appeler un service externe…).</li>
+</ol>
+</li>
+<li>🧪 <strong>Prévisualiser</strong> les pages d'erreur en dev : routes <strong><code>/_error/{statusCode}</code></strong> (nécessite l'import des routes <code>_errors</code>/<code>framework</code>) ; sans avoir à provoquer une vraie exception. Ne marche qu'en <strong>dev</strong>.</li>
+<li>➕ 404 = <code>NotFoundHttpException</code>/<code>ResourceNotFoundException</code>.</li>
+</ul>
+<h2 id="6-debug--profiler-web-debug-toolbar-vardumper">6. Debug : profiler, web debug toolbar, VarDumper<a href="#6-debug--profiler-web-debug-toolbar-vardumper" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Profiler + Web Debug Toolbar</strong> (WebProfilerBundle) : <strong>uniquement en dev</strong> (⚠️ jamais en prod : fuite d'informations, coût). Chaque <strong>panneau</strong> = un <strong>data collector</strong>. <code>dump()</code>/<code>dd()</code> = VarDumper (les 2 seules fonctions globales de Symfony).</li>
+<li>🧪 <strong>Deux en-têtes</strong> ajoutés aux réponses (utiles pour API/Postman, sans toolbar) : <strong><code>X-Debug-Token</code></strong> et <strong><code>X-Debug-Token-Link</code></strong> (lien vers le profil).</li>
+<li>🧪 <strong>Classe <code>Debug</code></strong> (<code>ErrorHandler\Debug::enable()</code>) — active le mode debug (<code>debug</code>), affiche les erreurs, vérifie le container avant exécution (les erreurs d'injection sont levées <strong>tout de suite</strong> au boot, pas à l'exécution) ; <code>bin/console lint:container</code>.</li>
+<li>🧪 <strong><code>bin/console server:dump</code></strong> (VarDumper <strong>dump server</strong>) : lance un serveur qui <strong>collecte tous les <code>dump()</code></strong> de toutes les requêtes/process (AJAX, workers, commandes) dans le terminal, au lieu de la page/toolbar ; utile avec plusieurs process. (⚠️ commande nommée <code>server:dump</code> dans le composant VarDumper.)</li>
+<li>Le toolbar est <strong>injecté</strong> par un listener (<code>kernel.response</code>) <strong>seulement</strong> si le contenu est du <strong>HTML avec un <code>&lt;/body&gt;</code></strong> (⚠️ pas pour JSON, pas si le body est absent).</li>
+</ul>
+<h2 id="7-déploiement--performances--deploying----performance--">7. Déploiement &amp; performances (« Deploying » / « Performance ») 🧪<a href="#7-déploiement--performances--deploying----performance--" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Checklist officielle « <strong>Performance</strong> » (à parcourir) :
+<ul>
+<li><strong><code>composer install --no-dev --optimize-autoloader</code></strong> (<code>--no-dev</code> : pas de tests/fixtures/maker en prod ; <code>dump-autoload --classmap-authoritative</code> ➕) ;</li>
+<li>variables <strong><code>APP_ENV=prod</code></strong> / <code>APP_DEBUG=0</code> ;</li>
+<li><strong>vider et réchauffer le cache après avoir déployé le nouveau code</strong> : <code>bin/console cache:clear</code> (+ <code>cache:warmup</code>) — ⚠️ pas avant (le cache doit correspondre au nouveau code) ;</li>
+<li><strong>migrations</strong> : <code>doctrine:migrations:migrate</code> — 🧪 <strong>jamais <code>doctrine:schema:update --force</code> en production</strong> ;</li>
+<li><strong>OPcache</strong> + <strong>preloading</strong> (PHP 7.4 : Symfony génère <code>config/preload.php</code>) ; ➕ <code>composer dump-env prod</code> (performance des <code>.env</code>) ; <code>realpath_cache</code>.</li>
+</ul>
+</li>
+<li>Documentation Symfony : recommande maintenant de <strong>vraies variables d'environnement</strong> (infra) plutôt que <code>.env</code> en prod.</li>
+</ul>
+<h2 id="8-cache-applicatif-composant-cache-">8. Cache applicatif (composant Cache) 🧪🧪<a href="#8-cache-applicatif-composant-cache-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>3 types de cache (fiche 11) : HTTP / <strong>applicatif</strong> (ce composant) / base de données.</li>
+<li><strong>Config</strong> : <code>framework.cache</code> dans <code>framework.yaml</code> : <strong><code>app</code></strong> (adaptateur par défaut), <strong><code>pools</code></strong>, <code>system</code>, <code>default_redis_provider</code>, <code>prefix_seed</code>… Un <strong>pool</strong> = un espace de stockage nommé ; un <strong>adaptateur</strong> = le stockage réel :</li>
+</ul>
+<pre><code class="language-yaml">framework:
+    cache:
+        app: cache.adapter.filesystem
+        pools:
+            my_cache_pool:
+                adapter: cache.adapter.redis
+                default_lifetime: 3600
+                tags: true            # activer les tags
+</code></pre>
+<ul>
+<li><strong>Adaptateurs</strong> : <code>cache.adapter.filesystem</code>, <code>apcu</code>, <strong><code>redis</code></strong>, <code>memcached</code>, <code>pdo</code>, <code>doctrine_dbal</code>, <strong><code>array</code></strong> (mémoire du <strong>process PHP</strong> courant, valable pour <strong>la même requête</strong> seulement), <code>system</code>, <code>chain</code>, <code>proxy</code>, <code>couchbase</code>… Le code <strong>ne change pas</strong> selon l'adaptateur.</li>
+<li>🧪 <strong>Trois API</strong> (standards) :
+| API | Interface | Style |
+|---|---|---|
+| <strong>PSR-6</strong> | <code>Psr\Cache\CacheItemPoolInterface</code> | chirurgical : <code>getItem($key)</code> → <code>CacheItemInterface</code> (<code>isHit()</code>, <code>get()</code>, <code>set()</code>, <code>expiresAfter()</code>), <code>save($item)</code>, <code>deleteItem()</code>, <code>hasItem()</code>, tags |
+| <strong>PSR-16</strong> | <code>Psr\SimpleCache\CacheInterface</code> | simple : <code>get($key, $default)</code>, <code>set($key, $value, $ttl)</code>, <code>delete</code>, <code>has</code> |
+| <strong>Symfony Contracts</strong> | <strong><code>Symfony\Contracts\Cache\CacheInterface</code></strong> | <strong>la plus simple</strong> : <strong>une seule méthode <code>get($key, callable)</code></strong> |</li>
+</ul>
+<pre><code class="language-php">$value = $cache-&gt;get('my_cache_key', function (ItemInterface $item): string {
+    $item-&gt;expiresAfter(3600);   // durée (aussi $item-&gt;tag(['x', 'y']) avec un pool taggé)
+    return $this-&gt;computeExpensiveValue();   // ← la valeur calculée est enregistrée automatiquement
+});
+</code></pre>
+<ul>
+<li><strong>Pas de <code>save()</code> ni <code>set()</code></strong> : c'est le callback (appelé seulement en cas de <strong>cache miss</strong>, clé absente ou expirée) qui retourne la valeur, enregistrée automatiquement. Protection anti-<strong>stampede</strong> ➕.</li>
+<li>Supprimer : <code>$cache-&gt;delete('key')</code>. <strong>Invalidation par tags</strong> : <code>TagAwareCacheInterface::invalidateTags(['tag'])</code> (nécessite <code>tags: true</code>).</li>
+<li>🧪 Quelle PSR pour le cache ? → <strong>PSR-6</strong> (et <strong>PSR-16</strong> pour le cache simple). Injection : <code>CacheInterface $cache</code> (pool par défaut <code>cache.app</code>) ou <code>#[Autowire(service: 'cache.my_pool')]</code> ; ou argument nommé <code>$myCachePool</code> ➕.</li>
+<li>Commandes : <code>cache:clear</code>, <strong><code>cache:pool:clear &lt;pool&gt;</code></strong>, <code>cache:pool:prune</code>, <code>cache:pool:delete</code> ➕.</li>
+<li>Citation de l'intervenant : « les 2 choses difficiles en informatique : <strong>nommer les choses</strong> et <strong>invalider le cache</strong> » (Phil Karlton).</li>
+</ul>
+<h2 id="9-process-composant-process-">9. Process (composant Process) 🧪<a href="#9-process-composant-process-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Lancer une <strong>commande externe</strong> proprement, à la place de <code>exec()</code>/<code>shell_exec()</code> (failles de sécurité). Un <code>Process</code> <strong>n'est pas un service</strong> : <code>new Process(['ls', '-lsa'])</code> (<strong>tableau</strong> : binaire + arguments, échappés) ou <code>Process::fromShellCommandline('ls -l | wc')</code>.</li>
+<li>🧪 <strong>Synchrone</strong> : <strong><code>$process-&gt;run()</code></strong> (bloque jusqu'à la fin) ; ➕ <code>mustRun()</code> (lève <code>ProcessFailedException</code> si code ≠ 0). <strong>Asynchrone</strong> : <strong><code>$process-&gt;start()</code></strong> (ne bloque pas), puis <code>isRunning()</code>, <code>wait()</code>, <code>getIncrementalOutput()</code> (sortie par morceaux), <code>getOutput()</code>, <code>getErrorOutput()</code>, <code>getExitCode()</code>, <code>isSuccessful()</code>. ⚠️ Le quiz : « <code>run</code> » <strong>n'est pas</strong> l'asynchrone.</li>
+<li>Options : <strong><code>setTimeout()</code></strong>, <code>setIdleTimeout()</code>, <strong><code>signal(SIGINT)</code></strong> (constante <strong>globale PHP</strong>), <code>setWorkingDirectory()</code> (ou 2ᵉ argument du constructeur), <code>setEnv()</code>, <code>setInput()</code>.</li>
+<li>Utilise <strong><code>ProcessHelper</code></strong> dans une commande console pour afficher la sortie du sous-process.</li>
+</ul>
+<h2 id="10-serializer-">10. Serializer 🧪<a href="#10-serializer-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Sérialiser</strong> = <strong>objet → format</strong> (JSON, XML, CSV, YAML) ; <strong>désérialiser</strong> = inverse. Deux étapes (schéma à savoir <strong>par cœur</strong>) :
+<ul>
+<li><strong>Normaliser</strong> : objet (complexe) → <strong>tableau</strong> (structure « normale », plus simple) ; <strong>dénormaliser</strong> = tableau → objet ;</li>
+<li><strong>Encoder</strong> : tableau → <strong>chaîne</strong> au format ; <strong>décoder</strong> : chaîne → tableau.</li>
+<li>Mnémo : « normaliser = rendre <strong>normal/simple</strong> » ; <strong>sérialiser = normaliser + encoder</strong> ; désérialiser = décoder + dénormaliser.</li>
+</ul>
+</li>
+<li><code>Symfony\Component\Serializer\SerializerInterface</code> : <strong><code>serialize($data, 'json', $context)</code></strong>, <strong><code>deserialize($json, Person::class, 'json')</code></strong> (il faut lui dire <strong>la classe cible</strong> et <strong>le format</strong>). En mode autonome : <code>new Serializer([$normalizers], [$encoders])</code>. Injecté par le framework (config <code>framework.serializer</code>).</li>
+<li><strong>Normalisateurs</strong> : <code>ObjectNormalizer</code> (par défaut ; lit getters/isers/hassers/setters, propriétés publiques, PropertyAccess/PropertyInfo), <code>DateTimeNormalizer</code>, <code>BackedEnumNormalizer</code>, <code>ArrayDenormalizer</code>, <code>JsonSerializableNormalizer</code>… <strong>Encodeurs</strong> : <code>JsonEncoder</code>, <code>XmlEncoder</code>, <code>CsvEncoder</code>, <code>YamlEncoder</code>.</li>
+<li><strong>Configurer</strong> : <strong>groupes</strong> (<code>#[Groups(['read'])]</code> + contexte <code>['groups' =&gt; ['read']]</code>), <code>#[Ignore]</code>, <code>#[SerializedName]</code>, <code>#[MaxDepth]</code>, <strong>name converters</strong> (<code>CamelCaseToSnakeCaseNameConverter</code>), gestion des références circulaires, normaliseurs personnalisés (<code>NormalizerInterface</code>).</li>
+<li>🧪 On ne demande pas de tous les connaître (« reconnaître l'existence »).</li>
+</ul>
+<h2 id="11-messenger--survol---à-approfondir">11. Messenger 🧪 (survol — 🆕 à approfondir)<a href="#11-messenger--survol---à-approfondir" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Traitement asynchrone</strong> (files/queues) :
+<ol>
+<li><strong>Message</strong> : une <strong>classe PHP quelconque</strong> (aucune interface, aucun nom imposé ; ses propriétés = les données).</li>
+<li><strong>Handler</strong> : classe avec <strong><code>#[AsMessageHandler]</code></strong> et <strong><code>__invoke(MyMessage $message)</code></strong> (ou une autre méthode) — 🧪 le <strong>type de l'argument</strong> indique quel message il gère (aucune config).</li>
+<li><strong>Bus</strong> : <strong><code>MessageBusInterface</code></strong> avec <strong>une seule méthode <code>dispatch($message)</code></strong> (→ <code>Envelope</code>).</li>
+</ol>
+</li>
+<li>Par défaut <strong>synchrone</strong> (<code>sync://</code>) ; <strong>asynchrone</strong> via un <strong>transport</strong> (<code>framework.messenger.transports</code>, DSN <code>doctrine://default</code>, <code>amqp://…</code>, <code>redis://…</code>, <code>in-memory://</code>) et un <strong>routing</strong> (<code>routing: 'App\Message\MyMessage': async</code>).</li>
+<li><strong>Consommer</strong> les messages : <strong><code>bin/console messenger:consume async</code></strong> (options : <code>--limit=10</code>, <code>--time-limit=3600</code>, <code>--memory-limit=128M</code>, <code>-vv</code>). Les workers sont des process <strong>longs</strong> : les garder vivants avec <strong>Supervisor</strong> (conteneurs) ou <strong>systemd</strong> ; redémarrer après un déploiement : <code>messenger:stop-workers</code>.</li>
+<li>➕ <strong>Retry</strong> (<code>retry_strategy</code>), <strong>failure transport</strong> (<code>messenger:failed:show|retry|remove</code>), <strong>middleware</strong> (<code>framework.messenger.buses</code>), <strong>stamps</strong> (<code>DelayStamp</code>, <code>DispatchAfterCurrentBusStamp</code>, <code>TransportNamesStamp</code>), <code>messenger:setup-transports</code>, <code>#[AsMessage(routing)]</code> ; le profiler console ne fonctionne pas tel quel avec <code>messenger:consume</code>.</li>
+<li>Composant <strong>Mailer</strong> peut envoyer async via Messenger (fiche 15).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>configuration.rst</code>, <code>configuration/*</code>, <code>reference/configuration/framework</code>, <code>reference/formats/*</code>, <code>cache.rst</code>, <code>cache/adapters/*</code>, <code>components/{process,var_dumper,yaml,expression_language}</code>, <code>serializer*</code>, <code>messenger.rst</code>, <code>logging*</code>, <code>deployment.rst</code>.)</em></p>
+<h3 id="configuration--environnements">Configuration &amp; environnements<a href="#configuration--environnements" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Paramètres : <code>%</code> littéral à échapper en <code>%%</code> ; les paramètres se lisent aussi via <code>$_ENV</code> / <code>$_SERVER</code> (équivalents) mais inutile dans Symfony (préférer la config). ⚠️ Certaines fonctionnalités de config sont <strong>incompatibles avec les env vars</strong> (ex. définir des paramètres selon l'existence d'une autre option : avec une env var l'option existe toujours, valeur <code>null</code> si non définie).</li>
+<li>⚠️ <strong><code>.env</code></strong> : l'<strong>ordre compte</strong> (<code>DB_PASS</code> doit être défini après <code>DB_USER</code> s'il en dépend ; avec plusieurs fichiers <code>.env</code>, si <code>DB_PASS</code> est en premier il utilisera le <code>DB_USER</code> d'un autre fichier). <code>$()</code> (substitution de commande) peut ne pas marcher selon le shell.</li>
+<li>Loader d'env vars custom : tag <strong><code>container.env_var_loader</code></strong> (auto avec autoconfiguration).</li>
+<li>🧪 <strong>Secrets</strong> : nécessite l'extension <strong>Sodium</strong> ; <strong>pas de commande pour renommer</strong> un secret (créer le nouveau + supprimer l'ancien).</li>
+<li><code>framework.ide</code> : <code>phpstorm</code> natif sur macOS/Windows (Linux : <code>phpstorm-url-handler</code>) ; si <code>xdebug.file_link_format</code> est défini, <strong>il prime</strong> sur <code>framework.ide</code>.</li>
+<li>Options <code>assets</code> : <code>version</code>, <code>version_strategy</code> et <code>json_manifest_path</code> sont <strong>mutuellement exclusifs</strong> ; <code>version_format</code> : doubler les <code>%</code>. <code>json_manifest_path</code> en URL → téléchargé <strong>à chaque requête</strong> via <code>http_client</code>.</li>
+<li><code>framework.session.handler_id</code> DSN supportés : <code>file</code>, <code>redis</code>, <code>rediss</code>, <code>memcached</code>, <code>pdo_oci</code>, <code>mssql</code>, <code>mysql(2)</code>, <code>pgsql</code>/<code>postgres(ql)</code>, <code>sqlsrv</code>, <code>sqlite(3)</code> ; avec un DSN, <code>save_path</code> est <strong>ignoré</strong>. Profiler : indépendant de la web debug toolbar.</li>
+<li><code>framework.validation.enabled</code> active automatiquement le validator ; ⚠️ <code>http_method_override</code> + reverse proxy HttpCache (voir fiche 11).</li>
+</ul>
+<h3 id="erreurs--debug--vardumper">Erreurs / debug / VarDumper<a href="#erreurs--debug--vardumper" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><code>dump()</code> : DebugBundle requis dans une app Symfony (<code>composer require --dev symfony/debug-bundle</code>). <strong>Dump server</strong> : <code>ServerDumper</code> (2ᵉ arg = dumper de repli si serveur injoignable, 3ᵉ = <em>context providers</em> : <code>cli</code>, <code>request</code>, <code>source</code>) ; hôte via <code>VAR_DUMPER_SERVER</code> (défaut <code>127.0.0.1:9912</code>) ou <code>VAR_DUMPER_FORMAT=tcp://…</code>.</li>
+<li><code>#14</code> = <strong>handle interne</strong> de l'objet (comparer deux dumps). Un <code>Data</code> sans limite est aussi précis que <code>serialize()</code>. Casters : ne pas modifier l'état de l'objet.</li>
+</ul>
+<h3 id="expressionlanguage">ExpressionLanguage<a href="#expressionlanguage" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ Un <code>\</code> s'échappe avec <strong>3</strong> antislashs (<code>\\\\</code> dans une string PHP) dans une string et <strong>7</strong> dans une regex ; les caractères de contrôle (<code>\n</code>) sont remplacés par des espaces (échapper avec un seul <code>\</code>).</li>
+<li>⚠️ <code>constant()</code> : par défaut <strong>toutes</strong> les constantes PHP sont accessibles → prudence si des expressions sont exposées aux utilisateurs.</li>
+<li>🧪 Les opérateurs <strong><code>in</code> / <code>not in</code></strong> utilisent une comparaison <strong>stricte</strong>. Opérateur <code>??</code> documenté dans la page de syntaxe.</li>
+</ul>
+<h3 id="yaml">YAML<a href="#yaml" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ Flag <strong><code>PARSE_CONSTANT</code></strong> : résout des constantes PHP <strong>arbitraires</strong> et cases d'enum → <strong>uniquement sur entrée de confiance</strong>.</li>
+<li>Dans un mapping, une clé peut être n'importe quel scalaire ; les commentaires n'ont pas à respecter l'indentation ; les espaces de début de ligne des chaînes multilignes ne sont pas conservés.</li>
+</ul>
+<h3 id="déploiement--performance">Déploiement / performance<a href="#déploiement--performance" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Si « class not found » à l'installation des vendors → <code>export APP_ENV=prod</code> avant <code>composer install</code> (les <code>post-install-cmd</code> doivent tourner en <code>prod</code>).</li>
+<li>Perf : cache <code>realpath</code> désactivé si <code>open_basedir</code>.</li>
+</ul>
+<h3 id="cache-composant-cache">Cache (composant Cache)<a href="#cache-composant-cache" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 <strong><code>cache.adapter.system</code></strong> : choisit dynamiquement le meilleur stockage (<strong>fichiers PHP ou APCu</strong>) → recommandé pour le <strong>cache système</strong>. Un pool custom doit avoir un nom <strong>différent</strong> de <code>cache.app</code>/<code>cache.system</code> et un <code>adapter</code> implémentant <code>CacheItemPoolInterface</code>. <code>prefix_seed</code> : utilisé au <strong>compile time</strong> (changement après compilation sans effet).</li>
+<li><strong>Stampede</strong> (<code>beta</code>) : n'agit que si l'item a une expiration, et <strong>uniquement avec les Cache Contracts</strong> (<code>get()</code>), pas avec les méthodes PSR-6 (<code>getItem()</code>/<code>save()</code>) → à protéger soi-même.</li>
+<li><strong>Tags</strong> : <code>TagAwareCacheInterface</code> autowiré → service <strong><code>cache.app.taggable</code></strong> (basé sur <code>cache.app</code>). Préférer <code>RedisTagAwareAdapter</code> / <code>FilesystemTagAwareAdapter</code> ; ⚠️ Redis : <code>maxmemory-policy</code> = <code>noeviction</code> ou <code>volatile-*</code> pour conserver les relations tags/items. <code>PruneableInterface</code> (<code>prune()</code>) : Filesystem, PDO, DBAL, PhpFiles, TagAware (si l'adapter enveloppé l'est).</li>
+<li><em>Marshalling</em> = état <strong>et</strong> code (classes) ; <em>serializing</em> = état seulement.</li>
+<li><strong>Adapters</strong> : <strong>APCu</strong> (déconseillé en écriture/suppression intensives : fragmentation) ; <strong>Filesystem</strong> : souvent le <strong>plus lent</strong> ; <strong>PhpArray/PhpFiles</strong> exigent <code>opcache.enable</code> (PhpFiles adapté à l'<strong>append-mostly</strong>, sinon resets d'OPcache) ; <strong>Chain</strong> : un item trouvé dans un adapter suivant est <strong>recopié</strong> dans ceux où il manquait ; <strong>Memcached</strong> : ext ≥ 2.2, pas de serveurs TCP+UDP mélangés ; <strong>Redis</strong> : ext/lib (<code>\Redis</code>, <code>\RedisArray</code>, <code>RedisCluster</code>, Relay, <strong>Predis</strong>), DSN <code>redis[s]://[pass@]host[:port][/db]</code> ; <strong>DBAL</strong> : connexion lazy ; <strong>Couchbase</strong> : ext ≥ 3.0.</li>
+</ul>
+<h3 id="process">Process<a href="#process" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Options <code>proc_open()</code> (<code>create_new_console</code>, <code>suppress_errors</code>…) : <strong>Windows uniquement</strong>. Sortie temps réel : ne marche pas avec <code>output_buffering</code> (désactiver ou <code>ob_flush</code>). <code>wait()</code> est <strong>bloquant</strong>.</li>
+<li>🧪 ⚠️ Processus asynchrone : si la <code>Response</code> part <strong>avant</strong> la fin du process fils, il peut être <strong>tué</strong> (selon l'OS) ; pour survivre → lancer la commande <strong>synchrone dans <code>kernel.terminate</code></strong> (uniquement <strong>PHP-FPM</strong>). PTY : pas sous Windows.</li>
+<li>Désactiver la sortie (<code>disableOutput()</code>) : impossible pendant l'exécution ; alors <code>getOutput()</code>, <code>getIncrementalOutput()</code>, <code>getErrorOutput()</code>, <code>getIncrementalErrorOutput()</code> et <code>setIdleTimeout()</code> sont inaccessibles (mais un callback sur <code>start</code>/<code>run</code>/<code>mustRun</code> marche).</li>
+</ul>
+<h3 id="serializer">Serializer<a href="#serializer" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Attributs non mappés lors de la <strong>dénormalisation</strong> : <strong>ignorés</strong> par défaut (exception possible via contexte <code>allow_extra_attributes: false</code>).</li>
+<li>Mapping YAML/XML : <code>config/serializer/*.yaml|xml</code> ; ou <code>Resources/config/serialization.(yaml|xml)</code> / <code>Resources/config/serialization/</code> d'un bundle.</li>
+<li>⚠️ <code>#[SerializedPath]</code> <strong>incompatible</strong> avec <code>#[SerializedName]</code> sur la même propriété.</li>
+<li><code>PropertyNormalizer</code>/<code>GetSetMethodNormalizer</code> avec <code>SKIP_UNINITIALIZED_VALUES = false</code> → <code>\Error</code> si propriétés non initialisées.</li>
+<li>🧪 <code>OBJECT_TO_POPULATE</code> : <strong>objet racine uniquement</strong> ; enfants recréés sauf <code>DEEP_OBJECT_TO_POPULATE = true</code> (enfants uniques, <strong>pas les tableaux d'objets</strong>).</li>
+<li>Normalizers custom : <code>supports*()</code> ne doit pas supposer que <code>getSupportedTypes()</code> a été appelé. XmlEncoder : attributs <code>@attr</code>, contenu <code>#</code>. Streaming JSON : <code>getStreamValueType()</code>.</li>
+</ul>
+<h3 id="messenger--notes-de-la-doc">Messenger 🆕 (notes de la doc)<a href="#messenger--notes-de-la-doc" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Routage</strong> : la config <strong>YAML/PHP prime</strong> sur l'attribut <code>#[AsMessage]</code> (surcharge par environnement). Wildcard <strong>en fin de namespace</strong> (<code>App\Message\*</code>) ; <code>'*'</code> = règle par défaut (⚠️ s'applique aussi aux emails Mailer — <code>SendEmailMessage</code> — qui doivent être sérialisables : pas de pièces jointes en ressources/streams). Si on route la classe <strong>parente et l'enfant</strong>, <strong>les deux règles</strong> s'appliquent.</li>
+<li><strong>Worker</strong> : <code>--exclude-receivers</code> seulement avec <code>--all</code> (on ne peut pas tout exclure). <code>--queues</code> (limiter aux files) → receiver <code>QueueReceiverInterface</code> (Beanstalkd, SQS, Doctrine, Redis…). <code>messenger:stats</code> → receiver <code>MessageCountAwareInterface</code>. Prod : <code>messenger:stop-workers</code> / redémarrage ; Kubernetes : rolling restart avec <code>terminationGracePeriodSeconds</code> suffisant (⚠️ <code>SIGKILL</code> = pas de fin propre du message en cours).</li>
+<li>⚠️ <strong>Supervisor</strong> : si le consumer échoue au démarrage (BDD indispo au déploiement), régler <strong><code>startretries</code></strong> (délai +1 s à chaque essai : 10 → 55 s) pour éviter l'état <strong>FATAL</strong> définitif.</li>
+<li>⚠️ <strong>Rate limiter</strong> sur un transport : <strong>bloque tout le worker</strong> quand la limite est atteinte → worker dédié.</li>
+<li><strong>Retry/failed</strong> : <code>SerializedMessageStamp</code> évite de re-sérialiser au retry ; même sans retry, le message apparaît dans le <strong>failure transport</strong> (pour l'éviter, gérer l'erreur et terminer le handler avec succès). <code>ErrorDetailsStamp</code> contient une <code>FlattenException</code>.</li>
+<li>🧪 <strong>Handlers idempotents</strong> : un UUID généré <strong>au dispatch</strong> ne convient pas comme clé d'idempotence (double soumission = 2 UUID) → clé <strong>stable</strong> pour le même événement métier.</li>
+<li><strong>Transports</strong> : <em>AMQP</em> : auto-création exchanges/queues/bindings (désactivable <code>queues: []</code> mais certaines fonctions comme les <em>delayed queues</em> cassent) ; ⚠️ consumers absents de l'admin (pas de <code>consume()</code> bloquant, sinon <code>--time-limit</code>/<code>--memory-limit</code>/<code>stop-workers</code> inefficaces). <em>Doctrine</em> : <code>redeliver_timeout</code> &gt; durée du plus long message. <em>Redis</em> : ⚠️ jamais 2 <code>messenger:consume</code> avec le même <code>stream</code>+<code>group</code>+<code>consumer</code> (doublons) → <code>consumer</code> via env var / <code>HOSTNAME</code>. <em>In-memory</em> : reset automatique après chaque test (<code>KernelTestCase</code>/<code>WebTestCase</code>). <em>SQS</em> : <code>auto_setup: false</code> pour ne pas créer les files ; <code>wait_time</code> (coût) vs <code>poll_timeout</code> ; nom suffixé <code>.fifo</code> → FIFO + <code>AmazonSqsFifoStamp</code> ; ⚠️ déduplication SQS <strong>basée sur le temps</strong> : un même ID est rejeté <strong>5 minutes</strong>.</li>
+<li><code>DispatchAfterCurrentBusMiddleware</code> : les exceptions des messages différés sont enveloppées dans <strong><code>DelayedMessageHandlingException</code></strong> (<code>getWrappedExceptions()</code>).</li>
+<li>Handler sans <code>from_transport</code> → exécuté sur <strong>chaque transport</strong> d'où le message est reçu. Batch : les lots en attente sont vidés quand le worker est <strong>idle</strong> ou <strong>arrêté</strong>.</li>
+<li>Stamps : doivent être <strong>sérialisables</strong> par le Serializer si le transport utilise le serializer de base. Middleware : les noms sont des raccourcis (vrai id = <code>messenger.middleware.&lt;nom&gt;</code>). <strong>Deduplication</strong> : middleware auto-activé si le composant <strong>Lock</strong> est installé. <code>MessageSentToTransportsEvent</code> : dispatché <strong>une seule fois</strong>, et <strong>seulement</strong> si envoyé à ≥ 1 transport.</li>
+</ul>
+<h3 id="logging">Logging<a href="#logging" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Un canal = un service logger <code>monolog.logger.XXX</code> (<code>debug:container monolog</code>). ⚠️ <code>channels</code> ne marche que sur les handlers <strong>de premier niveau</strong> (ignoré dans group/buffer/filter/fingers_crossed). <code>excluded_http_codes</code> + <code>passthru_level</code> &lt; <code>error</code> → <strong>aucune exclusion</strong> effective. Handlers ajoutés dans d'autres fichiers → fixer une <strong>priorité</strong> explicite.</li>
+<li>HTML Sanitizer : la config par défaut autorise les éléments/attributs « safe » du W3C (pas de scripts ni styles).</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<p><strong>Configuration / environnements</strong></p>
+<ul>
+<li><code>config:dump-reference</code> : toutes les options d'un bundle. 🧪 Paramètres dont le nom <strong>commence par <code>.</code></strong> (ex. <code>.mailer.transport</code>) = disponibles <strong>uniquement à la compilation</strong> du conteneur (utiles aux compiler passes ; aussi utilisés pour un dump du conteneur performant).</li>
+<li>Mot-clé <strong><code>when@&lt;env&gt;</code></strong> pour des options par environnement dans un même fichier. Nouvel environnement : <strong>liens symboliques</strong> entre <code>config/packages/&lt;env&gt;/</code>.</li>
+<li>🧪 <code>.env</code> est lu et parsé <strong>à chaque requête</strong> (pas besoin de vider le cache ni de redémarrer Docker) ; c'est un script shell → <code>source .env</code> possible ; en prod : lancer <strong><code>dotenv:dump</code></strong> après chaque déploiement (perf). Env var avec loader : mettre une valeur <strong>vide</strong> dans l'environnement où on veut utiliser les loaders.</li>
+<li>Règle pour les env vars dans la config de bundle : <strong>câbler la valeur dans le conteneur, ne pas l'inspecter</strong>.</li>
+<li><strong>Secrets</strong> : <code>secrets.local_vault</code> à surcharger si dossier d'env custom ; si <code>SYMFONY_DECRYPTION_SECRET</code> est défini et <code>APP_SECRET</code> non → <code>kernel.secret</code> <strong>dérivé</strong> automatiquement.</li>
+<li>Override des dossiers : après changement de <code>autoload.psr-4</code> → <code>composer dump-autoload</code> ; <code>public_html/</code> (hébergement mutualisé) ; <code>vendor/</code> hors dossier partagé de VM. Multi-kernels : renommer <code>App</code> → <code>Shared</code> pour le contexte partagé. <strong>MicroKernelTrait</strong> : kernel à un seul contrôleur → méthode <code>__invoke()</code> avec <code>#[Route]</code>.</li>
+<li><code>%kernel.debug%</code> peut être utilisé dans un <code>Configurator</code> car la valeur par défaut est posée par l'Extension.</li>
+<li>Assets : <code>json_manifest_path</code> (Encore/webpack-manifest-plugin) — un asset absent du manifest renvoie le chemin <strong>inchangé</strong> sauf <code>strict_mode: true</code> (exception) ; <code>version</code> peut être un <strong>paramètre</strong> ; <code>version_format</code> peut injecter la version dans le <strong>chemin</strong> (CDN sans cache-busting par query string). <code>ide</code> : <code>xdebug.file_link_format</code> marche même sans Xdebug activé ; mapping invité→hôte avec <code>&amp;</code> et <code>&gt;</code>.</li>
+</ul>
+<p><strong>Cache</strong></p>
+<ul>
+<li>Ne pas reconfigurer le cache <strong><code>system</code></strong> (garder le défaut). Pool avec namespace interopérable → attribut <code>namespace</code> du tag <code>cache.pool</code>. Sous-namespaces combinables avec les <strong>tags</strong>. <strong><code>cache:pool:prune</code></strong> : purge les items expirés de <strong>tous</strong> les pools ; <code>cache:pool:clear</code>… pour supprimer. Un pool = un adapter enveloppé (mêmes actions sur des supports différents).</li>
+<li>APCu : opérations propres au <strong>SAPI</strong> (le cache CLI n'est pas visible depuis FPM/CGI). Filesystem : accélérer avec <strong>tmpfs</strong>/RAM disk. PDO : DSN → connexion <strong>lazy</strong>.</li>
+</ul>
+<p><strong>Process / VarDumper / YAML / ExpressionLanguage</strong></p>
+<ul>
+<li>Process : itérateur exposé par <code>getIterator()</code> ; <code>getLastOutputTime()</code> (<code>null</code> si non démarré) ; <code>getStartTime()</code>.</li>
+<li>VarDumper : <code>VAR_DUMPER_FORMAT</code> = <code>html</code>, <code>cli</code> ou <code>server</code> ; <strong><code>dd()</code></strong> = dump + <code>exit</code> ; <code>AbstractDumper::dump($data, true)</code> retourne une string ; installation globale via <code>auto_prepend_file</code> ; recherche locale <code>Ctrl/Cmd+F</code> dans les dumps HTML ; vérifier les casters existants avant d'en écrire.</li>
+<li>YAML : la commande de <strong>lint</strong> signale aussi les <strong>dépréciations</strong> (utile en tests automatisés).</li>
+<li>ExpressionLanguage : <code>ExpressionFunction::fromPhp('strtoupper')</code> (fonctions namespacées → 2ᵉ argument) ; recommandé : sa propre sous-classe d'<code>ExpressionLanguage</code> qui enregistre les extensions ; 🧪 tester qu'une chaîne ne matche <strong>pas</strong> une regex : <code>not (&quot;foo&quot; matches &quot;/bar/&quot;)</code> (<strong>parenthèses</strong> obligatoires, <code>not</code> prioritaire).</li>
+</ul>
+<p><strong>Serializer</strong></p>
+<ul>
+<li><code>AbstractController::json()</code> sérialise un objet via le Serializer. Formats avancés (JSON-LD, Hydra, OpenAPI, GraphQL, JSON:API, HAL) : <strong>API Platform</strong>. Types <code>list&lt;Person&gt;</code>/<code>array&lt;Person&gt;</code> supportés si <code>phpstan/phpdoc-parser</code> + <code>phpdocumentor/reflection-docblock</code> (dans <code>symfony/serializer-pack</code>). Schéma JSON des fichiers de mapping (<code>$schema</code>).</li>
+<li>XmlEncoder : commentaires ignorés au décodage (contexte <code>DECODER_IGNORED_NODE_TYPES</code>), clés <code>#comment</code> → commentaires XML. Encoder custom avec <code>$context</code> → <code>ContextAwareEncoderInterface</code>/<code>ContextAwareDecoderInterface</code>.</li>
+<li><strong>JSON Streamer</strong> : services <code>json_streamer.stream_writer</code> / <code>stream_reader</code> (<code>#[Target(...)]</code>) ; <em>value transformers</em> appelés très souvent → <strong>légers</strong> (pas d'API ni de BDD) ; option <code>_current_object</code>.</li>
+</ul>
+<p><strong>Messenger</strong></p>
+<ul>
+<li><code>#[AsMessageHandler]</code> utilisable <strong>sur plusieurs méthodes</strong> d'une même classe. Routage à l'exécution : <strong><code>TransportNamesStamp</code></strong>. Arrêt propre d'un worker : lever <strong><code>StopWorkerException</code></strong>. Symfony CLI : workers lancés avec le serveur en dev.</li>
+<li>Retries : pour services externes/rate-limiting, augmenter <code>max_retries</code>, <code>delay</code>, <code>multiplier</code>, <code>max_delay</code> ; événement <strong><code>WorkerMessageRetriedEvent</code></strong>.</li>
+<li>AMQP : beaucoup de connexions → <strong>AMQProxy</strong>. Redis : <code>delete_after_ack: true</code> (un seul groupe) ou <code>stream_max_entries</code> sinon <strong>fuite mémoire</strong> (messages jamais supprimés). SQS : DSN = URL de la file → évite l'appel <code>GetQueueUrl</code>.</li>
+<li>Sérialiseur custom pour échanger avec une autre application. L'<code>Envelope</code> n'est <strong>pas</strong> injectée automatiquement dans un <code>__invoke()</code> de handler (→ middleware custom). <code>make:messenger-middleware</code>. 🧪 <strong>Un seul bus = bon défaut</strong> : en ajouter un seulement pour une <strong>pile de middlewares différente</strong> (ex. <code>doctrine_transaction</code> sur le bus de commandes, pas sur celui de requêtes). <code>debug:messenger</code> affiche aussi la PHPDoc.</li>
+</ul>
+<p><strong>Logging</strong> : canaux = catégories avec handlers propres ; option <code>enabled: false</code> pour désactiver un handler sans le supprimer ; un handler imbriqué dans <code>fingers_crossed</code> n'est pas dans la pile principale ; email d'erreurs : <code>action_level: error</code> pour déclencher sur 400 <strong>et</strong> 500.</p>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Config spécifique à un env : 3 façons ? → <strong>sous-dossier</strong> <code>config/packages/{env}/</code>, <strong><code>services_{env}.yaml</code></strong>, <strong><code>when@{env}</code></strong>.</li>
+<li>Fichiers <code>.env</code> : lequel gagne ? → une <strong>vraie variable d'environnement</strong> ; puis <code>.env.{env}.local</code> &gt; <code>.env.local</code> &gt; <code>.env.{env}</code> &gt; <code>.env</code>. Lequel n'est pas versionné ? → tout ce qui finit par <strong><code>.local</code></strong>.</li>
+<li><code>symfony.lock</code> sert à ? → mémoriser <strong>les recettes Flex déjà appliquées</strong>.</li>
+<li>Où la logique dynamique ExpressionLanguage ? → <code>condition</code> (routes), <code>allow_if</code> (access_control), DI (<code>expression</code>/<code>#[Autowire(expression:)]</code>), contrainte <code>Expression</code>.</li>
+<li>Nom des templates d'erreur ? → <code>templates/bundles/TwigBundle/Exception/error404.html.twig</code> / <code>error.html.twig</code>. Config d'un contrôleur d'erreur ? → <strong><code>framework.error_controller</code></strong>.</li>
+<li>Que fait <code>bin/console server:dump</code> ? → collecte les <code>dump()</code> de tous les process.</li>
+<li>Bonnes pratiques de déploiement ? → <code>composer install --no-dev --optimize-autoloader</code>, <code>cache:clear</code>/<code>warmup</code> <strong>après</strong> le nouveau code, <strong>migrations</strong> (pas <code>schema:update --force</code>), OPcache/preloading.</li>
+<li>Pool de cache : où le configurer ? → <strong><code>framework.cache.pools</code></strong> (<code>app</code> = défaut) ; adaptateurs : filesystem, redis, apcu, pdo, array…</li>
+<li>Trois API de cache ? → <strong>PSR-6</strong>, <strong>PSR-16</strong>, <strong>Symfony Contracts <code>CacheInterface::get($key, callable)</code></strong> (la plus simple, pas de <code>save()</code>).</li>
+<li>Process : synchrone / asynchrone ? → <strong><code>run()</code></strong> / <strong><code>start()</code></strong>.</li>
+<li>Serializer : normalisation vs encodage ? → <strong>objet↔tableau</strong> vs <strong>tableau↔format</strong>.</li>
+<li>Messenger : classes nécessaires ? → un <strong>message</strong> (classe libre) + un <strong>handler</strong> (<code>#[AsMessageHandler]</code>, <code>__invoke</code>) ; on <strong><code>dispatch()</code></strong> via le <strong>bus</strong> ; on consomme avec <strong><code>messenger:consume</code></strong>.</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/13-automated-tests/">← Automated Tests</a>            <a class="btn primary" href="../../quiz/14-miscellaneous-part1/">🧠 Passer le quiz</a>            <a href="../../fiches/15-miscellaneous-part2/">Miscellaneous (partie 2) →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

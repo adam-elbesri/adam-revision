@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz — HTTP Caching</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><section class="container quiz-wrap">
+    <div class="quiz-head">
+        <div>
+                            <p class="crumb"><a href="../../fiches/11-http-caching/">← Fiche 11</a></p>
+                <h1>Quiz : HTTP Caching</h1>
+                    </div>
+        <div id="timer" class="timer" hidden></div>
+    </div>
+    <div id="quiz-root"></div>
+</section>
+<script id="quiz-data" type="application/json">{"mode":"training","key":"11-http-caching","questions":[{"id":"11-http-caching-1","theme":"11-http-caching","type":"tf","question":"Un cache **privé** (navigateur) peut stocker une réponse marquée `Cache-Control: private`, mais un cache partagé (proxy) ne le peut pas.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"`private` = uniquement le cache de l'utilisateur ; `public` = aussi les caches partagés (gateway)."},{"id":"11-http-caching-2","theme":"11-http-caching","type":"tf","question":"Si `Cache-Control` définit `max-age` ou `s-maxage`, l'en-tête `Expires` est ignoré.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"RFC 7234 : `Cache-Control` prime sur `Expires`."},{"id":"11-http-caching-3","theme":"11-http-caching","type":"tf","question":"`setSharedMaxAge()` est strictement équivalent à `setPublic()` + `setMaxAge()`.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"`s-maxage` interdit l'usage d'une réponse périmée en `stale-if-error` ; d'où la recommandation `public` + `max-age`."},{"id":"11-http-caching-4","theme":"11-http-caching","type":"single","question":"Quel code HTTP indique « non modifié » et n'a pas de corps ?","code":null,"choices":["`304`","`204`","`200`","`412`"],"answers":[0],"explanation":"Réponse à une requête conditionnelle (`If-None-Match` \/ `If-Modified-Since`)."},{"id":"11-http-caching-5","theme":"11-http-caching","type":"single","question":"Quel en-tête de requête le cache envoie-t-il pour valider un `ETag` ?","code":null,"choices":["`If-None-Match`","`If-Match`","`If-Modified-Since`","`ETag-Check`"],"answers":[0],"explanation":"`If-Modified-Since` correspond à `Last-Modified`."},{"id":"11-http-caching-6","theme":"11-http-caching","type":"single","question":"Quelle méthode de `Response` définit la durée de vie pour les caches **partagés** uniquement ?","code":null,"choices":["`setSharedMaxAge()`","`setMaxAge()`","`setTtl()`","`setExpires()`"],"answers":[0],"explanation":"`s-maxage` ne concerne que les caches partagés ; `setMaxAge()` (`max-age`) vise tous les caches, navigateur compris."},{"id":"11-http-caching-7","theme":"11-http-caching","type":"single","question":"Quel header permet de mettre en cache plusieurs versions d'une même URL selon `Accept-Language` ?","code":null,"choices":["`Vary`","`Accept`","`Cache-Control: vary`","`Content-Language`"],"answers":[0],"explanation":"`Vary: Accept-Language`."},{"id":"11-http-caching-8","theme":"11-http-caching","type":"single","question":"Quelle fonction Twig inclut un fragment via ESI ?","code":null,"choices":["`render_esi()`","`include_esi()`","`esi()`","`fragment_esi()`"],"answers":[0],"explanation":"Les requêtes de fragment sont signées ; le listener ne répond qu'aux requêtes signées."},{"id":"11-http-caching-9","theme":"11-http-caching","type":"multiple","question":"Quels en-têtes relèvent du modèle d'**expiration** ?","code":null,"choices":["`Cache-Control: max-age`","`Expires`","`ETag`","`Last-Modified`"],"answers":[0,1],"explanation":"`ETag` et `Last-Modified` : modèle de **validation**."},{"id":"11-http-caching-10","theme":"11-http-caching","type":"multiple","question":"Quels en-têtes relèvent du modèle de **validation** ?","code":null,"choices":["`ETag`","`Last-Modified`","`Expires`","`s-maxage`"],"answers":[0,1],"explanation":"Ils permettent au cache de revalider avec `If-None-Match` \/ `If-Modified-Since`."},{"id":"11-http-caching-11","theme":"11-http-caching","type":"multiple","question":"Quelles affirmations sur les gateway caches (reverse proxies) sont vraies ?","code":null,"choices":["Varnish en est un exemple","`HttpCache` de Symfony peut jouer ce rôle","Ils sont aussi appelés « reverse proxy caches » ou « surrogate caches »","Ils tournent dans le navigateur de l'utilisateur"],"answers":[0,1,2],"explanation":"Ce sont des caches partagés côté serveur."},{"id":"11-http-caching-12","theme":"11-http-caching","type":"multiple","question":"Quelles affirmations sur ESI sont vraies ?","code":null,"choices":["Chaque balise ESI nécessite une URL complète","Le cache annonce son support via `Surrogate-Capability: …ESI\/1.0`","Varnish ne gère que l'attribut `src` de la balise","Symfony l'active sans configuration du framework"],"answers":[0,1,2],"explanation":"Il faut activer `framework.esi` (ou `fragments`)."}]}</script>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/quiz.js"></script>
+</body>
+</html>

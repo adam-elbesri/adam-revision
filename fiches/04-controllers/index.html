@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Controllers — Fiche 4</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 04</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-ce-quest-un-contrôleur">1. Ce qu&#039;est un contrôleur</a></li>
+                            <li class="l2"><a href="#2-abstractcontroller--les-raccourcis-à-connaître">2. AbstractController — les raccourcis (à connaître)</a></li>
+                            <li class="l3"><a href="#-forward-piège-fréquent">🧪 forward() (piège fréquent)</a></li>
+                            <li class="l3"><a href="#autres-façons-dinjecter-dans-les-arguments-dun-contrôleur">Autres façons d&#039;injecter dans les arguments d&#039;un contrôleur</a></li>
+                            <li class="l2"><a href="#3-contrôleurs-fournis-par-symfony-sans-php-à-écrire">3. Contrôleurs fournis par Symfony (sans PHP à écrire)</a></li>
+                            <li class="l2"><a href="#4-exceptions-http">4. Exceptions HTTP</a></li>
+                            <li class="l2"><a href="#5-lobjet-request-httpfoundation">5. L&#039;objet Request (HttpFoundation)</a></li>
+                            <li class="l2"><a href="#6-lobjet-response">6. L&#039;objet Response</a></li>
+                            <li class="l2"><a href="#7-session--flash-messages">7. Session &amp; flash messages</a></li>
+                            <li class="l2"><a href="#8-formulaires-dans-un-contrôleur-rappel">8. Formulaires dans un contrôleur (rappel)</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#contrôleurs">Contrôleurs</a></li>
+                            <li class="l3"><a href="#sessions">Sessions</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/04-controllers/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 04 — Controllers</h1>
+<blockquote>
+<p>Note : « pas le sujet le plus dur, mais il y a plein de détails ». À faire : <strong>ouvrir <code>AbstractController</code>, <code>Request</code> et <code>Response</code> dans <code>vendor/</code> et lire toutes les méthodes publiques.</strong></p>
+</blockquote>
+<hr />
+<h2 id="1-ce-quest-un-contrôleur">1. Ce qu'est un contrôleur<a href="#1-ce-quest-un-contrôleur" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>N'importe quel callable PHP qui reçoit une <code>Request</code> (implicitement) et renvoie une <code>Response</code></strong> (méthode d'une classe, classe invokable <code>__invoke</code>, closure).</li>
+<li>Un contrôleur est <strong>un service</strong> : tout <code>src/</code> est enregistré comme service (<code>config/services.yaml</code> : <code>App\: resource: '../src/'</code>).</li>
+<li><strong>Exception majeure</strong> : seuls les contrôleurs peuvent <strong>injecter n'importe quel service dans les arguments de leurs méthodes</strong> (pas seulement le constructeur), car ils portent le tag <strong><code>controller.service_arguments</code></strong>.</li>
+<li>🧪 <strong>Le suffixe <code>Controller</code> n'est pas obligatoire</strong> (convention seulement). Répondre « <strong>non</strong> » à « est-ce obligatoire ? » est presque toujours juste avec Symfony.</li>
+<li>Comment Symfony sait que c'est un contrôleur (3 façons) :
+<ol>
+<li>La classe est dans <strong><code>src/Controller/</code></strong> → autoconfigurée automatiquement (le bloc <code>App\Controller\: resource … tags: ['controller.service_arguments']</code> est <strong>inutile</strong> dans les applications modernes).</li>
+<li>La classe <strong>étend <code>AbstractController</code></strong> (recommandé « toujours, même si on n'utilise pas les raccourcis », aucun coût de performance).</li>
+<li>L'attribut <strong><code>#[AsController]</code></strong> au-dessus de la classe (pratique en DDD / hors <code>src/Controller</code>).</li>
+</ol>
+</li>
+<li>Recommandation : contrôleurs <strong>minces</strong> (la logique va dans des services).</li>
+</ul>
+<hr />
+<h2 id="2-abstractcontroller--les-raccourcis-à-connaître">2. <code>AbstractController</code> — les raccourcis (à connaître)<a href="#2-abstractcontroller--les-raccourcis-à-connaître" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Retour / effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>render($view, $params = [], ?Response $response = null)</code></td>
+<td><code>Response</code> avec le HTML Twig (statut 200)</td>
+</tr>
+<tr>
+<td><code>renderView(...)</code></td>
+<td><strong>string</strong> (le HTML seulement) ; <code>renderBlock</code>/<code>renderBlockView</code> ➕</td>
+</tr>
+<tr>
+<td><code>redirect($url, $status = 302)</code></td>
+<td><code>RedirectResponse</code></td>
+</tr>
+<tr>
+<td><code>redirectToRoute($route, $params = [], $status = 302)</code></td>
+<td><code>RedirectResponse</code></td>
+</tr>
+<tr>
+<td><code>json($data, $status = 200, $headers = [], $context = [])</code></td>
+<td><code>JsonResponse</code> (utilise le Serializer s'il est installé, sinon <code>json_encode</code>)</td>
+</tr>
+<tr>
+<td><code>file($file, $name = null, $disposition = ...)</code></td>
+<td><code>BinaryFileResponse</code> (téléchargement)</td>
+</tr>
+<tr>
+<td><code>forward($controller, $path = [], $query = [])</code></td>
+<td><strong>sous-requête</strong> interne → <code>Response</code></td>
+</tr>
+<tr>
+<td><code>generateUrl($route, $params = [], $referenceType = ABSOLUTE_PATH)</code></td>
+<td>string</td>
+</tr>
+<tr>
+<td><code>addFlash($type, $message)</code></td>
+<td>ajoute un message flash en session</td>
+</tr>
+<tr>
+<td><code>createForm($type, $data, $options)</code> / <code>createFormBuilder()</code></td>
+<td>formulaires</td>
+</tr>
+<tr>
+<td><code>createNotFoundException($msg)</code></td>
+<td><strong>retourne</strong> <code>NotFoundHttpException</code> (404) → il faut faire <code>throw</code></td>
+</tr>
+<tr>
+<td><code>createAccessDeniedException($msg)</code></td>
+<td><strong>retourne</strong> <code>AccessDeniedException</code> (403) → <code>throw</code></td>
+</tr>
+<tr>
+<td><code>denyAccessUnlessGranted($attr, $subject)</code> / <code>isGranted()</code></td>
+<td>sécurité</td>
+</tr>
+<tr>
+<td><code>getUser()</code></td>
+<td><code>?UserInterface</code></td>
+</tr>
+<tr>
+<td><code>isCsrfTokenValid($id, $token)</code></td>
+<td>bool</td>
+</tr>
+<tr>
+<td><code>getParameter($name)</code></td>
+<td>paramètre du container</td>
+</tr>
+<tr>
+<td>➕ <code>stream()</code>, <code>sendEarlyHints()</code>, <code>addLink()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>🧪 <code>redirect</code>/<code>redirectToRoute</code> : <strong>302 par défaut</strong> ; on précise <code>301</code> pour une redirection permanente.</li>
+<li>L'intervenant mentionne aussi <code>$this-&gt;redirectToRoute</code> (contribution de Tristan Darmé, 2016) et l'existence du <strong><code>StreamedJsonResponse</code></strong> (nouveau en 7.0 — peu probable à l'examen, il conseille de ne pas s'y attarder).</li>
+<li>Les services accessibles via <code>$this-&gt;container</code> sont limités à ceux listés dans <code>getSubscribedServices()</code> (service locator).</li>
+</ul>
+<h3 id="-forward-piège-fréquent">🧪 <code>forward()</code> (piège fréquent)<a href="#-forward-piège-fréquent" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Fait une <strong>sous-requête</strong> (<code>HttpKernelInterface::SUB_REQUEST</code>) : <strong>pas de requête HTTP / appel réseau</strong>, mais un <strong>nouvel objet <code>Request</code></strong> (issu de <code>$request-&gt;duplicate()</code>) traité par le Kernel → tous les événements/listeners de la requête se redéclenchent.</li>
+<li>Le navigateur <strong>ne voit pas</strong> de changement d'URL (contrairement à <code>redirect</code>).</li>
+<li><code>isMainRequest()</code> renvoie <strong>false</strong> pour cette requête (<code>isMasterRequest</code> = ancien nom).</li>
+<li>Retourne toujours une <code>Response</code> (le contrat du Kernel : <code>handle(Request) → Response</code>).</li>
+</ul>
+<h3 id="autres-façons-dinjecter-dans-les-arguments-dun-contrôleur">Autres façons d'injecter dans les arguments d'un contrôleur<a href="#autres-façons-dinjecter-dans-les-arguments-dun-contrôleur" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Type <code>Request</code> (le <strong>type</strong> compte, pas le nom de la variable ; ça ne marche que dans les contrôleurs) ; paramètres de route par <strong>nom</strong> ; services par <strong>type</strong> (autowiring).</li>
+<li>Attribut <strong><code>#[CurrentUser] ?User $user</code></strong> dans les arguments (recommandé plutôt que <code>getUser()</code>).</li>
+<li>➕ Attributs de mapping : <code>#[MapEntity]</code>, <code>#[MapQueryParameter]</code>, <code>#[MapQueryString]</code>, <code>#[MapRequestPayload]</code> (6.3), <code>#[MapUploadedFile]</code> (7.1), <code>#[MapDateTime]</code> 🆕 (potentiellement au programme 8.0 = 7.4 sans dépréciations).</li>
+<li>➕ Attribut PHP natif <strong><code>#[\SensitiveParameter]</code></strong> (PHP 8.2) : masque la valeur dans les traces d'exception.</li>
+</ul>
+<hr />
+<h2 id="3-contrôleurs-fournis-par-symfony-sans-php-à-écrire">3. Contrôleurs fournis par Symfony (sans PHP à écrire)<a href="#3-contrôleurs-fournis-par-symfony-sans-php-à-écrire" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong><code>Symfony\Bundle\FrameworkBundle\Controller\TemplateController</code></strong> : affiche un template Twig directement depuis la config des routes (<code>defaults: { _controller: '...TemplateController::templateAction', template: 'static/x.html.twig' }</code>). Rare, mais possible.</li>
+<li><strong><code>RedirectController</code></strong> : <code>urlRedirectAction</code> (vers une URL) et <code>redirectAction</code> (vers une route).
+<ul>
+<li><code>permanent: true</code> → <strong>301</strong> ; sinon <strong>302</strong>.</li>
+<li><code>keepRequestMethod: true</code> → <strong>307</strong> (temporaire) / <strong>308</strong> (permanent) : la méthode HTTP et le body sont conservés.</li>
+<li>🧪 Mémo : <strong>301 = permanent</strong> (peut passer POST→GET), <strong>302 = temporaire</strong>, <strong>307 = temporaire (garde la méthode)</strong>, <strong>308 = permanent (garde la méthode)</strong>. (⚠️ Les nombres sont « inversés » par rapport à l'ordre intuitif.)</li>
+<li><strong>303</strong> = See Other (GET après POST) ; <strong>304</strong> = Not Modified (cache, pas une vraie redirection).</li>
+</ul>
+</li>
+<li>Ce sont les <strong>deux seuls</strong> contrôleurs fournis « clés en main ».</li>
+</ul>
+<hr />
+<h2 id="4-exceptions-http">4. Exceptions HTTP<a href="#4-exceptions-http" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Lever <code>throw $this-&gt;createNotFoundException('…')</code> → <strong>404</strong>.</li>
+<li>🧪 Pour renvoyer explicitement un 403 : <strong><code>AccessDeniedHttpException</code></strong> (<code>Symfony\Component\HttpKernel\Exception</code>) — pas <code>AccessDeniedException</code> (composant Security, qui, dans un firewall, déclenche le processus d'authentification/le 403 selon le contexte).</li>
+<li>Famille <code>HttpKernel\Exception\*HttpException</code> : <code>BadRequestHttpException</code> (400), <code>UnauthorizedHttpException</code> (401), <code>AccessDeniedHttpException</code> (403), <code>NotFoundHttpException</code> (404), <code>MethodNotAllowedHttpException</code> (405), <code>ConflictHttpException</code> (409), <code>GoneHttpException</code> (410), <code>UnprocessableEntityHttpException</code> (422), <code>TooManyRequestsHttpException</code> (429), <code>ServiceUnavailableHttpException</code> (503)… Toutes étendent <code>HttpException</code>.</li>
+<li>Note : quand on hésite entre deux noms, <strong>le nom le plus explicite/le plus long est en général le bon</strong> (Symfony évite les ambiguïtés).</li>
+<li><strong>401 = authentification (qui es-tu ?)</strong>, <strong>403 = autorisation (tu n'as pas le droit)</strong>.</li>
+</ul>
+<hr />
+<h2 id="5-lobjet-request-httpfoundation">5. L'objet <code>Request</code> (<code>HttpFoundation</code>)<a href="#5-lobjet-request-httpfoundation" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Créé par <code>Request::createFromGlobals()</code>. <strong>Propriétés publiques</strong> (pas des méthodes, pas des « attributs PHP » mais des <em>propriétés</em>), la plupart des <strong><code>ParameterBag</code></strong> :
+| Propriété | Contenu | Classe |
+|---|---|---|
+| <code>$request-&gt;query</code> | paramètres de l'URL (<code>$_GET</code>) | <strong><code>InputBag</code></strong> |
+| <code>$request-&gt;request</code> | données du <strong>body POST</strong> (pas forcément un formulaire !) (<code>$_POST</code>) | <code>InputBag</code> |
+| <code>$request-&gt;cookies</code> | cookies <strong>de la requête</strong> | <code>InputBag</code> |
+| <code>$request-&gt;files</code> | fichiers uploadés (<code>$_FILES</code>) | <strong><code>FileBag</code></strong> (retourne des <code>UploadedFile</code>) |
+| <code>$request-&gt;server</code> | <code>$_SERVER</code> | <code>ServerBag</code> |
+| <code>$request-&gt;headers</code> | en-têtes HTTP | <code>HeaderBag</code> |
+| <code>$request-&gt;attributes</code> | <strong>données internes du framework</strong> (pas HTTP) : params de route, <code>_route</code>, <code>_controller</code>, <code>_locale</code>, <code>_route_params</code>… | <code>ParameterBag</code> |</li>
+<li><strong><code>ParameterBag</code></strong> = « tableau amélioré ». Méthodes communes : <code>get()</code>, <code>set()</code>, <code>has()</code>, <code>all()</code>, <code>remove()</code>, <code>count()</code>, <code>keys()</code>, <code>getInt()</code>, <code>getBoolean()</code>, <code>getAlpha()</code>, <code>getAlnum()</code>, <code>getDigits()</code>, <code>filter()</code> (avec <code>FILTER_*</code>). <code>InputBag</code> = <code>ParameterBag</code> pour valeurs <strong>utilisateur</strong> (scalaires/tableaux) ; ➕ <code>getEnum()</code>, <code>getString()</code>.</li>
+<li>🧪 <strong>Pourquoi <code>getInt()</code>, <code>getAlpha()</code>…</strong> : forcer le type de ce que l'utilisateur envoie (première cause de failles = injection via l'URL / path traversal).</li>
+<li>Méthodes utiles : <code>isXmlHttpRequest()</code> (⚠️ « Ajax » : teste l'en-tête <code>X-Requested-With</code>), <code>getMethod()</code>, <code>isMethod('POST')</code>, <code>getPathInfo()</code>, <code>getUri()</code>, <code>getSchemeAndHttpHost()</code>, <code>getClientIp()</code>, <code>getContent()</code>, <code>getPayload()</code> ➕, <code>getLocale()</code>, <code>getPreferredLanguage()</code>, <code>getLanguages()</code>, <code>isSecure()</code>, <code>getSession()</code>, <code>hasSession()</code>.</li>
+<li><strong>Hors contrôleur</strong> : injecter <strong><code>RequestStack</code></strong> (<code>getCurrentRequest()</code>, <code>getMainRequest()</code>, <code>getParentRequest()</code>, <code>getSession()</code>) — la <code>Request</code> n'est pas un service « normal ».</li>
+<li>🧪 Lire un cookie : <strong><code>$request-&gt;cookies-&gt;get('nom')</code></strong> (sur la <strong>Request</strong>). Écrire un cookie : sur la <strong>Response</strong>.</li>
+</ul>
+<hr />
+<h2 id="6-lobjet-response">6. L'objet <code>Response</code><a href="#6-lobjet-response" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Constructeur : <strong><code>new Response(?string $content = '', int $status = 200, array $headers = [])</code></strong> — 🧪 statut par défaut <strong>200</strong>.</li>
+<li>Types (tous étendent <code>Response</code>) : <code>JsonResponse</code>, <code>RedirectResponse</code>, <code>BinaryFileResponse</code>, <code>StreamedResponse</code> (callback ou générateur), <code>StreamedJsonResponse</code> (7.0). Comme ils héritent de <code>Response</code>, un contrôleur peut renvoyer n'importe lequel avec le type de retour <code>Response</code>.</li>
+<li>Statuts : constantes <code>Response::HTTP_NOT_FOUND</code>… (facultatif : écrire <code>404</code> est aussi valide).</li>
+<li>Cookies (côté réponse) :</li>
+</ul>
+<pre><code class="language-php">$response-&gt;headers-&gt;setCookie(new Cookie('name', 'value', /* expire */ ..., '/', null, true /*secure*/, true /*httpOnly*/, false, 'lax'));
+// ou Cookie::create('name')-&gt;withValue('v')-&gt;withSecure(true)-&gt;withHttpOnly(true)-&gt;withSameSite('lax')
+$response-&gt;headers-&gt;clearCookie('name');
+</code></pre>
+<ul>
+<li><code>send()</code> : envoie les en-têtes + contenu (équivalent de <code>header()</code> + <code>echo</code> + flush) ; appelé par <code>public/index.php</code>.</li>
+<li>Web Debug Toolbar (⚠️) : le <code>WebDebugToolbarListener</code> <strong>injecte la barre</strong> seulement si la réponse est du <strong>HTML contenant un <code>&lt;/body&gt;</code></strong> (l'intervenant dit « balises <code>&lt;html&gt;</code> et <code>&lt;body&gt;</code> ») et qu'on est en <strong>debug</strong>, pas en XHR. D'où : <code>return new Response('Hello')</code> → pas de toolbar/profiler.</li>
+</ul>
+<hr />
+<h2 id="7-session--flash-messages">7. Session &amp; flash messages<a href="#7-session--flash-messages" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Session</strong> : <code>$request-&gt;getSession()</code> ou <code>RequestStack::getSession()</code> ; injectable via <code>SessionInterface</code> (dans les contrôleurs).
+<ul>
+<li>🧪 <strong>La session n'est PAS un <code>ParameterBag</code></strong> (même si <code>get/set/has/remove/all/clear</code> existent). Config : <code>framework.session</code> (cookie_secure, cookie_httponly, cookie_samesite, handler_id…).</li>
+</ul>
+</li>
+<li><strong>Flash messages</strong> : messages <strong>stockés en session, supprimés dès qu'ils sont lus</strong>.
+<ul>
+<li>Ajout : <code>$this-&gt;addFlash('success', 'Enregistré')</code> (ou <code>$session-&gt;getFlashBag()-&gt;add()</code>).</li>
+<li>Lecture Twig : <code>app.flashes('success')</code> / <code>app.flashes</code> ; (⚠️ l'intervenant dit « <code>app.flash</code> »).</li>
+<li><code>FlashBagInterface</code> : <code>add</code>, <code>set</code>, <code>get()</code> (<strong>lit ET vide</strong>), <code>all()</code> (lit et vide tout), 🧪 <strong><code>peek($type)</code> / <code>peekAll()</code></strong> (lire <strong>sans effacer</strong>), <code>has</code>, <code>keys</code>.</li>
+<li>Sûr : si la page plante avant l'affichage, le message n'est pas perdu.</li>
+</ul>
+</li>
+<li><strong>Variable globale Twig <code>app</code></strong> (<code>AppVariable</code>) : <code>app.user</code>, <code>app.request</code>, <code>app.session</code>, <code>app.environment</code>, <code>app.debug</code>, <code>app.token</code>, <code>app.flashes</code>, ➕ <code>app.current_route</code>, <code>app.current_route_parameters</code>, <code>app.locale</code>… Astuce : <strong><code>{{ dump() }}</code> sans argument</strong> affiche <strong>toutes les variables disponibles</strong> dans le template.</li>
+</ul>
+<hr />
+<h2 id="8-formulaires-dans-un-contrôleur-rappel">8. Formulaires dans un contrôleur (rappel)<a href="#8-formulaires-dans-un-contrôleur-rappel" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Question « quelle méthode gère la soumission/upload d'un formulaire ? » → <strong><code>$form-&gt;handleRequest($request)</code></strong> (fait ~90 % du travail : hydratation, validation, CSRF, fichiers…). À revoir en fiche Forms.</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>controller.rst</code>, <code>controller/*</code>, <code>session.rst</code>.)</em></p>
+<h3 id="contrôleurs">Contrôleurs<a href="#contrôleurs" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 Un contrôleur <strong>peut</strong> retourner autre chose qu'une <code>Response</code> : l'application doit alors la convertir, via l'événement <strong><code>kernel.view</code></strong> (fonctionnalité avancée).</li>
+<li>⚠️ <strong>Mapping du payload</strong> (<code>#[MapRequestPayload]</code>) : avec des types custom (ex. <strong>enums</strong>) dans le DTO, les erreurs de dénormalisation peuvent <strong>exposer des noms de classes internes</strong> à l'utilisateur (corrigé en 8.1 seulement). Contournement en 8.0 : propriété en type natif (<code>string</code>…) + contrainte <code>#[Assert\Choice(callback: [OrderStatus::class, 'values'])]</code>.</li>
+<li>⚠️ <strong><code>EventStreamResponse</code></strong> (SSE) : pour applications à peu de connexions simultanées (chaque client garde une connexion ouverte → mémoire/limites). Trafic élevé/broadcast → <strong>Mercure</strong>.</li>
+<li><strong><code>forward()</code></strong> : après un <code>-&gt;forward()</code>, <code>app.current_route</code>, <code>app.current_route_parameters</code> et <code>_route_params</code> (Twig) sont <strong>vides</strong> ; on peut les fixer en passant <code>_route</code> et <code>_route_params</code> dans le 2ᵉ argument (le tableau de paramètres).</li>
+<li><strong>Contrôleurs en services</strong> : avec autowiring/autoconfiguration (cas normal, recommandé), le tag <code>controller.service_arguments</code> est posé automatiquement ; sans eux et en étendant <code>AbstractController</code>, il faut déclarer soi-même le service locator <code>abstract_controller.locator</code> (rare, déconseillé).</li>
+<li><strong>Pages d'erreur</strong> : un listener <code>kernel.exception</code> qui appelle <code>setResponse()</code> <strong>stoppe la propagation</strong> et la réponse part au client.</li>
+<li><strong>Upload</strong> : <code>getClientOriginalPath()</code> contient le <code>webkitRelativePath</code> du navigateur si un <strong>dossier</strong> est uploadé, sinon = <code>getClientOriginalName()</code>. L'option <code>multiple</code> du form ajoute automatiquement l'attribut HTML <code>multiple</code>. (Communauté : VichUploaderBundle.)</li>
+</ul>
+<h3 id="sessions">Sessions<a href="#sessions" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 Une session ne <strong>démarre que si on la lit ou l'écrit</strong> ; elle démarre aussi via des fonctionnalités qui en dépendent (ex. <strong>CSRF stateful</strong> dans les formulaires).</li>
+<li>⚠️ Incompatible avec <strong><code>session.auto_start = 1</code></strong> (php.ini) → à désactiver (php.ini, serveur web ou <code>.htaccess</code>).</li>
+<li>⚠️ <strong><code>RedisSessionHandler</code> ne fait pas de verrouillage de session</strong> → requêtes concurrentes qui écrivent en session = <em>race conditions</em> / perte de données (symptôme typique : « <strong>Invalid CSRF token</strong> »). Pour du locking : utiliser le handler Redis natif de PHP (config <code>php.ini</code>).</li>
+<li>Sessions en base (PDO) : la colonne <code>BLOB</code> par défaut (<code>createTable()</code>) = <strong>64 ko max</strong> → au-delà : exception ou session réinitialisée silencieusement → <code>MEDIUMBLOB</code>.</li>
+<li>TTL de session : impossible de changer le réglage ini une fois la session démarrée → TTL par utilisateur = callback à l'exécution.</li>
+<li>⚠️ Locale utilisateur : si l'utilisateur change sa langue, mettre aussi à jour la <strong>session</strong> en plus de l'entité <code>User</code>.</li>
+<li>Application legacy avec son propre save handler : <code>handler_id: ~</code> (un save handler ne peut plus être changé une fois la session démarrée).</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><code>#[Autowire]</code> dans un argument de contrôleur : valeur exacte, paramètre ou service précis (ex. <code>#[Autowire(service: 'monolog.logger.request')]</code>).</li>
+<li>🧪 API JSON avec <code>#[MapRequestPayload]</code> : déclarer la route en <strong><code>format: 'json'</code></strong> → les erreurs de validation sont rendues en <strong>JSON</strong> et non en page HTML.</li>
+<li><code>#[AsController]</code> est <strong>redondant</strong> avec <code>#[Route]</code> (déjà enregistré comme service).</li>
+<li>Pages d'erreur : le <code>status_code</code> par défaut est <strong>500</strong> ; pour un autre code → implémenter <strong><code>HttpExceptionInterface</code></strong> (<code>getStatusCode()</code>). Les erreurs PHP sont aussi transformées en exceptions (variable <code>exception</code> en Twig).</li>
+<li>Value resolver <code>DateTimeInterface</code> : généré via le composant <strong>Clock</strong> → maîtrisable en test avec <code>MockClock</code>.</li>
+<li>Upload : en édition, le champ fichier attend un objet <strong><code>File</code></strong> (reconstruire depuis dossier + nom stocké) ; exceptions dédiées à côté de <code>FileException</code> (<code>CannotWriteFileException</code>, <code>ExtensionFileException</code>, …).</li>
+<li>Sessions : lire les <strong>flash messages</strong> démarre la session → la réponse devient <strong><code>private</code></strong> (donc non cachable) → alternative : les charger en asynchrone (Live Component). Redis DSN : <code>prefix</code>/<code>ttl</code> en query string ; schémas <code>valkey:</code>/<code>valkeys:</code> acceptés ; MySQL : <code>charset</code>, <code>unix_socket</code> dans <code>DATABASE_URL</code>.</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Un contrôleur doit-il finir par <code>Controller</code> ? → <strong>Non</strong>.</li>
+<li>Comment Symfony reconnaît-il un contrôleur ? → dossier <code>src/Controller</code> (autoconfiguration), héritage de <code>AbstractController</code>, ou <code>#[AsController]</code>.</li>
+<li>Quelle méthode fait une sous-requête interne ? → <strong><code>forward()</code></strong> (pas d'appel HTTP ; <code>isMainRequest() === false</code>).</li>
+<li>Redirection par défaut de <code>redirectToRoute()</code> ? → <strong>302</strong>.</li>
+<li>Différence 301/308 ? → tous deux permanents ; <strong>308 conserve la méthode</strong>.</li>
+<li>Où lit-on un cookie ? Où l'écrit-on ? → <strong>Request</strong> / <strong>Response</strong>.</li>
+<li>Quelle propriété de <code>Request</code> contient les paramètres de route et <code>_controller</code> ? → <strong><code>attributes</code></strong>.</li>
+<li>Différence <code>query</code> / <code>request</code> ? → <code>query</code> = URL (<code>$_GET</code>) ; <code>request</code> = <strong>body</strong> (<code>$_POST</code>).</li>
+<li>La session est-elle un <code>ParameterBag</code> ? → <strong>Non</strong>.</li>
+<li>Comment lire un flash sans le supprimer ? → <strong><code>peek()</code></strong>.</li>
+<li>Exception pour un 403 « dans le contrôleur » ? → <strong><code>AccessDeniedHttpException</code></strong>.</li>
+<li>Contrôleurs livrés par Symfony ? → <strong><code>TemplateController</code></strong> et <strong><code>RedirectController</code></strong>.</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/03-architecture/">← Symfony Architecture</a>            <a class="btn primary" href="../../quiz/04-controllers/">🧠 Passer le quiz</a>            <a href="../../fiches/05-routing/">Routing →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

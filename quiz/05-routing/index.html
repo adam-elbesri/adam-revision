@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz — Routing</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><section class="container quiz-wrap">
+    <div class="quiz-head">
+        <div>
+                            <p class="crumb"><a href="../../fiches/05-routing/">← Fiche 05</a></p>
+                <h1>Quiz : Routing</h1>
+                    </div>
+        <div id="timer" class="timer" hidden></div>
+    </div>
+    <div id="quiz-root"></div>
+</section>
+<script id="quiz-data" type="application/json">{"mode":"training","key":"05-routing","questions":[{"id":"05-routing-1","theme":"05-routing","type":"tf","question":"La query string (ex. `?page=2`) est prise en compte lors du matching d'une route.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Le matching se fait sur le chemin (et host\/méthode…), pas sur la query string."},{"id":"05-routing-2","theme":"05-routing","type":"tf","question":"Une route définie par attribut `#[Route]` gagne toujours sur une route de même nom définie en YAML.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"La doc : « the route attribute always wins over routes defined in YAML or PHP files »."},{"id":"05-routing-3","theme":"05-routing","type":"tf","question":"Pour `\/{page}\/blog`, l'URL `\/blog` matche la route si `page` a une valeur par défaut.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Tout ce qui suit un paramètre optionnel doit être optionnel : `page` reste obligatoire ici."},{"id":"05-routing-4","theme":"05-routing","type":"single","question":"Quelle est la priorité d'évaluation des routes par défaut ?","code":null,"choices":["Dans l'ordre de définition ; la première qui matche gagne","La plus spécifique gagne toujours","Ordre alphabétique des noms","Ordre inverse de définition"],"answers":[0],"explanation":"D'où l'importance de l'ordre ; on peut aussi utiliser l'option `priority`."},{"id":"05-routing-5","theme":"05-routing","type":"single","question":"Comment définir qu'un paramètre `{id}` n'accepte que des chiffres ?","code":null,"choices":["`requirements: ['id' =\u003E '\\d+']`","`validation: 'id'`","`{id:int}`","`#[Route(id: 'digits')]`"],"answers":[0],"explanation":"Ou `{id\u003C\\d+\u003E}` inline, ou l'enum `Requirement::DIGITS`."},{"id":"05-routing-6","theme":"05-routing","type":"single","question":"Quel est le paramètre spécial de route qui définit la locale de la requête ?","code":null,"choices":["`_locale`","`_lang`","`_i18n`","`_culture`"],"answers":[0],"explanation":"Aussi disponibles : `_format`, `_controller`, `_fragment`."},{"id":"05-routing-7","theme":"05-routing","type":"single","question":"Quelle commande affiche toutes les routes de l'application ?","code":null,"choices":["`bin\/console debug:router`","`bin\/console list:routes`","`bin\/console router:list`","`bin\/console show:routes`"],"answers":[0],"explanation":"`debug:router [nom]` détaille une route ; `router:match \/url` teste un chemin."},{"id":"05-routing-8","theme":"05-routing","type":"single","question":"Quel argument de `generateUrl()` renvoie une URL **absolue** ?","code":null,"choices":["`UrlGeneratorInterface::ABSOLUTE_URL`","`true` en 3ᵉ argument","`'absolute'`","`UrlGeneratorInterface::NETWORK_PATH`"],"answers":[0],"explanation":"`ABSOLUTE_PATH` (défaut) ne donne que le chemin ; `NETWORK_PATH` donne `\/\/host\/path`."},{"id":"05-routing-9","theme":"05-routing","type":"multiple","question":"Que se passe-t-il pour un paramètre passé à `generateUrl()` mais absent de la route ?","code":null,"choices":["Il est ajouté en query string","Il est ignoré silencieusement","Il lève une exception si c'est un objet non convertissable","Il remplace le nom de la route"],"answers":[0,2],"explanation":"Objets : non convertis en query string, il faut caster (`(string) $uuid`)."},{"id":"05-routing-10","theme":"05-routing","type":"multiple","question":"Quelles clés peut-on utiliser dans `#[Route]` ?","code":null,"choices":["`methods`","`host`","`condition`","`middleware`"],"answers":[0,1,2],"explanation":"`middleware` n'existe pas dans le routing Symfony."},{"id":"05-routing-11","theme":"05-routing","type":"multiple","question":"Quelles affirmations sur `exclude` lors d'un import de routes sont vraies ?","code":null,"choices":["Il ne fonctionne que si `resource` est un glob","Avec une simple chaîne de dossier il est ignoré","Il prend un chemin de route","Il empêche le chargement d'un bundle entier"],"answers":[0,1],"explanation":"C'est un avertissement de la doc 8.0."},{"id":"05-routing-12","theme":"05-routing","type":"multiple","question":"Quels attributs de `Route` gèrent des routes localisées (i18n) ?","code":null,"choices":["`path` sous forme de tableau `['en' =\u003E …, 'fr' =\u003E …]`","Un préfixe par locale à l'import","`_locale` dans les requirements","`translator: true`"],"answers":[0,1],"explanation":"Le paramètre nommé `path` reçoit le tableau avec les attributs PHP."}]}</script>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/quiz.js"></script>
+</body>
+</html>

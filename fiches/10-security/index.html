@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Security — Fiche 10</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 10</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-authentification-vs-autorisation-">1. Authentification vs autorisation 🧪🧪</a></li>
+                            <li class="l2"><a href="#2-méthodes-dauthentification-fournies--built-in--">2. Méthodes d&#039;authentification fournies (« built-in ») 🧪</a></li>
+                            <li class="l2"><a href="#3-securityyaml--vue-densemble-">3. security.yaml — vue d&#039;ensemble 🧪</a></li>
+                            <li class="l3"><a href="#passwordhashers-">password_hashers 🧪</a></li>
+                            <li class="l3"><a href="#providers-">providers 🧪</a></li>
+                            <li class="l3"><a href="#firewalls---chef-dorchestre-">firewalls 🧪 (« chef d&#039;orchestre »)</a></li>
+                            <li class="l3"><a href="#accesscontrol-">access_control 🧪</a></li>
+                            <li class="l2"><a href="#4-autorisation--isgranted-rôles-voters-décision-">4. Autorisation : isGranted, rôles, voters, décision 🧪🧪</a></li>
+                            <li class="l3"><a href="#le-circuit">Le circuit</a></li>
+                            <li class="l3"><a href="#voters-personnalisés-">Voters personnalisés ➕</a></li>
+                            <li class="l3"><a href="#rôles">Rôles</a></li>
+                            <li class="l3"><a href="#vérifier-un-droit--5-façons-">Vérifier un droit : 5 façons 🧪</a></li>
+                            <li class="l2"><a href="#5-authenticators-custom-">5. Authenticators (custom) ➕</a></li>
+                            <li class="l2"><a href="#6-csrf-composant-security-csrf--voir-aussi-fiche-07">6. CSRF (composant Security-CSRF) ➕ (voir aussi fiche 07)</a></li>
+                            <li class="l2"><a href="#7-divers-">7. Divers ➕</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#user-provider-mots-de-passe">User provider, mots de passe</a></li>
+                            <li class="l3"><a href="#authenticators-built-in">Authenticators built-in</a></li>
+                            <li class="l3"><a href="#firewall">Firewall</a></li>
+                            <li class="l3"><a href="#autorisation">Autorisation</a></li>
+                            <li class="l3"><a href="#csrf">CSRF</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/10-security/">🧠 Quiz du thème (13)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 10 — Security</h1>
+<blockquote>
+<p>Note : <strong>Security = le composant le plus gros de Symfony</strong> (découpé en sous-composants : Core, Http, <strong>Csrf</strong>, <strong>PasswordHasher</strong>, Guard historique…). Personne ne connaît toute la config : l'examen ne l'exige pas — mais il faut <strong>reconnaître</strong> les grandes notions. 🆕 L'examen 8 cite explicitement <strong>Security Core, CSRF et PasswordHasher</strong>.
+Utiliser <strong><code>bin/console config:dump-reference security</code></strong> (source de vérité de la configuration) et <strong><code>debug:config security</code></strong>.</p>
+</blockquote>
+<hr />
+<h2 id="1-authentification-vs-autorisation-">1. Authentification vs autorisation 🧪🧪<a href="#1-authentification-vs-autorisation-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Authentification (<em>authentication</em>)</strong> : « <strong>qui es-tu ?</strong> » (login, mot de passe, token…). Difficile à configurer, on la fait <strong>rarement</strong> (une fois par projet).</li>
+<li><strong>Autorisation (<em>authorization</em>)</strong> : « <strong>as-tu le droit de faire ça ?</strong> » (rôles, voters). On la fait <strong>tout le temps</strong> (chaque user story) ; plus simple.</li>
+<li>Sécurité = authentification <strong>+</strong> autorisation ; on doit <strong>d'abord</strong> savoir qui est l'utilisateur avant de savoir s'il a le droit.</li>
+<li><strong>Codes HTTP</strong> 🧪 : <strong>401 Unauthorized = non authentifié</strong> (pas de session/mot de passe refusé) ; <strong>403 Forbidden = authentifié mais sans droit</strong>. Mnémo : 401 avant 403 comme dans le processus. ⚠️ « Unauthorized » signifie en fait <em>unauthenticated</em>. Symfony renvoie <strong>403</strong> par défaut à un utilisateur connecté (<code>AccessDeniedException</code>).</li>
+<li>Exceptions : <code>Symfony\Component\Security\Core\Exception\AccessDeniedException</code> (Core) → 403 ; <code>HttpKernel\Exception\AccessDeniedHttpException</code> (403 direct) ; <code>AuthenticationException</code> (échec d'auth).</li>
+</ul>
+<h2 id="2-méthodes-dauthentification-fournies--built-in--">2. Méthodes d'authentification fournies (« built-in ») 🧪<a href="#2-méthodes-dauthentification-fournies--built-in--" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clé de config</th>
+<th>Principe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>form_login</code></strong></td>
+<td><strong>formulaire HTML</strong> (<code>_username</code>, <code>_password</code>, CSRF) — le plus courant</td>
+</tr>
+<tr>
+<td><strong><code>json_login</code></strong></td>
+<td><strong>login pour API</strong> (JSON <code>{&quot;username&quot;:…, &quot;password&quot;:…}</code>) — ⚠️ le quiz « <code>gis login</code> » = <strong><code>json_login</code></strong> ; <code>check_path</code> = route qui reçoit la requête</td>
+</tr>
+<tr>
+<td><strong><code>http_basic</code></strong></td>
+<td><strong>HTTP Basic</strong> : le <strong>navigateur</strong> affiche une <strong>pop-up</strong> (non personnalisable), <code>Authorization: Basic …</code> ; pratique et rapide pour un back-office/staging (≈ <code>.htaccess</code> d'Apache) ; <strong>pas</strong> conçu pour des API modernes</td>
+</tr>
+<tr>
+<td><strong><code>x509</code></strong></td>
+<td><strong>certificats clients</strong> TLS</td>
+</tr>
+<tr>
+<td><strong><code>remote_user</code></strong></td>
+<td>utilisateur déjà authentifié par le <strong>serveur web</strong> (<code>REMOTE_USER</code>)</td>
+</tr>
+<tr>
+<td><strong><code>login_link</code></strong></td>
+<td><strong>lien magique</strong> envoyé par e-mail (« <em>magic link</em> » ; ⚠️ l'intervenant dit « link login »)</td>
+</tr>
+<tr>
+<td>➕ <strong><code>access_token</code></strong></td>
+<td>token dans l'en-tête <code>Authorization: Bearer</code> (<code>AccessTokenHandlerInterface</code>, <code>UserBadge</code>) — 🆕 dans le périmètre</td>
+</tr>
+<tr>
+<td>➕ <code>custom_authenticator</code></td>
+<td>authenticator maison (<code>AbstractAuthenticator</code>, <code>authenticate(Request): Passport</code>)</td>
+</tr>
+<tr>
+<td>➕ <code>remember_me</code>, <code>switch_user</code>, <code>login_throttling</code>, <code>logout</code></td>
+<td>options</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>🧪 Le quiz <strong>« quelle méthode pour sécuriser les API »</strong> : <code>json_login</code> <strong>existe</strong> ; <code>http_basic</code> <strong>existe</strong> aussi (mais pas pensé pour les API) — piège : le nom <strong><code>gis login</code></strong> est une déformation de <code>json_login</code>.</li>
+</ul>
+<h2 id="3-securityyaml--vue-densemble-">3. <code>security.yaml</code> — vue d'ensemble 🧪<a href="#3-securityyaml--vue-densemble-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<pre><code class="language-yaml">security:
+    password_hashers:                                        # comment HACHER les mots de passe
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+    providers:                                               # d'où viennent les utilisateurs (« sources de données »)
+        users_in_memory: { memory: null }                    # memory, entity (Doctrine), ldap, chain, id (custom)
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets|build)/        # regex SANS délimiteurs
+            security: false                                  # pas de sécurité sur ces routes
+        main:
+            lazy: true
+            provider: users_in_memory
+            # form_login: { login_path: app_login, check_path: app_login }
+            # json_login: { check_path: api_login }
+            # logout: { path: app_logout }
+    access_control:                                          # AUTORISATION par motifs d'URL
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/profile, roles: ROLE_USER }
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_USER
+</code></pre>
+<h3 id="passwordhashers-"><code>password_hashers</code> 🧪<a href="#passwordhashers-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Hacher (hash) ≠ chiffrer ≠ encoder</strong> : on applique une fonction <strong>irréversible</strong> ; on ne peut pas retrouver le mot de passe.</li>
+<li><strong><code>auto</code></strong> : Symfony choisit <strong>l'algorithme recommandé du moment</strong> (la constante PHP <code>PASSWORD_DEFAULT</code> : <strong>bcrypt</strong> actuellement ; il pourra basculer sur un algorithme plus sûr <strong>sans rien changer</strong>) ; les hashes <strong>contiennent l'algorithme utilisé</strong> → Symfony peut <strong>re-hacher</strong> automatiquement à la connexion (<code>needsRehash</code>, <code>PasswordUpgraderInterface</code>).</li>
+<li><strong><code>plaintext</code></strong> ou l'absence de hash = <strong>mots de passe en clair</strong> (à éviter — sauf <strong>tests</strong>) ; ➕ <code>sha256</code>… possibles pour héritage. L'intervenant : « à partir de SHA-256 c'est déjà acceptable… mais bcrypt/auto est préférable ».</li>
+<li>Service : <strong><code>UserPasswordHasherInterface</code></strong> (<code>hashPassword($user, $plain)</code>, <code>isPasswordValid()</code>, <code>needsRehash()</code>) ; l'entité <strong><code>User</code> implémente <code>UserInterface</code></strong> (<code>getRoles()</code>, <code>getUserIdentifier()</code>, ➕ <code>eraseCredentials()</code>) et <strong><code>PasswordAuthenticatedUserInterface</code></strong> (<code>getPassword()</code>).</li>
+</ul>
+<h3 id="providers-"><code>providers</code> 🧪<a href="#providers-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Fournisseur d'utilisateurs</strong> = <strong>la source de données</strong> des utilisateurs (« <em>provider</em> ») : <strong><code>memory</code></strong>, <strong><code>entity</code></strong> (Doctrine : <code>class</code>, <code>property</code>), <strong><code>ldap</code></strong>, <strong><code>chain</code></strong> (plusieurs, <strong>l'ordre compte</strong>), <strong><code>id</code></strong> (service maison, <code>UserProviderInterface</code>). Un firewall peut préciser son <code>provider</code>.</li>
+</ul>
+<h3 id="firewalls---chef-dorchestre-"><code>firewalls</code> 🧪 (« chef d'orchestre »)<a href="#firewalls---chef-dorchestre-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Le <strong>firewall</strong> = <strong>point d'entrée</strong> de la sécurité : il définit <strong>quelle zone</strong> est protégée (<strong><code>pattern</code></strong> : regex sur l'URL ; <strong>si absent : <code>^/</code>, tout le site</strong>) et <strong>comment</strong> s'authentifier ; <strong>le 1ᵉʳ firewall qui matche gagne</strong>. Coordonne providers, hashers, authenticators.</li>
+<li>Un firewall <strong><code>dev</code></strong> avec <strong><code>security: false</code></strong> pour le profiler/assets.</li>
+<li>🧪 <strong><code>lazy: true</code></strong> : <strong>n'initialise la sécurité (et ne démarre pas la session) que si on en a vraiment besoin</strong> (accès à l'utilisateur/<code>is_granted</code>) → <strong>performance</strong> (<code>session_start()</code> évité) ; un site public n'exige pas d'être authentifié sur toutes les pages. Ne pas démarrer la session est aussi <strong>meilleur pour la sécurité</strong>.</li>
+<li><strong><code>stateless: true</code></strong> : pas de session (API, tokens).</li>
+<li><code>access_denied_url</code>, <code>entry_point</code>, <code>context</code>, <code>request_matcher</code>, <code>host</code>, <code>methods</code> ➕.</li>
+</ul>
+<h3 id="accesscontrol-"><code>access_control</code> 🧪<a href="#accesscontrol-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Autorisation par ressource/URL</strong> : <strong><code>path</code></strong> (regex), <strong><code>roles</code></strong>, <code>ips</code>, <code>host</code>, <code>methods</code>, <code>allow_if</code> (ExpressionLanguage), <code>requires_channel: https</code>.</li>
+<li>🧪 <strong>Seul le premier <code>access_control</code> qui matche est appliqué</strong> (l'<strong>ordre</strong> est donc crucial) ; s'exécute <strong>après</strong> l'authentification du firewall. Usage : protéger de <strong>grandes sections</strong> ; sinon utiliser <code>#[IsGranted]</code> ; on peut <strong>mixer</strong> les deux.</li>
+</ul>
+<h2 id="4-autorisation--isgranted-rôles-voters-décision-">4. Autorisation : <code>isGranted</code>, rôles, voters, décision 🧪🧪<a href="#4-autorisation--isgranted-rôles-voters-décision-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<h3 id="le-circuit">Le circuit<a href="#le-circuit" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ol>
+<li>On demande « <code>isGranted($attribute, $subject)</code> ? » (<strong>attribut</strong> : <code>'ROLE_ADMIN'</code>, <code>'edit'</code>… ; <strong>sujet</strong> : objet optionnel).</li>
+<li><strong><code>AccessDecisionManager</code></strong> appelle <strong>tous les <em>voters</em></strong> ; chacun répond <strong>oui (grant), non (deny) ou s'abstient (abstain)</strong> — constantes <code>VoterInterface::ACCESS_GRANTED</code> (1), <code>ACCESS_DENIED</code> (-1), <strong><code>ACCESS_ABSTAIN</code> (0)</strong> ;</li>
+<li>Le manager applique une <strong>stratégie</strong> → décision finale.</li>
+</ol>
+<ul>
+<li>🧪 <strong>Qui prend la décision finale ?</strong> → <strong><code>AccessDecisionManager</code></strong> (pas <code>AuthorizationCheckerInterface</code>, ni <code>Security</code>/<code>SecurityContext</code> qui sont des façades/« méta-classes » qui <strong>délèguent</strong>).</li>
+<li><strong>Stratégies</strong> (<code>security.access_decision_manager.strategy</code>) 🧪 :
+| Stratégie | Règle |
+|---|---|
+| <strong><code>affirmative</code></strong> (<strong>défaut</strong>) | <strong>dès qu'un voter accorde</strong>, l'accès est accordé (bon pour la perf) |
+| <code>consensus</code> | <strong>majorité</strong> de oui contre non |
+| <code>unanimous</code> | <strong>tous</strong> les voters non-abstenus doivent accorder |
+| <code>priority</code> | <strong>le 1ᵉʳ voter</strong> qui ne s'abstient pas décide (selon la priorité) |
+<ul>
+<li><code>allow_if_all_abstain: false</code> (défaut) ; <code>allow_if_equal_granted_denied: true</code> (consensus).</li>
+</ul>
+</li>
+<li>🧪 Voters : par défaut <strong>la plupart s'abstiennent</strong> (« ce n'est pas mon sujet »). <strong>Priorité</strong> des voters : tag <code>security.voter</code> avec <code>priority</code> (<strong>plus grand = appelé d'abord</strong>, défaut 0).</li>
+</ul>
+<h3 id="voters-personnalisés-">Voters personnalisés ➕<a href="#voters-personnalisés-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<pre><code class="language-php">class PostVoter extends Voter {                                    // Symfony\Component\Security\Core\Authorization\Voter\Voter
+    protected function supports(string $attribute, mixed $subject): bool           // « est-ce mon sujet ? » sinon ABSTAIN
+    { return in_array($attribute, ['view', 'edit'], true) &amp;&amp; $subject instanceof Post; }
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+    { $user = $token-&gt;getUser(); /* ... */ return $user === $subject-&gt;getAuthor(); }   // true = grant, false = deny
+}
+</code></pre>
+<ul>
+<li>Autoconfiguré (tag <code>security.voter</code>). Implémentation « brute » : <code>VoterInterface::vote($token, $subject, $attributes)</code>.</li>
+</ul>
+<h3 id="rôles">Rôles<a href="#rôles" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Un rôle <strong>commence par <code>ROLE_</code></strong> ; chaque utilisateur a au moins <code>ROLE_USER</code> (renvoyé par <code>getRoles()</code>).</li>
+<li><strong><code>role_hierarchy</code></strong> : <code>ROLE_ADMIN: [ROLE_USER]</code> → l'admin <strong>hérite</strong> ; <code>ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH]</code>. <code>isGranted('ROLE_USER')</code> <strong>respecte la hiérarchie</strong>.</li>
+<li>🧪 <strong><code>hasRole()</code></strong> (ancienne API, non hiérarchique) est <strong>obsolète/retirée</strong> : <strong>utiliser <code>is_granted</code></strong> ; « <code>has_role</code> » dans les expressions → <code>is_granted()</code>.</li>
+<li>Attributs spéciaux ➕ : <code>IS_AUTHENTICATED_FULLY</code>, <code>IS_AUTHENTICATED_REMEMBERED</code>, <code>IS_AUTHENTICATED</code>, <strong><code>PUBLIC_ACCESS</code></strong>, <code>IS_IMPERSONATOR</code>, <code>IS_REMEMBERED</code>.</li>
+</ul>
+<h3 id="vérifier-un-droit--5-façons-">Vérifier un droit : 5 façons 🧪<a href="#vérifier-un-droit--5-façons-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Où</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Attribut</strong> (le plus courant)</td>
+<td><strong><code>#[IsGranted('ROLE_ADMIN')]</code></strong> (<code>Symfony\Component\Security\Http\Attribute\IsGranted</code>) sur une <strong>méthode ou une classe</strong> ; options : <strong><code>message:</code></strong>, <strong><code>statusCode:</code></strong> (défaut 403), <code>exceptionCode:</code>, <code>subject:</code> (ex. <code>subject: 'post'</code>) ; 🧪 anciennement l'annotation <code>@IsGranted</code></td>
+</tr>
+<tr>
+<td><strong>Contrôleur</strong></td>
+<td><strong><code>$this-&gt;denyAccessUnlessGranted('ROLE_ADMIN', $subject)</code></strong> (lève l'exception 403 s'il manque le droit) ; <strong><code>$this-&gt;isGranted('ROLE_X')</code></strong> (booléen) — méthodes de <strong><code>AbstractController</code></strong></td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td><strong><code>AuthorizationCheckerInterface::isGranted()</code></strong> (vérifie <strong>uniquement l'autorisation</strong>) ; ou <strong><code>Symfony\Bundle\SecurityBundle\Security</code></strong> (<code>isGranted()</code>, <code>getUser()</code>, ➕ <code>login()</code>, <code>logout()</code>)</td>
+</tr>
+<tr>
+<td><strong>Twig</strong></td>
+<td><strong><code>{% if is_granted('ROLE_ADMIN') %}</code></strong> — ⚠️ <strong>masquer un bouton ne protège pas</strong> : il faut aussi sécuriser côté contrôleur</td>
+</tr>
+<tr>
+<td><strong>Config</strong></td>
+<td><code>access_control</code> (par URL)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Récupérer l'utilisateur</strong> : <code>#[CurrentUser] ?User $user</code> (arguments du contrôleur), <code>$this-&gt;getUser()</code>, <code>Security::getUser()</code>, Twig <code>app.user</code>.</li>
+<li>➕ <code>denyAccessUnlessGranted</code> renvoie <strong><code>AccessDeniedException</code></strong> ; les événements de sécurité (<code>LoginSuccessEvent</code>, <code>LoginFailureEvent</code>, <code>LogoutEvent</code>, <code>CheckPassportEvent</code>, <code>InteractiveLoginEvent</code>) suivent le composant EventDispatcher.</li>
+</ul>
+<h2 id="5-authenticators-custom-">5. Authenticators (custom) ➕<a href="#5-authenticators-custom-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>class AppAuthenticator extends AbstractAuthenticator</code> : <code>supports(Request)</code>, <strong><code>authenticate(Request): Passport</code></strong>, <code>onAuthenticationSuccess()</code>, <code>onAuthenticationFailure()</code>.</li>
+<li><strong><code>Passport</code></strong> = <code>UserBadge</code> (identifiant → chargé par le <strong>user provider</strong>) + <strong>credentials</strong> (<code>PasswordCredentials</code>, <code>CustomCredentials</code>) + <strong>badges</strong> (<code>CsrfTokenBadge</code>, <code>RememberMeBadge</code>, <code>PasswordUpgradeBadge</code>). Enregistrer : <code>custom_authenticator: App\Security\AppAuthenticator</code> sous le firewall.</li>
+<li><strong>CSRF au login</strong> : le formulaire de login inclut un token CSRF (<code>csrf_token_id: authenticate</code>).</li>
+</ul>
+<h2 id="6-csrf-composant-security-csrf--voir-aussi-fiche-07">6. CSRF (composant Security-CSRF) ➕ (voir aussi fiche 07)<a href="#6-csrf-composant-security-csrf--voir-aussi-fiche-07" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>CsrfTokenManagerInterface</code> (<code>getToken($id)</code>, <code>isTokenValid(new CsrfToken($id, $value))</code>, <code>refreshToken()</code>, <code>removeToken()</code>) ; formulaires Symfony : automatique ; formulaires/liens manuels : <code>csrf_token('id')</code> (Twig) + <code>$this-&gt;isCsrfTokenValid('id', $token)</code>.</li>
+<li>🆕 <strong>Stateless CSRF tokens</strong> (7.2+) : tokens vérifiés sans session (<code>framework.csrf_protection.stateless_token_ids</code>) — à connaître à titre de culture (<code>8.0 = 7.4</code>).</li>
+</ul>
+<h2 id="7-divers-">7. Divers ➕<a href="#7-divers-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Impersonation</strong> (<code>switch_user: true</code> ; <code>?_switch_user=email</code> ; rôle <code>ROLE_ALLOWED_TO_SWITCH</code> ; <code>IS_IMPERSONATOR</code>).</li>
+<li><strong><code>login_throttling</code></strong> : limite les tentatives (composant <strong>RateLimiter</strong>).</li>
+<li><strong><code>remember_me</code></strong> : cookie persistant.</li>
+<li><strong>Logout</strong> : <code>logout: { path: app_logout, target: … }</code> ; événement <code>LogoutEvent</code>.</li>
+<li><strong>Utilisateur en session</strong> : rafraîchi à chaque requête via le provider (<code>refreshUser</code>) ; <code>TokenStorageInterface</code> contient le <strong>token</strong> (<code>TokenInterface::getUser()</code>).</li>
+<li><strong>Tests</strong> : <code>$client-&gt;loginUser($user)</code> (fiche 13).</li>
+<li><strong>Sécurité générale</strong> (intervenant) : la 1ʳᵉ faille du web = <strong>injection via les paramètres</strong> ; toujours <strong><code>requirements</code></strong> sur les routes et types (<code>getInt</code>, etc.) ; <strong>mots de passe hachés</strong> ; <strong>HTTPS</strong>, cookies <code>Secure/HttpOnly/SameSite</code> (fiche 02).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>security.rst</code>, <code>security/*</code>, <code>reference/configuration/security</code>. Complète : providers, voters, hiérarchie, authenticators, remember-me.)</em></p>
+<h3 id="user-provider-mots-de-passe">User provider, mots de passe<a href="#user-provider-mots-de-passe" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Id du service d'un provider : <strong><code>security.user.provider.concrete.&lt;nom&gt;</code></strong> (ex. <code>app_user_provider</code>) ; avec un seul provider → autowiring via <code>UserProviderInterface</code>.</li>
+<li>🧪 Si l'utilisateur est une entité Doctrine et qu'on hache les mots de passe : le repository doit implémenter <strong><code>PasswordUpgraderInterface</code></strong> (rehash automatique).</li>
+<li>Hors Symfony (composant PasswordHasher seul) : utiliser soi-même <code>needsRehash()</code> puis <code>hash()</code>.</li>
+<li>Migration de mots de passe : pas besoin d'implémenter <code>PasswordHasherAwareInterface</code> — Symfony détecte le hasher legacy via <strong><code>migrate_from</code></strong>.</li>
+<li>Provider <strong><code>memory</code></strong> sans algo <code>auto</code> : choisir un encodage <strong>sans sel</strong> (<code>bcrypt</code>). <strong>LDAP</strong> : l'utilisateur configuré dans le provider n'est <strong>qu'un compte de lecture</strong> (mot de passe en variable d'env) ; <code>search_dn</code>/<code>search_password</code> à <code>null</code> si accès anonyme.</li>
+</ul>
+<h3 id="authenticators-built-in">Authenticators built-in<a href="#authenticators-built-in" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Form login</strong> : <code>login_path</code> / <code>check_path</code> = URL <strong>ou nom de route</strong>, mais <strong>sans wildcard obligatoire</strong> (<code>/login/{foo}</code> sans défaut = interdit). ⚠️ La variable <code>error</code> est une <code>AuthenticationException</code> pouvant contenir des infos sensibles → <strong>jamais <code>error.message</code></strong>, utiliser <strong><code>error.messageKey</code></strong> (toujours sûr) (+ <code>|trans(error.messageData, 'security')</code>). L'option s'appelle <code>use_referer</code> (faute historique, calquée sur le header HTTP <code>Referer</code>) ; le referer n'est utilisé que s'il <strong>diffère</strong> de <code>login_path</code> (évite la boucle).</li>
+<li><strong>JSON login</strong> : <code>check_path</code> idem ; <code>#[CurrentUser]</code> <strong>uniquement dans les arguments de contrôleur</strong> ; dans un service → <code>Security::getUser()</code>.</li>
+<li>⚠️ <strong>HTTP Basic</strong> : <strong>pas de logout</strong> utilisable (le navigateur garde les credentials et les renvoie).</li>
+<li><strong>Login throttling</strong> (<code>login_throttling</code>) : <code>interval</code> = nombre + unité PHP relative (<code>3 seconds</code>, <code>1 day</code>…).</li>
+<li><strong>Access token</strong> : ⚠️ toujours <strong>vérifier la validité</strong> du token ; pour JWT vérifier signature et claims <code>sub</code>, <code>iat</code>, <code>nbf</code>, <code>exp</code>. Extracteurs <code>query_string</code> et <code>request_body</code> <strong>à éviter</strong> (le token finit dans les logs) → header <code>Authorization</code>. <code>OidcTokenHandler</code> : installer l'extension <strong>GMP</strong> en prod (sinon <code>brick/math</code> en PHP pur, JWT <strong>beaucoup plus lent</strong>) ; la JWK de signature doit avoir les <em>key operation flags</em>.</li>
+<li><strong>Login link</strong> (magic link) : ⚠️ envoyer le lien à l'utilisateur (mail/SMS), <strong>ne jamais l'afficher</strong> directement ; requiert Mailer + Notifier.</li>
+<li><strong>Remember me</strong> : nombreux réglages du cookie sous <code>remember_me</code> ; nom de la checkbox (form login) ou de la clé (JSON login) via <code>name</code> ; handler custom = étendre <code>AbstractRememberMeHandler</code> (ou implémenter <code>RememberMeHandlerInterface</code>) + option <code>service</code>.</li>
+<li><strong>Entry point</strong> : classe implémentant <code>AuthenticationEntryPointInterface</code> → <code>entry_point: App\Security\CustomEntryPoint</code>.</li>
+<li><strong>Authenticator custom</strong> : longueur max du user identifier = <strong>4096</strong> caractères (anti <em>session storage flooding</em>) ; <code>UserBadge</code> accepte un <strong>user loader</strong> (callable retournant <code>UserInterface</code>, sinon <code>UserNotFoundException</code>) ; <code>PasswordUpgradeBadge</code> ajouté <strong>automatiquement</strong> si le passport a des <code>PasswordCredentials</code>.</li>
+</ul>
+<h3 id="firewall">Firewall<a href="#firewall" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><code>context</code> : stocké en <strong>session</strong> → chaque firewall qui le partage doit avoir <code>stateless: false</code>, sinon ignoré (pas d'authentification multi-firewalls).</li>
+<li>Restrictions de firewall (<code>pattern</code>, <code>host</code>, <code>methods</code>, <code>request_matcher</code>) : utilisables <strong>seules ou combinées</strong>.</li>
+<li><strong>Impersonation</strong> (<code>switch_user</code>) : incompatible avec les mécanismes où les infos d'auth sont envoyées à chaque requête (ex. <code>REMOTE_USER</code>) ; la redirection vers une route cible ne marche qu'avec un firewall <strong>stateful</strong>.</li>
+</ul>
+<h3 id="autorisation">Autorisation<a href="#autorisation" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 ⚠️ <strong><code>access_control</code></strong> : le matching de l'URI se fait <strong>sans les paramètres <code>$_GET</code></strong> (sinon → refuser en PHP).</li>
+<li>🧪 <code>roles</code> <strong>et</strong> <code>allow_if</code> ensemble avec la stratégie par défaut <strong><code>affirmative</code></strong> → accès accordé si <strong>au moins une</strong> condition est valide (sinon changer la stratégie). <code>allow_if</code> déclenche le <strong><code>ExpressionVoter</code></strong>.</li>
+<li>🧪 ⚠️ <strong><code>ips</code></strong> ne « restreint » pas à une IP : l'entrée ne <strong>matche</strong> que pour cette IP ; les autres IP <strong>continuent</strong> dans la liste <code>access_control</code>.</li>
+<li>🧪 ⚠️ <strong>Hiérarchie de rôles</strong> : ne pas utiliser <code>$user-&gt;getRoles()</code> (ignore la hiérarchie) → <code>isGranted()</code> / <code>denyAccessUnlessGranted()</code>. <code>role_hierarchy</code> est <strong>statique</strong> (pas en base) → voter custom si besoin.</li>
+<li><strong>Voters</strong> : <code>Voter</code> implémente aussi <code>CacheableVoterInterface</code> (perfs/cache des votes). ⚠️ Dans un voter, <strong>ne pas</strong> appeler <code>Security::isGranted('ROLE_SUPER_ADMIN')</code> (le token peut différer de celui du voter) → utiliser l'<strong><code>AccessDecisionManager</code></strong>.</li>
+<li><strong>Force HTTPS</strong> : <code>requires_channel</code> (security) ou option <code>schemes</code> des routes ; derrière un proxy/load balancer → config des proxies sinon <strong>boucle de redirection</strong>.</li>
+</ul>
+<h3 id="csrf">CSRF<a href="#csrf" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 Protection nécessaire seulement pour les opérations <strong>modifiant l'état</strong> (donc pas en <strong>GET</strong>) ; un token dans un GET fuit (historique, logs, Referer) → formulaire de recherche GET : <strong>désactiver la protection CSRF</strong> du formulaire.</li>
+<li>Génération de token en JavaScript : ne pas imposer le « double-submit » partout ; approche <strong>opportuniste</strong> préférée (repli sur les contrôles <code>Origin</code>/<code>Referer</code> sans JS).</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Access control</strong> : le tableau <code>roles</code> est passé comme <code>$attributes</code> à <strong>chaque voter</strong>, avec la <strong><code>Request</code></strong> comme <code>$subject</code>. Accès refusé → si non authentifié : tentative d'authentification (redirection login) ; si déjà connecté : page <strong>403</strong>. <code>allow_if</code> peut utiliser des <strong>fonctions custom</strong> (expression providers). Meilleure politique : forcer <strong>HTTPS partout</strong> (serveur web ou <code>access_control</code>).</li>
+<li><strong>Firewall</strong> : <code>pattern</code> accepte un <strong>tableau</strong> de regex ; mode <strong><code>lazy</code></strong> = la session n'est pas démarrée sans besoin d'autorisation (garde les requêtes <strong>cachables</strong>). <code>form_login</code>, <code>json_login</code>, <code>remote_user</code> : tout se règle sous leur clé (<code>csrf_parameter</code>, <code>csrf_token_id</code>, nom de la variable serveur…). Route de logout : <strong><code>_logout_&lt;firewall&gt;</code></strong> (ex. <code>_logout_main</code>).</li>
+<li>Login social : HWIOAuthBundle / <code>oauth2-client</code>. Limiter les tentatives = protection basique parmi celles de l'OWASP.</li>
+<li><strong>Custom authenticator</strong> : login form → étendre <strong><code>AbstractLoginFormAuthenticator</code></strong> (<code>getLoginUrl()</code> renvoie le chemin de login) ; implémenter <strong><code>AuthenticationEntryPointInterface</code></strong> au besoin ; authentification interactive → <strong><code>InteractiveAuthenticatorInterface</code></strong> (dispatch <code>InteractiveLoginEvent</code>). Access token / login link : <code>failure_handler</code> = <code>AuthenticationFailureHandlerInterface</code>.</li>
+<li><strong>Impersonation</strong> : Twig <code>impersonation_path('thomas')</code>, <code>impersonation_exit_path('/somewhere')</code> ; le paramètre <code>_switch_user</code> peut devenir un <strong>header</strong> (<code>parameter: X-Switch-User</code> → <code>HTTP_X_SWITCH_USER</code>).</li>
+<li><strong>Login link</strong> : notification personnalisable (<code>LoginLinkNotification</code> + <code>htmlTemplate</code>) ; durée de vie par lien ; <em>signature properties</em> → invalider tous les liens (ex. <code>$lastLinkRequestedAt</code>).</li>
+<li><strong>Hashers</strong> : en <code>test</code>, réduire le coût (bcrypt <code>cost: 4</code> = minimum autorisé) pour accélérer. <code>migrate_from</code> : les hashers <code>auto</code>/<code>native</code>/<code>bcrypt</code>/<code>argon</code> activent automatiquement la migration depuis <strong>PBKDF2</strong> et <strong>message digest</strong> (<code>hash_algorithm</code>).</li>
+<li><strong>Remember me</strong> : <em>signature properties</em> (ex. <code>forceReloginAt</code>) pour invalider tous les tokens sans stockage ; attribut <strong><code>IS_REMEMBERED</code></strong> = accès <strong>uniquement</strong> si authentifié par remember-me (vs <code>IS_AUTHENTICATED_FULLY</code>).</li>
+<li>Makers : <code>make:user --with-uuid|--with-ulid</code> ; <code>make:reset-password</code> idem ; <code>make:registration-form</code> (+ VerifyEmailBundle).</li>
+<li><strong><code>#[CurrentUser]</code></strong> accepte une <strong>union</strong> (<code>Admin|Customer|User $user</code>). <code>debug:security:role-hierarchy | mmdc -o roles.svg</code> : visualiser la hiérarchie. <strong><code>isGrantedForUser()</code></strong> : vérifier pour un <strong>autre</strong> utilisateur ou hors session (CLI, cron, worker).</li>
+<li><strong>Événements Security</strong> : chaque firewall a son dispatcher <strong><code>security.event_dispatcher.&lt;FIREWALL&gt;</code></strong> (événements dispatchés sur le global <strong>et</strong> le firewall). Voters : <code>$vote-&gt;extraData</code> ; changer le message/code de refus : si code ≠ 403 → <code>HttpException</code>.</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Authentification vs autorisation ? → <strong>qui es-tu ?</strong> / <strong>as-tu le droit ?</strong></li>
+<li>401 vs 403 ? → <strong>non authentifié</strong> / <strong>authentifié mais interdit</strong>.</li>
+<li>Méthodes d'authentification intégrées (au moins 5) ? → <code>form_login</code>, <code>json_login</code>, <code>http_basic</code>, <code>x509</code>, <code>remote_user</code>, <code>login_link</code>, <code>access_token</code>.</li>
+<li>Que fait <code>password_hashers: auto</code> ? → choisit <strong>l'algorithme recommandé</strong> par PHP ; hachage <strong>irréversible</strong> ; <strong>re-hachage</strong> auto.</li>
+<li>Rôle du <strong>firewall</strong> ? → <strong>définit la zone protégée</strong> (<code>pattern</code>) et <strong>le mode d'authentification</strong> ; le 1ᵉʳ qui matche gagne ; <code>security: false</code> pour désactiver.</li>
+<li><code>lazy: true</code> ? → n'initialise pas la sécurité/session tant qu'on n'en a pas besoin.</li>
+<li>Combien d'<code>access_control</code> s'appliquent ? → <strong>le premier qui matche</strong>.</li>
+<li>Qui prend la décision finale d'accès ? → <strong><code>AccessDecisionManager</code></strong> (via les <strong>voters</strong>).</li>
+<li>Stratégie par défaut ? → <strong><code>affirmative</code></strong>. Les autres ? → <code>consensus</code>, <code>unanimous</code>, <code>priority</code>.</li>
+<li>Que renvoie un voter ? → <strong>ACCESS_GRANTED</strong>, <strong>ACCESS_DENIED</strong> ou <strong>ACCESS_ABSTAIN</strong> ; méthodes de <code>Voter</code> : <strong><code>supports()</code></strong> et <strong><code>voteOnAttribute()</code></strong>.</li>
+<li>Comment vérifier un rôle ? → <code>#[IsGranted]</code>, <code>denyAccessUnlessGranted</code>/<code>isGranted</code> (contrôleur), <code>AuthorizationCheckerInterface</code> (service), <code>is_granted</code> (Twig). <strong>Pas <code>hasRole</code></strong> (obsolète).</li>
+<li>Comment lister la config possible de la sécurité ? → <strong><code>bin/console config:dump-reference security</code></strong>.</li>
+<li>Quelle stratégie « premier voter qui accorde » ? → <strong>affirmative</strong> ; « tout le monde d'accord » ? → <strong>unanimous</strong>.</li>
+<li><code>http_basic</code> ? → <strong>pop-up du navigateur</strong>, simple, pas pour de la personnalisation.</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/09-dependency-injection/">← Dependency Injection</a>            <a class="btn primary" href="../../quiz/10-security/">🧠 Passer le quiz</a>            <a href="../../fiches/11-http-caching/">HTTP Caching →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

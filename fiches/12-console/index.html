@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Console — Fiche 12</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 12</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-généralités">1. Généralités</a></li>
+                            <li class="l2"><a href="#2-options-communes-à-toutes-les-commandes---à-connaître-">2. Options communes à toutes les commandes 🧪 (« à connaître »)</a></li>
+                            <li class="l2"><a href="#3-créer-une-commande-">3. Créer une commande 🧪</a></li>
+                            <li class="l2"><a href="#4-arguments-vs-options--question-fréquente">4. Arguments vs options 🧪🧪 (question fréquente)</a></li>
+                            <li class="l2"><a href="#5-entrée--sortie">5. Entrée / sortie</a></li>
+                            <li class="l2"><a href="#6-helpers-aides-daffichagesaisie-">6. Helpers (aides d&#039;affichage/saisie) 🧪</a></li>
+                            <li class="l2"><a href="#7-événements-de-la-console">7. Événements de la console</a></li>
+                            <li class="l2"><a href="#8-verrouiller-une-commande-une-seule-exécution-à-la-fois-">8. Verrouiller une commande (une seule exécution à la fois) 🧪</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#exécution--options">Exécution &amp; options</a></li>
+                            <li class="l3"><a href="#input-via-attributs--symfony-73-donc-dans-le-80">Input via attributs 🆕 (Symfony 7.3+, donc dans le 8.0)</a></li>
+                            <li class="l3"><a href="#commandes--services">Commandes = services</a></li>
+                            <li class="l3"><a href="#appeler-des-commandes">Appeler des commandes</a></li>
+                            <li class="l3"><a href="#helpers--sortie">Helpers &amp; sortie</a></li>
+                            <li class="l3"><a href="#tests-de-commandes">Tests de commandes</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/12-console/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 12 — Console</h1>
+<blockquote>
+<p>🆕 L'examen 8 précise : <strong>options et arguments définis par des attributs PHP</strong> (<code>#[Argument]</code>, <code>#[Option]</code>, commandes <strong>invokables</strong> — ➕ nouveautés 7.3, donc dans le périmètre de la 8.0). À vérifier dans la doc 8.0 (<code>console.rst</code>).
+; beaucoup de règles viennent des <strong>conventions Unix</strong>, pas de Symfony.</p>
+</blockquote>
+<hr />
+<h2 id="1-généralités">1. Généralités<a href="#1-généralités" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Le composant <strong>Console</strong> (autonome) ; script <strong><code>bin/console</code></strong> (un « binaire » exécutable Unix ; le dossier <code>bin/</code> vient des conventions Unix).</li>
+<li><code>bin/console</code> ou <code>bin/console list</code> : liste les commandes (<strong><code>list</code> est la commande par défaut</strong>) ; <code>bin/console help &lt;cmd&gt;</code> = <code>bin/console &lt;cmd&gt; --help</code>.</li>
+<li>🧪 <strong><code>bin/console about</code></strong> : version de Symfony, environnement, PHP, statut du support (dates de fin de maintenance). (<code>--version</code> sur <code>about</code> n'existe pas ; ⚠️ le quiz « tiret-tiret-version » est le piège.) Aussi : <code>completion</code> (autocomplétion shell).</li>
+<li><strong>Conventions de noms</strong> : commandes de génération = <strong><code>make:…</code></strong> (MakerBundle ; <code>make:command</code>, <code>make:entity</code>, <code>make:form</code>, <code>make:migration</code> = alias de <code>doctrine:migrations:diff</code>…) ; <strong>toutes</strong> les commandes de diagnostic = <strong><code>debug:…</code></strong> (<code>debug:router</code>, <code>debug:container</code>, <code>debug:config</code>, <code>debug:twig</code>, <code>debug:event-dispatcher</code>, <code>debug:autowiring</code>…) — pratique pour éliminer les mauvais choix (<code>router:match</code> n'est <strong>pas</strong> un <code>debug:</code>).</li>
+<li><strong>Abréviations</strong> : on peut tronquer chaque segment tant qu'il n'y a <strong>pas d'ambiguïté</strong> : <code>bin/console doctrine:database:create</code> = <code>d:d:c</code> / <code>doctrine:d:c</code>. En cas d'ambiguïté (<code>debug:f</code> → <code>form</code>/<code>firewall</code>…) Symfony <strong>liste les candidats</strong>. Ne pas les mettre dans la doc.</li>
+<li>🧪 Les commandes <strong>lisent <code>.env</code></strong> (le Kernel boote et charge Dotenv, comme <code>public/index.php</code>).</li>
+</ul>
+<h2 id="2-options-communes-à-toutes-les-commandes---à-connaître-">2. Options communes à toutes les commandes 🧪 (« à connaître »)<a href="#2-options-communes-à-toutes-les-commandes---à-connaître-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>-h</code>, <code>--help</code></strong></td>
+<td>aide de la commande</td>
+</tr>
+<tr>
+<td><strong><code>-q</code>, <code>--quiet</code></strong></td>
+<td><strong>aucune sortie</strong> (scripts/cron) ; ➕ <code>--silent</code> (7.2) supprime aussi les erreurs</td>
+</tr>
+<tr>
+<td><strong><code>-V</code>, <code>--version</code></strong></td>
+<td>version de l'application</td>
+</tr>
+<tr>
+<td><strong><code>-n</code>, <code>--no-interaction</code></strong></td>
+<td><strong>pas de question</strong> (répond « oui »/valeur par défaut ; scripts/CI)</td>
+</tr>
+<tr>
+<td><strong><code>-e</code>, <code>--env=ENV</code></strong></td>
+<td><strong>environnement</strong> (<code>--env=prod</code>) — 🧪 <strong>prend une valeur</strong></td>
+</tr>
+<tr>
+<td><strong><code>--no-debug</code></strong></td>
+<td>désactive le mode debug</td>
+</tr>
+<tr>
+<td><strong><code>--profile</code></strong></td>
+<td><strong>activer le profiler</strong> pour la console (6.4) — consulter le profil ensuite dans <code>/_profiler</code> (section « command »). Ne marche pas tel quel avec <code>messenger:consume</code></td>
+</tr>
+<tr>
+<td><strong><code>-v</code>, <code>-vv</code>, <code>-vvv</code></strong></td>
+<td><strong>verbosité</strong> : normal → verbose → very verbose → debug (<code>OutputInterface::VERBOSITY_*</code>)</td>
+</tr>
+<tr>
+<td><code>--ansi</code> / <code>--no-ansi</code></td>
+<td>forcer/couper les couleurs</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Les options <strong>peuvent être placées n'importe où</strong> ; les <strong>arguments</strong> dépendent de l'ordre.</li>
+</ul>
+<h2 id="3-créer-une-commande-">3. Créer une commande 🧪<a href="#3-créer-une-commande-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<pre><code class="language-php">namespace App\Command;
+
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\{InputInterface, InputArgument, InputOption};
+use Symfony\Component\Console\Output\OutputInterface;
+
+#[AsCommand(name: 'app:create-user', description: 'Creates a user', aliases: ['app:add-user'], hidden: false)]
+class CreateUserCommand extends Command
+{
+    protected function configure(): void
+    {
+        $this
+            -&gt;addArgument('name', InputArgument::REQUIRED, 'The name of the user')                 // + help, description
+            -&gt;addOption('iterations', 'i', InputOption::VALUE_REQUIRED, 'How many times?', 1)      // shortcut 'i'
+            -&gt;setHelp('Long help text…');
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $output-&gt;writeln('Hello '.$input-&gt;getArgument('name'));
+        return Command::SUCCESS;     // 0
+    }
+}
+</code></pre>
+<ul>
+<li>Création : <strong><code>bin/console make:command</code></strong> (toutes les commandes qui <strong>génèrent du code</strong> commencent par <code>make:</code>).</li>
+<li><strong>Classe <code>Command</code></strong> (composant Console). <strong>Attribut <code>#[AsCommand]</code></strong> (recommandé) : <code>name</code>, <code>description</code>, <code>aliases</code>, <code>hidden</code>, ➕ <code>help</code>. Symfony lit le nom <strong>sans instancier</strong> la commande → <strong>lazy loading</strong> = meilleures performances (avant : propriété statique <code>$defaultName</code> (déprécié), ou <code>setName()</code>/<code>setDescription()</code> dans <code>configure()</code>).</li>
+<li><strong>Nom</strong> : convention <code>préfixe:nom</code> (<code>app:…</code>) — <strong>libre</strong> (les <code>:</code> ne sont <strong>pas</strong> obligatoires). ⚠️ Mettre une <strong>description</strong> et documenter arguments/options.</li>
+<li>🧪 <strong>Cycle de vie</strong> (ordre d'appel) : <strong><code>configure()</code></strong> (au moment de la construction) → <strong><code>initialize()</code></strong> → <strong><code>interact()</code></strong> → <strong><code>execute()</code></strong>.
+<ul>
+<li><code>initialize(InputInterface, OutputInterface)</code> : préparer variables/objets, avant la validation des arguments.</li>
+<li><strong><code>interact(InputInterface, OutputInterface)</code></strong> : <strong>poser les questions manquantes</strong> (arguments/options non fournis) ; <strong>non appelée avec <code>--no-interaction</code></strong>.</li>
+<li><strong><code>execute()</code></strong> : <strong>obligatoire</strong>, contient la logique ; <strong>doit retourner un <code>int</code></strong>.</li>
+</ul>
+</li>
+<li>🧪 <strong>Code de retour</strong> : <code>int</code> = <strong>code de sortie Unix</strong> : <strong><code>0</code> = succès</strong>, <code>1</code> = erreur (et &gt; 0 = erreur). Constantes : <strong><code>Command::SUCCESS</code> (0)</strong>, <strong><code>Command::FAILURE</code> (1)</strong>, <strong><code>Command::INVALID</code> (2)</strong>. (L'intervenant préfère écrire <code>return 0;</code> — mais il faut reconnaître les constantes.)</li>
+<li>Une commande est <strong>un service</strong> (tag <code>console.command</code>, autoconfiguré) → on injecte des dépendances dans le <strong>constructeur</strong> (⚠️ appeler <code>parent::__construct()</code>).</li>
+<li>🆕 <strong>Commande invokable</strong> ➕ (7.3) : plus besoin d'étendre <code>Command</code> ; <code>__invoke(#[Argument] string $name, #[Option] bool $yell = false, SymfonyStyle $io): int</code> ; attributs <code>#[Argument]</code>/<code>#[Option]</code> (<code>Symfony\Component\Console\Attribute\*</code>) décrivent arguments et options <strong>depuis la signature</strong>.</li>
+</ul>
+<h2 id="4-arguments-vs-options--question-fréquente">4. Arguments vs options 🧪🧪 (question fréquente)<a href="#4-arguments-vs-options--question-fréquente" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Argument</strong></th>
+<th><strong>Option</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Écriture</td>
+<td>positionnel : <code>make:entity Product</code></td>
+<td>nommée : <code>--force</code>, <code>-f</code>, <code>--env=prod</code></td>
+</tr>
+<tr>
+<td>Ordre</td>
+<td><strong>sensible à l'ordre</strong> (pas nommable)</td>
+<td><strong>libre</strong> (avant/après les arguments)</td>
+</tr>
+<tr>
+<td>Obligatoire ?</td>
+<td><strong>peut être obligatoire OU optionnel</strong></td>
+<td><strong>toujours optionnelle</strong> (mais <strong>sa valeur</strong> peut être requise/optionnelle)</td>
+</tr>
+<tr>
+<td>Définition</td>
+<td><code>addArgument($name, $mode, $description, $default, $suggestedValues)</code></td>
+<td><code>addOption($name, $shortcut, $mode, $description, $default, $suggestedValues)</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>⚠️ « Les arguments sont obligatoires » = <strong>faux</strong> ; « les options sont toujours optionnelles » = <strong>vrai</strong> (le nom prête à confusion, cf. arguments PHP).</li>
+<li><strong>Modes d'argument</strong> (<code>InputArgument</code>) : <code>REQUIRED</code>, <code>OPTIONAL</code>, <code>IS_ARRAY</code> (⚠️ <strong>doit être le dernier</strong>).</li>
+<li><strong>Modes d'option</strong> (<code>InputOption</code>, <strong>masque binaire</strong> combinable avec <code>|</code>) : <strong><code>VALUE_NONE</code></strong> (drapeau booléen : <code>--force</code>, <code>--yell</code>), <strong><code>VALUE_REQUIRED</code></strong> (<code>--env=prod</code> → valeur obligatoire si l'option est donnée), <strong><code>VALUE_OPTIONAL</code></strong>, <strong><code>VALUE_IS_ARRAY</code></strong> (option répétable <code>--dir=a --dir=b</code>), <strong><code>VALUE_NEGATABLE</code></strong> (<code>--yell</code> / <code>--no-yell</code>, 5.3).</li>
+<li><strong>Raccourci (shortcut)</strong> : <strong>une lettre</strong> (<code>-i</code>) ; concerne les <strong>options</strong> seulement (l'argument n'en a pas). Les options de base ont les leurs (<code>-h -q -V -n -e -v</code>).</li>
+<li>Exemples de l'intervenant : <code>make:entity Product</code> (argument facultatif : la commande le demande sinon — <strong>aucune commande <code>make:</code> n'a d'argument obligatoire</strong>) ; <code>doctrine:query:sql &quot;SELECT…&quot;</code> = <strong>argument obligatoire</strong> ; <code>mkdir</code> (Unix).</li>
+<li>Lecture : <code>$input-&gt;getArgument('name')</code>, <code>$input-&gt;getOption('force')</code>, ➕ <code>getArguments()</code>, <code>getOptions()</code>.</li>
+<li>➕ <strong>Suggestions d'autocomplétion</strong> : dernier paramètre (<code>array</code> ou <code>Closure</code>) ou <code>complete()</code>.</li>
+</ul>
+<h2 id="5-entrée--sortie">5. Entrée / sortie<a href="#5-entrée--sortie" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong><code>InputInterface</code></strong> : arguments/options, <code>isInteractive()</code>, ➕ <code>setInteractive()</code>, <code>getFirstArgument()</code>, <code>hasArgument()</code>.</li>
+<li><strong><code>OutputInterface</code></strong> : <strong><code>write()</code></strong>, <strong><code>writeln()</code></strong> (retour à la ligne), <code>isVerbose()</code>, <code>isVeryVerbose()</code>, <code>isDebug()</code>, <code>getVerbosity()</code>, <code>setVerbosity()</code>, <code>getFormatter()</code> ; <code>ConsoleOutputInterface::getErrorOutput()</code> (stderr).
+<ul>
+<li>🧪 <strong><code>writeln($msg, $options)</code></strong> : 2ᵉ paramètre = <strong>niveau de verbosité</strong> (<code>OutputInterface::VERBOSITY_VERBOSE</code>…) ; c'est <strong><code>newLine($count)</code></strong> (sur <code>SymfonyStyle</code>) qui prend un <strong>nombre de sauts de ligne</strong>.</li>
+<li>Formatage : balises <strong><code>&lt;info&gt;</code></strong> (vert), <strong><code>&lt;comment&gt;</code></strong> (jaune), <strong><code>&lt;question&gt;</code></strong>, <strong><code>&lt;error&gt;</code></strong>, styles custom (<code>OutputFormatterStyle</code>), <code>&lt;fg=red;bg=…;options=bold&gt;</code>.</li>
+</ul>
+</li>
+<li>🧪 Ce qu'on peut <strong>contrôler via l'objet Output</strong> : <strong>niveau de verbosité</strong>, <strong>mise en forme</strong> (formatter) des messages, écriture (stdout/stderr). <strong>Pas</strong> les arguments passés (c'est <code>InputInterface</code>) ; interactivité → <strong><code>InputInterface::setInteractive()</code></strong>.</li>
+</ul>
+<h2 id="6-helpers-aides-daffichagesaisie-">6. Helpers (aides d'affichage/saisie) 🧪<a href="#6-helpers-aides-daffichagesaisie-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Helper / classe</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>QuestionHelper</code></strong></td>
+<td>poser des questions : <code>$helper-&gt;ask($input, $output, new Question('…', 'défaut'))</code> ; types : <code>Question</code>, <strong><code>ConfirmationQuestion</code></strong>, <strong><code>ChoiceQuestion</code></strong>. <strong>Synchrone</strong> : le script attend la réponse. La bonne pratique est de les poser dans <strong><code>interact()</code></strong>, mais si la question dépend de calculs, dans <code>execute()</code></td>
+</tr>
+<tr>
+<td><strong><code>Table</code></strong></td>
+<td>tableaux : <code>new Table($output)</code> ; <code>setHeaders([...])</code> ; <strong><code>addRow([...])</code>/<code>addRows()</code></strong> ; <strong><code>setRows()</code></strong> ; <strong><code>TableSeparator</code></strong> ; <strong><code>render()</code></strong> (à appeler pour afficher). Une <strong>ligne = un tableau de valeurs</strong></td>
+</tr>
+<tr>
+<td><strong><code>ProgressBar</code></strong></td>
+<td>barre de progression : <code>new ProgressBar($output, $max)</code> ; <strong><code>start()</code></strong>, <strong><code>advance($step = 1)</code></strong>, <code>setProgress()</code>, <strong><code>finish()</code></strong> ; <code>max</code> est arbitraire (compteur) ; ne pas rediriger dans un fichier de log (pollue) ; à réserver aux terminaux</td>
+</tr>
+<tr>
+<td><strong><code>ProgressIndicator</code></strong></td>
+<td>indicateur de progression sans max (« spinner »)</td>
+</tr>
+<tr>
+<td><strong><code>ProcessHelper</code></strong></td>
+<td>lancer et afficher la sortie d'un <strong>sous-process</strong> (composant <strong>Process</strong> : <code>new Process([...])</code>, mieux que <code>exec()</code>)</td>
+</tr>
+<tr>
+<td><strong><code>FormatterHelper</code></strong></td>
+<td>formater du texte (<code>formatSection()</code>, <code>formatBlock()</code>, <code>truncate()</code>)</td>
+</tr>
+<tr>
+<td>➕ <code>DebugFormatterHelper</code>, <code>DescriptorHelper</code>, <code>Cursor</code> (déplacer le curseur), sections (<code>ConsoleSectionOutput</code>)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>🧪 <strong><code>SymfonyStyle</code></strong> (<code>Symfony\Component\Console\Style\SymfonyStyle</code>) : <strong>une seule classe qui regroupe presque tous les helpers</strong> (créée avec <code>new SymfonyStyle($input, $output)</code>, plus besoin de repasser <code>$input/$output</code> à chaque appel) : <code>title()</code>, <code>section()</code>, <code>text()</code>, <code>listing()</code>, <strong><code>success()</code></strong>, <code>warning()</code>, <code>error()</code>, <code>note()</code>, <code>caution()</code>, <strong><code>table()</code></strong>, <strong><code>ask()</code></strong>, <code>askHidden()</code>, <strong><code>confirm()</code></strong>, <code>choice()</code>, <strong><code>progressStart()</code></strong>, <strong><code>progressAdvance()</code></strong>, <code>progressFinish()</code>, <code>createProgressBar()</code>. Recommandé pour ses propres commandes.</li>
+</ul>
+<h2 id="7-événements-de-la-console">7. Événements de la console<a href="#7-événements-de-la-console" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><code>ConsoleEvents</code> : <strong><code>COMMAND</code></strong> (<code>console.command</code>, avant l'exécution), <strong><code>ERROR</code></strong> (<code>console.error</code>, exception levée — le plus utilisé), <strong><code>TERMINATE</code></strong> (<code>console.terminate</code>, après), <strong><code>SIGNAL</code></strong> (<code>console.signal</code>, signal Unix reçu, 5.2). Rien de spécial : c'est le composant <strong>EventDispatcher</strong> (cf. fiche 03). À l'examen : « cet événement existe-t-il ? » → savoir reconnaître la liste.</p>
+<h2 id="8-verrouiller-une-commande-une-seule-exécution-à-la-fois-">8. Verrouiller une commande (une seule exécution à la fois) 🧪<a href="#8-verrouiller-une-commande-une-seule-exécution-à-la-fois-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Trait <strong><code>Symfony\Component\Console\Command\LockableTrait</code></strong> : <code>use LockableTrait;</code> puis dans <code>execute()</code> : <code>if (!$this-&gt;lock()) { $output-&gt;writeln('already running'); return Command::FAILURE; }</code> … <code>$this-&gt;release();</code>. S'appuie sur le composant <strong>Lock</strong>.</li>
+<li>Cas : <strong>tâches cron</strong> dont la durée dépasse l'intervalle → évite les <strong>race conditions</strong>.</li>
+<li>Le quiz avait un piège : les noms <code>SafeInterface</code>, <code>SingleRunInterface</code> ne sont <strong>pas</strong> la solution ; c'est le <strong><code>LockableTrait</code></strong> (un <strong>trait</strong>, pas une interface).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>console.rst</code>, <code>console/*</code>, <code>components/console/*</code>.)</em></p>
+<h3 id="exécution--options">Exécution &amp; options<a href="#exécution--options" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><code>list</code> est la commande <strong>par défaut</strong> (<code>php bin/console</code> = <code>list</code>). <code>--help</code> fait partie des <strong>options globales</strong> (dispo pour toutes les commandes).</li>
+<li>⚠️ <strong>Commande par défaut changée</strong> (<code>setDefaultCommand</code>) : on <strong>ne peut lui passer ni argument ni option</strong> (ignorés).</li>
+<li>⚠️ <strong>Option avec valeur séparée par un espace</strong> avant le nom de la commande = <strong>ambigu</strong> (<code>bin/console --iterations 5 app:greet Fabien</code> → <code>5</code> pris pour la commande) → toujours placer les options <strong>après</strong> le nom de la commande ou éviter l'espace (<code>--iterations=5</code>).</li>
+<li>Complétion Bash : installer le paquet <code>bash-completion</code>.</li>
+</ul>
+<h3 id="input-via-attributs--symfony-73-donc-dans-le-80">Input via attributs 🆕 (Symfony 7.3+, donc dans le 8.0)<a href="#input-via-attributs--symfony-73-donc-dans-le-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>DTO d'input</strong> (<code>#[MapInput]</code>) : instancié <strong>sans appeler le constructeur</strong>, valeurs assignées directement aux <strong>propriétés publiques</strong> → la logique du constructeur ne s'exécute pas ; pour transformer/valider → <strong>property hooks</strong> (PHP 8.4).</li>
+<li>🧪 Attributs interactifs <strong><code>#[Ask]</code></strong> et <strong><code>#[Interact]</code></strong> : uniquement avec des <strong>arguments obligatoires</strong> (options / arguments optionnels → <strong>exception</strong>) ; ces prompts ne tournent qu'en <strong>mode interactif</strong> (ignorés avec <code>--no-interaction</code>/<code>-n</code>).</li>
+<li>Complétion par attributs : la méthode de suggestion peut perdre <code>static</code> pour accéder à des services injectés dans le constructeur.</li>
+</ul>
+<h3 id="commandes--services">Commandes = services<a href="#commandes--services" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Tag <strong><code>console.command</code></strong> (auto via autoconfiguration). ⚠️ On a accès aux services dans <code>configure()</code> mais si la commande n'est pas <strong>lazy</strong>, éviter d'y faire du travail (requêtes BDD) : exécuté même pour une autre commande.</li>
+<li><strong>Lazy</strong> : si la commande a des <strong>alias</strong> (<code>getAliases()</code>) → <strong>un tag <code>console.command</code> par alias</strong> ; pas besoin de <code>setName()</code> quand elle est lazy. ⚠️ <code>list</code> <strong>instancie toutes</strong> les commandes, mais une <code>LazyCommand</code> n'exécute pas sa factory sous-jacente.</li>
+<li>Commande cachée (<code>hidden</code>) : reste visible via le descripteur <strong>JSON/XML</strong>.</li>
+</ul>
+<h3 id="appeler-des-commandes">Appeler des commandes<a href="#appeler-des-commandes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><code>$application-&gt;doRun()</code> (au lieu de <code>run()</code>) : pas d'auto-exit, retourne le code de sortie, et les <strong>événements</strong> de la commande interne sont dispatchés (contrairement à <code>find(...)-&gt;run()</code>).</li>
+<li>⚠️ Tout tourne dans le <strong>même processus</strong> : <code>cache:clear</code> / <code>cache:warmup</code> modifient des définitions de classes → enchaîner autre chose après = risque de casse. Appeler une commande depuis un contrôleur : léger surcoût (request stack).</li>
+<li>🧪 <strong>Événements console</strong> : déclenchés <strong>uniquement par la commande principale</strong> ; les commandes appelées ne les déclenchent que si lancées par l'application elle-même. <code>ConsoleAlarmEvent</code> : extension <strong><code>pcntl</code></strong>, pas sous Windows.</li>
+</ul>
+<h3 id="helpers--sortie">Helpers &amp; sortie<a href="#helpers--sortie" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><code>ProgressBar</code>, <code>QuestionHelper</code>, <code>ProcessHelper</code> écrivent par défaut sur <strong>stderr</strong> (changer via <code>StreamOutput</code>). Alternatives modernes : <strong><code>SymfonyStyle</code></strong>.</li>
+<li>Progress bar : <code>-q</code> → non affichée ; pour afficher du texte pendant → <code>clear()</code> puis <code>display()</code> ; redessin toutes les <strong>100 ms</strong> (<code>minSecondsBetweenRedraws</code>/<code>maxSecondsBetweenRedraws</code>, <code>setRedrawFrequency</code>) ; un format peut faire <strong>plusieurs lignes</strong>. <code>ProgressIndicator</code> : les placeholders custom sont <strong>globaux</strong>.</li>
+<li>Question : timeout <strong>ignoré sur flux non interactifs</strong> ; réponse cachée → fallback visible sauf <code>setHiddenFallback(false)</code> (→ <code>RuntimeException</code>) ; <code>QuestionHelper::disableStty()</code> sous Windows ; ⚠️ <strong>normalizer d'abord, puis validator</strong> (ne pas lever d'exception dans le normalizer).</li>
+<li>Sections de sortie : une nouvelle ligne est ajoutée automatiquement ; on ne peut réécrire que le contenu <strong>visible</strong> (hauteur du terminal).</li>
+<li><code>SymfonyStyle</code> : URLs non coupées (cliquables) ; <code>getErrorStyle()</code> sans effet si l'output n'est pas un <code>ConsoleOutputInterface</code> ; couleurs hex dégradées selon le terminal ; échapper une balise avec <code>\&lt;info&gt;</code> ou <code>OutputFormatter::escape()</code>.</li>
+<li><code>ProcessHelper</code> : arguments en tableau <strong>automatiquement échappés</strong>.</li>
+</ul>
+<h3 id="tests-de-commandes">Tests de commandes<a href="#tests-de-commandes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 <strong><code>CommandTester</code></strong> : simule un ENTER après chaque input ; <strong>ne dispatche pas</strong> les événements console (→ <code>ApplicationTester</code>) ; option <code>VALUE_NONE</code> → passer <strong><code>true</code></strong> (<code>['--some-option' =&gt; true]</code>) ; n'implémente pas <code>ConsoleOutputInterface</code> (→ <code>capture_stderr_separately</code>) ; questions cachées <strong>non testables sous Windows</strong>.</li>
+<li><code>ApplicationTester</code> : appeler <code>setAutoExit(false)</code> <strong>avant</strong>, sinon <code>exit()</code> tue PHPUnit ; single-command app : <code>setAutoExit(false)</code> pour récupérer le résultat.</li>
+<li>⚠️ Profiler <code>messenger:consume</code> : ajouter <strong><code>--no-reset</code></strong> (sinon pas de profil) et <code>--limit</code>.</li>
+<li>Monolog console : le canal <code>console</code> (événements de cycle de vie des commandes) peut être exclu avec <code>!console</code> sans affecter les logs écrits dans tes commandes.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 <strong><code>#[AsCommand]</code></strong> avec la description → <code>bin/console list</code> beaucoup plus <strong>rapide</strong> (description lue sans instancier la classe).</li>
+<li>Option avec raccourci : <code>addOption('iterations', 'i', InputOption::VALUE_REQUIRED, '…', 1)</code> (<code>-i</code>). <code>#[Ask]</code> : options <code>timeout</code>, <code>maxAttempts</code>, <code>multiline</code>… Complétion : le shell filtre lui-même les suggestions (<code>CompletionInput::getCompletionValue()</code> seulement pour optimiser). Autres outils Symfony Console (Composer, PHPStan, Behat…) → <code>&lt;outil&gt; completion</code>.</li>
+<li><strong>Verbosité</strong> : niveau <strong><code>silent</code></strong> (<code>--silent</code>) : erreurs non affichées mais <strong>loggées</strong> ; stacktrace complète à partir de <code>-v</code> ; <code>ConsoleHandler</code> (MonologBridge) plutôt que des <code>if</code> sur la verbosité ; <code>-v</code> → lien cliquable vers le profil de la commande, <code>-vvv</code> → temps/mémoire ; DebugFormatter (<code>-vvv</code>).</li>
+<li><strong>Signaux</strong> : constantes <code>SIGINT</code>… de <strong>PCNTL</strong> ; <code>SignalMap::getSignalName()</code>.</li>
+<li><code>ConsoleEvents::TERMINATE</code> : dispatché aussi si exception (juste <strong>après</strong> <code>ERROR</code>, code = code de l'exception) et sur signal.</li>
+<li><code>doRun()</code> + <code>NullOutput</code> en 2ᵉ argument → supprime la sortie de la commande appelée.</li>
+<li>ProgressBar : <code>advance(-2)</code> recule ; sans ANSI → nouvelle ligne à chaque mise à jour (limiter avec <code>minSecondsBetweenRedraws</code>) ; <strong>redéfinir</strong> les formats natifs plutôt qu'en créer (ils s'adaptent à la verbosité) ; <code>ProgressIndicator</code> + <code>-q</code> = rien affiché.</li>
+<li>Question : regex de confirmation personnalisable (3ᵉ arg de <code>ConfirmationQuestion</code>, ex. <code>/^(y|j)/i</code>) ; <code>ChoiceQuestion</code> avec <strong>clés numériques custom</strong> ; validation via <code>Validation::createCallable()</code>. Table : <code>Table::setStyleDefinition()</code> global, <code>TableCell</code> avec <code>colspan</code>, <code>addRows()</code>.</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Commande qui donne la version de Symfony et le statut de support ? → <strong><code>bin/console about</code></strong>.</li>
+<li>Options de base communes ? → <code>-h/--help</code>, <code>-q/--quiet</code>, <code>-V/--version</code>, <strong><code>-n/--no-interaction</code></strong>, <strong><code>-e/--env</code></strong>, <code>--no-debug</code>, <strong><code>--profile</code></strong>, <strong><code>-v/-vv/-vvv</code></strong>.</li>
+<li>Comment créer une commande ? → <strong><code>make:command</code></strong> ; classe étendant <strong><code>Command</code></strong> + <strong><code>#[AsCommand(name:…, description:…)]</code></strong>.</li>
+<li>Ordre des méthodes ? → <strong><code>configure</code> → <code>initialize</code> → <code>interact</code> → <code>execute</code></strong>.</li>
+<li>Que doit retourner <code>execute()</code> ? → un <strong><code>int</code></strong> (code de sortie) : <code>Command::SUCCESS</code> = <strong>0</strong>.</li>
+<li>Option vs argument ? → option <strong>toujours optionnelle</strong> / libre ordre ; argument <strong>ordonné</strong>, obligatoire <strong>ou non</strong>.</li>
+<li>Modes d'option ? → <code>VALUE_NONE</code>, <code>VALUE_REQUIRED</code>, <code>VALUE_OPTIONAL</code>, <code>VALUE_IS_ARRAY</code>, <code>VALUE_NEGATABLE</code>.</li>
+<li>Où mettre les questions ? → <strong><code>interact()</code></strong> (ou <code>execute()</code>) avec <strong><code>QuestionHelper</code></strong>/<strong><code>SymfonyStyle::ask()</code></strong>.</li>
+<li>Comment afficher un tableau ? → <strong><code>Table</code></strong> (<code>setHeaders</code>, <code>addRow</code>, <code>render</code>) ou <code>SymfonyStyle::table()</code>.</li>
+<li>Classe regroupant les helpers ? → <strong><code>SymfonyStyle</code></strong>.</li>
+<li>Événements ? → <code>console.command</code>, <code>console.error</code>, <code>console.terminate</code>, <code>console.signal</code>.</li>
+<li>Empêcher 2 exécutions simultanées ? → <strong><code>LockableTrait</code></strong> (composant Lock).</li>
+<li>Les commandes lisent-elles <code>.env</code> ? → <strong>Oui</strong> (boot du Kernel).</li>
+<li>Pourquoi <code>#[AsCommand]</code> plutôt que <code>$defaultName</code> ? → nom lisible <strong>sans instancier</strong> la commande (<strong>lazy loading</strong>, performances).</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/11-http-caching/">← HTTP Caching</a>            <a class="btn primary" href="../../quiz/12-console/">🧠 Passer le quiz</a>            <a href="../../fiches/13-automated-tests/">Automated Tests →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

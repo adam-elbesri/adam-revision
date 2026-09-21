@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Automated Tests — Fiche 13</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 13</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-pourquoi-tester-">1. Pourquoi tester ?</a></li>
+                            <li class="l2"><a href="#2-phpunit-test-unitaire">2. PHPUnit (test unitaire)</a></li>
+                            <li class="l2"><a href="#3-tests-fonctionnels--kerneltestcase-et-webtestcase-">3. Tests fonctionnels : KernelTestCase et WebTestCase 🧪</a></li>
+                            <li class="l2"><a href="#4-assertions-symfony-frameworkbundle-">4. Assertions Symfony (FrameworkBundle) 🧪</a></li>
+                            <li class="l2"><a href="#5-domcrawler-le--crawler--">5. DomCrawler (le « crawler ») 🧪</a></li>
+                            <li class="l2"><a href="#6-conteneur-et-services-en-test-">6. Conteneur et services en test 🧪</a></li>
+                            <li class="l2"><a href="#7-profiler--collecteurs-de-données-">7. Profiler &amp; collecteurs de données 🧪</a></li>
+                            <li class="l2"><a href="#8-console--tester-une-commande-">8. Console : tester une commande ➕</a></li>
+                            <li class="l2"><a href="#9-phpunit-bridge-symfonyphpunit-bridge----à-vérifier-pour-symfony-8">9. PHPUnit Bridge (symfony/phpunit-bridge) 🧪 (+ 🆕 à vérifier pour Symfony 8)</a></li>
+                            <li class="l2"><a href="#9-bis-divers-tests-fonctionnels">9-bis. Divers tests fonctionnels</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#installation--environnement-de-test">Installation &amp; environnement de test</a></li>
+                            <li class="l3"><a href="#client--navigation">Client / navigation</a></li>
+                            <li class="l3"><a href="#domcrawler">DomCrawler</a></li>
+                            <li class="l3"><a href="#panther-e2e">Panther (E2E)</a></li>
+                            <li class="l3"><a href="#phpunit-bridge">PHPUnit Bridge</a></li>
+                            <li class="l3"><a href="#tests-de-formulaires-types-custom-uniquement">Tests de formulaires (types custom uniquement)</a></li>
+                            <li class="l3"><a href="#profiler-voir-aussi-fiche-15--6">Profiler (voir aussi fiche 15 § 6)</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/13-automated-tests/">🧠 Quiz du thème (13)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 13 — Automated Tests</h1>
+<blockquote>
+<p>Note : chapitre dense, mais <strong>on attend surtout</strong> de savoir écrire un test PHPUnit et un test fonctionnel <code>WebTestCase</code> <strong>par cœur</strong> (client, crawler, assertions, connexion, profiler). Il faut aussi <strong>explorer la page de doc « Testing »</strong> et le composant <strong>PHPUnit Bridge</strong>.</p>
+</blockquote>
+<hr />
+<h2 id="1-pourquoi-tester-">1. Pourquoi tester ?<a href="#1-pourquoi-tester-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Bénéfices : qualité du code, <strong>détecter les régressions</strong>, gain de temps (vs test manuel), <strong>refactorer en confiance</strong>, <strong>documenter</strong> le comportement (relire les tests d'abord en code review).</li>
+<li><strong>Types de tests</strong> (pas de consensus dans le milieu ; Symfony reste basique) :
+<ul>
+<li><strong>Unitaire</strong> : teste <strong>une méthode d'une classe</strong> (entrée → sortie), rapide, <strong>sans dépendances externes</strong> (doubles).</li>
+<li><strong>Fonctionnel</strong> : fait travailler <strong>plusieurs couches/briques</strong> ensemble (souvent : requête HTTP → routes → contrôleur → réponse HTML/JSON) ; client HTTP simulé. <strong>À privilégier</strong>, dit l'intervenant.</li>
+<li><strong>Intégration</strong> : plusieurs services entre eux (entre unitaire et fonctionnel).</li>
+<li><strong>Smoke test</strong> : aller sur une URL et vérifier le <strong>statut</strong> (pas de 500) — le test <strong>le plus rentable</strong> ; boucler sur toutes les routes.</li>
+<li><strong>Application test</strong> : un peu plus qu'un smoke test (vérifier le contenu de la page), sans être un test <strong>end-to-end</strong> (parcours complet, JS → Panther ➕).</li>
+</ul>
+</li>
+<li>🧪 <strong>Bonnes pratiques</strong> : tests <strong>indépendants</strong> (n'importe quel ordre, chacun seul) et <strong>déterministes</strong>, <strong>rapides</strong> (on peut « tricher »/<em>tweak</em> : ex. se connecter sans passer par le formulaire), <strong>isolés</strong>, <strong>nettoyer l'état</strong> entre les runs, une <strong>assertion pertinente</strong>, pattern <strong>Arrange–Act–Assert</strong>, <strong>fixtures</strong> (jeux de données de test : DoctrineFixturesBundle, Alice, Foundry ➕), <strong>priorité aux parcours critiques</strong>.
+<ul>
+<li>Symfony conseille : <strong>pas de tests qui dépendent du temps d'exécution</strong> (instables selon la machine).</li>
+<li>Si pas de tests : « on ne fait pas de ticket supplémentaire pour les tests » — on teste ce qu'on développe.</li>
+</ul>
+</li>
+</ul>
+<h2 id="2-phpunit-test-unitaire">2. PHPUnit (test unitaire)<a href="#2-phpunit-test-unitaire" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<pre><code class="language-php">namespace App\Tests\Util;
+use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+class CalculatorTest extends TestCase
+{
+    public function testAdd(): void                     // préfixe &quot;test&quot; (ou attribut #[Test])
+    {
+        $calc = new Calculator();                       // Arrange
+        $result = $calc-&gt;add(30, 12);                   // Act
+        $this-&gt;assertSame(42, $result);                 // Assert
+    }
+
+    #[DataProvider('additionProvider')]
+    public function testAddMany(int $a, int $b, int $expected): void { $this-&gt;assertSame($expected, (new Calculator())-&gt;add($a, $b)); }
+
+    public static function additionProvider(): \Generator { yield [1, 2, 3]; yield [0, 0, 0]; }   // ou return [ [..], [..] ];
+}
+</code></pre>
+<ul>
+<li>🧪 <strong>Conventions</strong> : le <strong>fichier/classe se termine par <code>Test</code></strong> (<code>CalculatorTest</code>), les <strong>méthodes commencent par <code>test</code></strong> (ou attribut <code>#[Test]</code>), la classe <strong>étend <code>PHPUnit\Framework\TestCase</code></strong>, retour <code>void</code>. Le <strong>nom de la classe/méthode</strong> est libre par ailleurs (bonne pratique : <code>Foo</code> → <code>FooTest</code> pour un test unitaire). Il faut <strong>au moins une assertion</strong>.</li>
+<li><strong>Cycle</strong> : <code>setUp()</code> <strong>avant chaque</strong> test, <code>tearDown()</code> après chaque test ; <code>setUpBeforeClass()</code>/<code>tearDownAfterClass()</code> (statiques, avant/après <strong>la classe</strong>).</li>
+<li><strong>Assertions</strong> (~100) : <code>assertSame</code> (<code>===</code>), <code>assertEquals</code> (<code>==</code>), <code>assertTrue/False</code>, <code>assertNull</code>, <code>assertCount</code>, <code>assertEmpty</code>, <code>assertInstanceOf</code>, <code>assertStringContainsString</code>, <code>assertContains</code>, <code>assertArrayHasKey</code>… <strong>Dernier argument facultatif = message d'erreur personnalisé</strong>.</li>
+<li><strong>Data provider</strong> (<code>#[DataProvider('method')]</code>, avant : <code>@dataProvider</code>) : méthode <strong>statique</strong> qui retourne un <strong><code>iterable</code></strong> (tableau ou <strong>générateur <code>yield</code></strong>) → PHPUnit joue le test <strong>une fois par jeu de données</strong> (chaque échec est isolé et identifié ; avec une boucle, la 1ʳᵉ erreur stoppe tout).</li>
+<li><strong>Exceptions</strong> : <code>$this-&gt;expectException(Foo::class)</code> ; <code>expectExceptionMessage('…')</code> ; <code>expectExceptionCode()</code>.</li>
+<li><strong>Doubles de test</strong> (vocabulaire) 🧪 : <strong>Dummy</strong> (objet sans effet), <strong>Stub</strong> (renvoie toujours la même valeur, plus simple), <strong>Mock</strong> (objet configurable : <code>expects($this-&gt;once())-&gt;method('x')-&gt;willReturn(…)</code> ; peut lever des exceptions, vérifier les appels), <strong>Spy</strong> (enregistre les appels), <strong>Fake</strong> (<strong>vraie implémentation alternative</strong> plus simple, chargée en environnement de test, ex. un contrôleur de login truqué). Créer : <strong><code>$this-&gt;createMock(Foo::class)</code></strong>, ➕ <code>createStub()</code>.</li>
+<li><strong>Couverture de code</strong> (<em>code coverage</em>) : <code>--coverage-html</code> ; 🧪 nécessite <strong>une extension PHP</strong> : <strong>Xdebug</strong> ou <strong>PCOV</strong> (➕ pas du PHP pur). L'intervenant : rarement utile en projet pro (à restreindre à quelques dossiers).</li>
+<li><strong>Groupes</strong> : <code>#[Group('security')]</code> (avant <code>@group</code>) sur la classe ou la méthode → <code>bin/phpunit --group security</code>. Certains noms de groupe sont <strong>reconnus par le PHPUnit Bridge</strong> (voir §7).</li>
+<li>Configuration : <strong><code>phpunit.xml.dist</code></strong> (variables d'environnement dans <code>&lt;php&gt;&lt;server name=&quot;X&quot; value=&quot;Y&quot;/&gt;</code>, ex. <code>APP_ENV=test</code>, <code>SYMFONY_DEPRECATIONS_HELPER</code>). Lancer : <code>bin/phpunit</code> / <code>vendor/bin/phpunit</code>.</li>
+</ul>
+<h2 id="3-tests-fonctionnels--kerneltestcase-et-webtestcase-">3. Tests fonctionnels : <code>KernelTestCase</code> et <code>WebTestCase</code> 🧪<a href="#3-tests-fonctionnels--kerneltestcase-et-webtestcase-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong><code>Symfony\Bundle\FrameworkBundle\Test\KernelTestCase</code></strong> : <strong>démarre le Kernel</strong> (<code>self::bootKernel()</code>), accès au conteneur (tests d'intégration de services).</li>
+<li><strong><code>Symfony\Bundle\FrameworkBundle\Test\WebTestCase</code></strong> : <strong>étend <code>KernelTestCase</code></strong> (donc <code>PHPUnit\TestCase</code>) ; <strong><code>static::createClient()</code></strong> → <strong><code>KernelBrowser</code></strong> ; c'est la classe à étendre pour un test fonctionnel HTTP. intervenant : « je fais du <code>WebTestCase</code> » = j'ai accès à un client et à un crawler.</li>
+</ul>
+<pre><code class="language-php">class DefaultControllerTest extends WebTestCase
+{
+    public function testHomepage(): void
+    {
+        $client = static::createClient();
+        $crawler = $client-&gt;request('GET', '/');           // retourne un Crawler
+        $this-&gt;assertResponseIsSuccessful();               // 2xx
+        $this-&gt;assertSelectorTextContains('h1', 'Hello');
+    }
+}
+</code></pre>
+<ul>
+<li><strong><code>KernelBrowser</code></strong> (client) : simule un <strong>navigateur</strong> <strong>sans réseau</strong> — 🧪 <strong>il n'envoie pas de vraie requête HTTP</strong> : il <strong>inclut le Kernel</strong> dans le <strong>même process PHP</strong> (comme <code>index.php</code>) ; d'où la possibilité de forcer l'environnement/le conteneur. <strong>Il n'exécute pas de JavaScript</strong> (→ Panther).
+<ul>
+<li>Méthodes : <code>request($method, $uri, $parameters, $files, $server, $content)</code> ; <strong><code>followRedirect()</code></strong> / <code>followRedirects()</code> ; <code>click($link)</code> / <strong><code>clickLink('texte')</code></strong> ; <strong><code>submit($form)</code></strong> / <strong><code>submitForm('Bouton', [values])</code></strong> ; <code>back()</code>, <code>forward()</code>, <code>reload()</code>, <code>restart()</code> ; <code>getResponse()</code>, <code>getRequest()</code>, <code>getCrawler()</code>, <code>getCookieJar()</code>, ➕ <strong><code>getInternalResponse()</code></strong> ; <strong><code>loginUser($user, 'firewall')</code></strong> ; <strong><code>insulate()</code></strong> (exécute chaque requête dans <strong>un process PHP isolé</strong>) ; <code>disableReboot()</code> ; <code>catchExceptions(false)</code> ; <strong><code>enableProfiler()</code></strong>.</li>
+<li><strong>Environnement</strong> : le client utilise <code>test</code> par défaut. <code>createClient(['environment' =&gt; 'my_test_env', 'debug' =&gt; false], ['HTTP_HOST' =&gt; 'en.example.com', 'HTTP_USER_AGENT' =&gt; 'MySuperBrowser/1.0'])</code> : <strong>1ᵉʳ tableau = options du Kernel</strong>, <strong>2ᵉ = paramètres serveur</strong> (nom de domaine, HTTPS, en-têtes…).</li>
+</ul>
+</li>
+<li><strong>Connexion</strong> dans un test : <strong><code>$client-&gt;loginUser($user)</code></strong> (fonctionne tant que l'auth est derrière un firewall Symfony ; 5.1+). <code>$client-&gt;loginUser($user, 'main')</code> pour choisir le firewall.</li>
+</ul>
+<h2 id="4-assertions-symfony-frameworkbundle-">4. Assertions Symfony (FrameworkBundle) 🧪<a href="#4-assertions-symfony-frameworkbundle-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Assertion</th>
+<th>Vérifie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>assertResponseIsSuccessful()</code></strong></td>
+<td>statut <strong>2xx</strong> (l'intervenant : « plage 200–300 »)</td>
+</tr>
+<tr>
+<td><strong><code>assertResponseStatusCodeSame(404)</code></strong></td>
+<td>code exact</td>
+</tr>
+<tr>
+<td><strong><code>assertResponseRedirects('/login', 302)</code></strong></td>
+<td>redirection (statut 3xx + <code>Location</code>)</td>
+</tr>
+<tr>
+<td><code>assertResponseHeaderSame()</code>, <code>assertResponseHasCookie()</code>, <code>assertResponseFormatSame()</code> ➕</td>
+<td>en-têtes, cookies</td>
+</tr>
+<tr>
+<td><strong><code>assertSelectorExists('css')</code></strong>, <code>assertSelectorNotExists</code>, <strong><code>assertSelectorTextContains('h1','…')</code></strong>, <code>assertSelectorCount</code>, <code>assertPageTitleSame</code>, <code>assertInputValueSame</code>, <code>assertCheckboxChecked</code></td>
+<td>contenu du HTML (via le Crawler)</td>
+</tr>
+<tr>
+<td><code>assertRouteSame('home')</code>, <code>assertRequestAttributeValueSame()</code>, <code>assertBrowserHasCookie()</code>, <code>assertEmailCount()</code> ➕</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Aussi les méthodes de l'objet <code>Response</code> : <strong><code>$client-&gt;getResponse()-&gt;isRedirect()</code></strong>, <code>isRedirection()</code>, <code>isSuccessful()</code>, <code>isNotFound()</code>, <code>getStatusCode()</code>, <code>getContent()</code>.</li>
+<li>🧪 <strong>Tester une redirection</strong> (quiz : choix multiples) : <strong><code>assertResponseRedirects('/x')</code></strong> ✅, <strong><code>$client-&gt;getResponse()-&gt;isRedirect('/x')</code></strong> ✅ ; <code>assertResponseRedirect…</code> mal écrit = mauvais nom (Symfony est <strong>cohérent</strong> dans son nommage : <code>Redirects</code>).</li>
+<li>Tester du <strong>JSON</strong> : pas de crawler ; <code>json_decode($client-&gt;getResponse()-&gt;getContent(), true)</code> puis <code>assertSame</code> sur le tableau (ou <code>assertJson</code>).</li>
+</ul>
+<h2 id="5-domcrawler-le--crawler--">5. <code>DomCrawler</code> (le « crawler ») 🧪<a href="#5-domcrawler-le--crawler--" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>Symfony\Component\DomCrawler\Crawler</code> : <strong>parcourt le DOM/HTML</strong> (un « crawler » n'est pas une invention Symfony, comme jQuery). <strong>Reçu à chaque requête</strong> : <code>$crawler = $client-&gt;request(...)</code> ; aussi retourné par <code>click()</code>, <code>submit()</code>, <code>followRedirect()</code> (« tout ce qui déclenche une requête »). <code>$client-&gt;getCrawler()</code>.</li>
+<li><strong>Sélecteurs</strong> : <strong>CSS</strong> (<code>filter('#main .item')</code>, nécessite <code>symfony/css-selector</code>) ou <strong>XPath</strong> (<code>filterXPath('//h1')</code>). 🧪 Deux sélecteurs supportés : <strong>CSS et XPath</strong> (pas d'ID/tag seul).</li>
+<li>Méthodes : <code>filter()</code>, <code>filterXPath()</code>, <code>text()</code>, <code>html()</code>, <code>outerHtml()</code>, <code>attr('href')</code>, <code>count()</code>, <code>eq(n)</code>, <code>first()</code>, <code>last()</code>, <code>children()</code>, <code>each(fn)</code>, <strong><code>selectLink('Texte')</code></strong> → <code>-&gt;link()</code>, <strong><code>selectButton('Texte')</code></strong> → <code>-&gt;form([...values])</code>, <code>-&gt;extract(['_text','href'])</code>.</li>
+<li><strong>Soumettre un formulaire</strong> (3 façons) :
+<ol>
+<li><code>$form = $crawler-&gt;selectButton('Connexion')-&gt;form(['_username' =&gt; 'x']); $client-&gt;submit($form);</code></li>
+<li><code>$client-&gt;submitForm('Connexion', ['_username' =&gt; 'x', '_password' =&gt; 'y']);</code></li>
+<li>remplir <code>$form['field'] = 'value'</code> puis <code>submit</code>.</li>
+</ol>
+<ul>
+<li>Le <strong>texte/le nom du bouton</strong> identifie le formulaire (un <code>&lt;form&gt;</code> peut avoir plusieurs boutons).</li>
+</ul>
+</li>
+<li><strong>Cliquer un lien</strong> : <code>$client-&gt;clickLink('Voir')</code> ; <code>$crawler-&gt;selectLink('Voir')-&gt;link()</code> puis <code>$client-&gt;click($link)</code> → renvoie un <strong>Crawler</strong>.</li>
+</ul>
+<h2 id="6-conteneur-et-services-en-test-">6. Conteneur et services en test 🧪<a href="#6-conteneur-et-services-en-test-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Services privés</strong> : on <strong>ne peut pas</strong> les récupérer dans le conteneur normal. En test : <strong><code>static::getContainer()</code></strong> (dans <code>KernelTestCase</code>/<code>WebTestCase</code>) renvoie le <strong>conteneur de test</strong> (<strong><code>test.service_container</code></strong>), qui <strong>donne accès aux services privés</strong> (à condition qu'ils n'aient pas été supprimés/inlinés parce qu'inutilisés). ⚠️ <strong><code>self::$kernel-&gt;getContainer()</code></strong> renvoie le <strong>vrai conteneur</strong> (plus limité).</li>
+<li>Le conteneur de test nécessite <code>framework.test: true</code> (activé par défaut dans <code>config/packages/test/framework.yaml</code>).</li>
+<li>Les vrais services sont récupérés dans le test : <code>static::getContainer()-&gt;get(Mailer::class)</code>, ou <code>-&gt;get(EntityManagerInterface::class)</code>.</li>
+</ul>
+<h2 id="7-profiler--collecteurs-de-données-">7. Profiler &amp; collecteurs de données 🧪<a href="#7-profiler--collecteurs-de-données-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Pour lire les données du <strong>profiler</strong> dans un test : <strong>appeler <code>$client-&gt;enableProfiler()</code> AVANT la requête</strong> (désactivé par défaut : coût en performance), puis <code>$profile = $client-&gt;getProfile()</code> ; <code>$profile-&gt;getCollector('db')</code> (Doctrine : <strong><code>getQueryCount()</code></strong>).</li>
+<li><strong>Collecteurs</strong> (data collectors) : <code>db</code>, <code>time</code>, <code>memory</code>, <code>request</code>, <code>mailer</code>, <code>logger</code>, <code>events</code>, <code>form</code>, <code>router</code>, <code>security</code>, <code>twig</code>, <code>validator</code>, <code>cache</code>, <code>http_client</code>, <code>translation</code>… (l'intervenant : « retenir quelques noms »).</li>
+<li>Exemple : « la page fait moins de 10 requêtes SQL » (<code>getQueryCount()</code>) = test <strong>orienté performance</strong> (⚠️ pas orienté <strong>temps</strong> : instable).</li>
+</ul>
+<h2 id="8-console--tester-une-commande-">8. Console : tester une commande ➕<a href="#8-console--tester-une-commande-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong><code>Symfony\Component\Console\Tester\CommandTester</code></strong> : <code>$tester = new CommandTester($application-&gt;find('app:create-user')); $tester-&gt;execute(['name' =&gt; 'x']); $tester-&gt;assertCommandIsSuccessful(); $tester-&gt;getDisplay();</code> ; <code>ApplicationTester</code> ; avec <code>KernelTestCase</code> : <code>new Application(self::$kernel)</code>.</li>
+</ul>
+<h2 id="9-phpunit-bridge-symfonyphpunit-bridge----à-vérifier-pour-symfony-8">9. PHPUnit Bridge (<code>symfony/phpunit-bridge</code>) 🧪 (+ 🆕 à vérifier pour Symfony 8)<a href="#9-phpunit-bridge-symfonyphpunit-bridge----à-vérifier-pour-symfony-8" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Un <strong>« bridge » = intégration Symfony ↔ PHPUnit</strong> : autorise plusieurs versions de PHPUnit (<code>bin/phpunit</code> <strong>= le binaire du bridge</strong>, ≠ <code>vendor/bin/phpunit</code>), <strong>exécution parallèle</strong> des tests, aide aux dépréciations, mocks temporels, etc. Ne pas confondre avec un composant.</li>
+<li><strong>Dépréciations</strong> : variable d'environnement <strong><code>SYMFONY_DEPRECATIONS_HELPER</code></strong> (dans <code>phpunit.xml.dist</code> : <code>&lt;server name=&quot;SYMFONY_DEPRECATIONS_HELPER&quot; value=&quot;max[total]=0&quot;/&gt;</code>) ; valeurs : <code>disabled</code>, <code>weak</code>, <code>max[total]=N</code>, <code>verbose</code>, <code>logFile</code>… ; <strong><code>0</code> toléré = échec du test dès qu'une dépréciation apparaît</strong> (« chapeau bas »).
+<ul>
+<li><strong>Tester une dépréciation</strong> : <strong><code>ExpectDeprecationTrait</code></strong> + <strong><code>$this-&gt;expectDeprecation('message')</code></strong> (⚠️ équivalent d'<code>expectException</code>) ; et <strong>grouper</strong> les tests d'anciennes API dans le groupe <strong><code>legacy</code></strong> (<code>#[Group('legacy')]</code>, ancien <code>@group legacy</code>) pour ne pas les compter.</li>
+<li>Côté code : <strong><code>trigger_deprecation('vendor', '6.1', 'message')</code></strong> — la <strong>3ᵉ fonction globale</strong> de l'écosystème (les 2 autres : <strong><code>dump()</code></strong> et <strong><code>dd()</code></strong>, seules fonctions globales de Symfony ; <code>trigger_deprecation</code> vient de <code>symfony/deprecation-contracts</code>).</li>
+</ul>
+</li>
+<li><strong>Simuler le temps</strong> : <strong><code>ClockMock</code></strong> (avec le groupe <strong><code>time-sensitive</code></strong> : <code>#[Group('time-sensitive')]</code>, ou <code>#[TimeSensitive]</code> ➕) → <code>time()</code>, <code>sleep()</code>, <code>date()</code>, <code>microtime()</code>… deviennent contrôlables ; 🧪 le quiz « quelle annotation enregistre un mock d'horloge ? » → <strong><code>time-sensitive</code></strong> (pas <code>clock-mock</code>/<code>time</code> : <strong>Symfony est précis dans son nommage</strong>). Tests qui dépendent de la date courante → <strong>utiliser le bridge</strong> (clock mock), pas juste un outil. ➕ Alternative moderne : <strong><code>Symfony\Component\Clock\MockClock</code></strong> (composant Clock).</li>
+<li>Autres : <code>DnsMock</code> (groupe <code>dns-sensitive</code>), <code>--parallel</code>.</li>
+</ul>
+<h2 id="9-bis-divers-tests-fonctionnels">9-bis. Divers tests fonctionnels<a href="#9-bis-divers-tests-fonctionnels" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Ne jamais utiliser <code>$container-&gt;get()</code> en dehors des tests</strong>.</li>
+<li>Tests <strong>isolés</strong> : <code>$client-&gt;insulate()</code> (process séparé) ; <code>KernelBrowser::disableReboot()</code>.</li>
+<li>🧪 Empêcher que l'application capture une exception dans le système d'exception de Symfony : <strong><code>$client-&gt;catchExceptions(false)</code></strong>.</li>
+<li>Les tests d'une même classe partagent le Kernel ; entre 2 requêtes le Kernel est <strong>rebooté</strong> (sauf <code>disableReboot()</code>).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>testing.rst</code>, <code>testing/*</code>, <code>components/browser_kit</code>, <code>dom_crawler</code>, <code>phpunit_bridge</code>, <code>form/unit_testing</code>, <code>profiler.rst</code>.)</em></p>
+<h3 id="installation--environnement-de-test">Installation &amp; environnement de test<a href="#installation--environnement-de-test" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Flex crée <code>phpunit.dist.xml</code> et <code>tests/bootstrap.php</code> ; s'ils manquent : <code>composer recipes:install phpunit/phpunit --force -v</code>. Sans Flex : déclarer le <code>bootstrap</code> dans <code>phpunit.dist.xml</code>. Outils « application tests » : <code>symfony/test-pack</code>.</li>
+<li>🧪 Kernel : <code>getKernelClass()</code> / <code>createKernel()</code> surchargés <strong>priment</strong> sur la variable d'env <code>KERNEL_CLASS</code>.</li>
+<li>🧪 ⚠️ <strong><code>.env.local</code> n'est PAS chargé en environnement <code>test</code></strong> (cohérence des tests) → utiliser <code>.env.test.local</code>.</li>
+<li>🧪 Tester un <strong>service privé supprimé</strong> (non utilisé ailleurs) → le déclarer <strong>public</strong> dans <code>config/services_test.yaml</code> (ou passer par <code>static::getContainer()</code>).</li>
+</ul>
+<h3 id="client--navigation">Client / navigation<a href="#client--navigation" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 <code>back()</code> et <code>forward()</code> <strong>sautent les redirections</strong> (comme un navigateur).</li>
+<li>🧪 <strong><code>loginUser()</code> ne fonctionne pas avec un firewall stateless</strong> (par conception) → ajouter le token/header à chaque <code>request()</code>.</li>
+<li>⚠️ <strong>Headers HTTP custom</strong> : format <code>HTTP_</code> + nom en MAJUSCULES avec <code>-</code> → <code>_</code> (<code>X-Session-Token</code> → <code>HTTP_X_SESSION_TOKEN</code>) (RFC 3875 §4.1.18) — aussi pour <code>serverParameters</code> de BrowserKit.</li>
+<li>Soumission de formulaire : on sélectionne le <strong>bouton</strong> (pas le <code>&lt;form&gt;</code>), un formulaire pouvant avoir plusieurs boutons.</li>
+<li>🧪 <strong>BrowserKit</strong> : après une requête, les suivantes <strong>redémarrent le kernel</strong> (efface le token de sécurité, détache les entités Doctrine…). <code>getCookieJar</code> : ne renvoie que les cookies <strong>non expirés</strong>. Le <em>wrapper</em> de contenu contient <code>%s</code> et ne sert qu'au parsing (ne modifie pas la vraie réponse).</li>
+<li><strong>Insulation des clients</strong> : implique (dé)sérialisation → données non sérialisables (flux de fichiers, <code>UploadedFile</code>) → exception « serialization is not allowed » → <strong>désactiver l'insulation</strong> pour ces tests. Les infos du <strong>profiler</strong> restent disponibles même avec insulation ou couche HTTP.</li>
+</ul>
+<h3 id="domcrawler">DomCrawler<a href="#domcrawler" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Pas fait pour <strong>manipuler/re-dumper</strong> du HTML/XML. Il <strong>corrige</strong> le HTML selon la spec (ex. <code>&lt;p&gt;</code> imbriqués → frères) → <code>html()</code> peut différer de la source.</li>
+<li>Les méthodes de <strong>filtrage</strong> et de <strong>parcours</strong> retournent un <strong>nouveau <code>Crawler</code></strong> ; vérifier un résultat avec <code>$crawler-&gt;count() &gt; 0</code>.</li>
+<li>Namespace par défaut : préfixe <code>default</code> (<code>setDefaultNamespacePrefix</code>), retiré si c'est le seul namespace. Attributs spéciaux : <strong><code>_text</code></strong> (valeur du nœud) et <strong><code>_name</code></strong> (nom de balise).</li>
+<li><code>addHtmlContent</code>/<code>addXmlContent</code> → <strong>UTF-8</strong> par défaut ; <code>addContent</code> devine le charset, défaut <strong>ISO-8859-1</strong>.</li>
+<li><code>Link::getUri()</code> : URI complète normalisée (<code>#foo</code> → URL courante + <code>#foo</code>) ; formulaires : <code>formaction</code>/<code>formmethod</code> des boutons pris en compte par <code>getUri()</code>/<code>getMethod()</code>.</li>
+</ul>
+<h3 id="panther-e2e">Panther (E2E)<a href="#panther-e2e" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>WebDriver ne renvoie que le texte <strong>affiché</strong> : <code>text()</code> sur <code>&lt;title&gt;</code> (dans <code>head</code>) = chaîne vide → utiliser <strong><code>html()</code></strong>. Un client custom ne démarre <strong>pas</strong> le serveur web intégré (<code>PantherTestCase::startWebServer()</code> / <code>WebServerManager</code>) ; avec un serveur externe, Panther ne lance pas le serveur PHP intégré.</li>
+</ul>
+<h3 id="phpunit-bridge">PHPUnit Bridge<a href="#phpunit-bridge" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Utiliser la <strong>dernière version majeure stable</strong> du bridge (rapport de dépréciations le plus précis). Sans <code>simple-phpunit</code> : listener <code>SymfonyTestsListener</code> (handler <code>DeprecationErrorHandler</code>).</li>
+<li>Data provider appelant du code déprécié : préfixe <strong><code>provideLegacy</code></strong> / <strong><code>getLegacy</code></strong> pour silencer ; ⚠️ ça ne marque <strong>pas</strong> les tests qui l'utilisent comme <em>legacy</em> (à faire explicitement).</li>
+<li><strong>Clock mocking</strong> : <code>#[TimeSensitive]</code> (ou <code>@group time-sensitive</code>) ou manuellement <code>ClockMock::register(__CLASS__)</code> + <code>ClockMock::withClockMock(true/false)</code>. ⚠️ Suit les règles de résolution de namespaces PHP → les appels <strong>fully qualified</strong> (<code>\time()</code>) <strong>ne peuvent pas être mockés</strong>. Classes : <code>ClockMock</code>, <code>DnsMock</code>, <code>ClassExistsMock</code>.</li>
+</ul>
+<h3 id="tests-de-formulaires-types-custom-uniquement">Tests de formulaires (types custom uniquement)<a href="#tests-de-formulaires-types-custom-uniquement" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Ne <strong>pas</strong> tester la validation dans un test de form type (listener inactif) ; seule <code>CoreExtension</code> est enregistrée par défaut ; <code>EntityType</code> → <code>DoctrineOrmExtension</code> + mock du <code>ManagerRegistry</code>, sinon <code>KernelTestCase</code> + <code>form.factory</code>. Composer <code>--prefer-source</code> si les tests ne sont pas téléchargés.</li>
+</ul>
+<h3 id="profiler-voir-aussi-fiche-15--6">Profiler (voir aussi fiche 15 § 6)<a href="#profiler-voir-aussi-fiche-15--6" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Toolbar injectée <strong>uniquement dans les réponses HTML</strong> ; pour du JSON : header <strong><code>X-Debug-Token-Link</code></strong>. Profils supprimés (probabilistiquement) après <strong>2 jours</strong>. Service <code>profiler</code> autowirable via <code>Profiler</code>. Pas de toolbar pour un <strong><code>StreamedResponse</code></strong>.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Sous-dossiers possibles : <code>tests/Unit/</code>, <code>tests/Integration/</code>, <code>tests/Application/</code>.</li>
+<li>🧪 CI : <code>debug: false</code> pour les tests (bien plus rapide, <strong>désactive le vidage du cache</strong> → nettoyer soi-même si l'environnement n'est pas propre).</li>
+<li>BDD de test : suffixe <strong><code>_test</code></strong> (<code>project_acme_test</code>), création dans le bootstrap des tests.</li>
+<li>🧪 <strong>URLs en dur</strong> dans les tests d'application (bonne pratique : un changement d'URL cassant les utilisateurs est ainsi détecté) plutôt que le router. Le client est le service <strong><code>test.client</code></strong> (env <code>test</code> ou <code>framework.test</code>), surchargeable.</li>
+<li>Formulaires : <code>Form::getName()</code> (éviter <code>my_form[...]</code> en dur) ; <code>getValues()</code>, <code>getFiles()</code>, <code>getPhpValues()</code>, <code>getPhpFiles()</code> ; valeurs <code>select</code>/<code>radio</code> invalides volontaires → <code>disableValidation()</code> ; <code>submit()</code>/<code>submitForm()</code> acceptent server params/headers (<code>['HTTP_ACCEPT_LANGUAGE' =&gt; 'es']</code>).</li>
+<li>Assertions HttpClient : appeler <strong><code>$client-&gt;enableProfiler()</code></strong> avant le code déclenchant les requêtes.</li>
+<li>Insulation lente → garder un client dans le processus principal et n'insuler que les autres. BrowserKit : options du client HTTP (<code>ciphers</code>, <code>auth_basic</code>, <code>query</code>) en options par défaut. DomCrawler : <code>count($crawler)</code> ; <code>attr('class', 'défaut')</code> ; XPath via <code>DOMXPath::query</code>.</li>
+<li><strong>PHPUnit Bridge</strong> : <code>ClockMock</code> → le temps passe <strong>instantanément</strong> (pas de vrai <code>sleep</code>) ; <code>SYMFONY_PHPUNIT_VERSION</code>, <code>SYMFONY_PHPUNIT_REMOVE</code>, <code>SYMFONY_PHPUNIT_REQUIRE</code> (env dans <code>phpunit.dist.xml</code>).</li>
+<li>Profiler : <code>X-Debug-Token</code> (header) si toolbar absente ; Blackfire pour un profilage pro ; icônes de panneaux : <strong>Tabler icons</strong> (SVG embarqué dans les templates).</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Un test PHPUnit : nom de classe et de méthode ? → classe <strong>suffixée <code>Test</code></strong>, méthode <strong>préfixée <code>test</code></strong> (ou <code>#[Test]</code>), qui étend <strong><code>TestCase</code></strong>.</li>
+<li>Test qui doit être joué avec plusieurs jeux de données ? → <strong>data provider</strong> (<code>#[DataProvider]</code>, méthode statique qui retourne un <code>iterable</code>).</li>
+<li>Différence mock / stub / fake ? → mock <strong>configurable et vérifiable</strong> ; stub <strong>retourne une valeur fixe</strong> ; fake <strong>vraie implémentation alternative</strong>.</li>
+<li>Classe de base d'un test fonctionnel HTTP ? → <strong><code>WebTestCase</code></strong> (<code>createClient()</code>), qui étend <strong><code>KernelTestCase</code></strong>.</li>
+<li>Le client envoie-t-il une vraie requête HTTP ? → <strong>Non</strong> : il <strong>exécute le Kernel</strong> dans le même process PHP. Exécute-t-il du JS ? → <strong>Non</strong>.</li>
+<li>Comment se connecter en test ? → <strong><code>$client-&gt;loginUser($user)</code></strong>.</li>
+<li>Assertion « statut 2xx » ? → <strong><code>assertResponseIsSuccessful()</code></strong>. « redirige ? » → <strong><code>assertResponseRedirects()</code></strong> / <code>isRedirect()</code>.</li>
+<li>Deux types de sélecteurs du Crawler ? → <strong>CSS</strong> et <strong>XPath</strong>.</li>
+<li>À quel moment reçoit-on un <code>Crawler</code> ? → <strong>à chaque requête</strong> (<code>request</code>, <code>click</code>, <code>submit</code>, <code>followRedirect</code>…).</li>
+<li>Comment récupérer un service <strong>privé</strong> en test ? → <strong><code>static::getContainer()-&gt;get(...)</code></strong> (conteneur de test).</li>
+<li>Activer le profiler dans un test ? → <strong><code>$client-&gt;enableProfiler()</code> avant la requête</strong>, puis <code>getProfile()-&gt;getCollector('db')</code>.</li>
+<li>Pré-requis pour le code coverage ? → une <strong>extension PHP</strong> (Xdebug/PCOV).</li>
+<li>Où configurer les variables d'environnement de PHPUnit ? → <strong><code>phpunit.xml.dist</code></strong>.</li>
+<li>Tester qu'une méthode déclenche une exception / une dépréciation ? → <strong><code>expectException()</code></strong> / <strong><code>expectDeprecation()</code></strong> (ExpectDeprecationTrait, groupe <code>legacy</code>).</li>
+<li>Quelles sont les seules fonctions globales de Symfony ? → <strong><code>dump()</code></strong> et <strong><code>dd()</code></strong> (+ <code>trigger_deprecation()</code> dans l'écosystème).</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/12-console/">← Console</a>            <a class="btn primary" href="../../quiz/13-automated-tests/">🧠 Passer le quiz</a>            <a href="../../fiches/14-miscellaneous-part1/">Miscellaneous (partie 1) →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

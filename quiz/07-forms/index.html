@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz — Forms</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><section class="container quiz-wrap">
+    <div class="quiz-head">
+        <div>
+                            <p class="crumb"><a href="../../fiches/07-forms/">← Fiche 07</a></p>
+                <h1>Quiz : Forms</h1>
+                    </div>
+        <div id="timer" class="timer" hidden></div>
+    </div>
+    <div id="quiz-root"></div>
+</section>
+<script id="quiz-data" type="application/json">{"mode":"training","key":"07-forms","questions":[{"id":"07-forms-1","theme":"07-forms","type":"tf","question":"Le composant Form fournit la protection CSRF activée par défaut sur les formulaires quand le composant Security-CSRF est disponible.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Le champ caché `_token` est ajouté automatiquement ; on peut le désactiver avec `csrf_protection: false`."},{"id":"07-forms-2","theme":"07-forms","type":"tf","question":"`$form-\u003EcreateView()` doit être appelé avant `$form-\u003EhandleRequest($request)`.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Il doit être appelé **après** : sinon les modifications faites aux événements `*_SUBMIT` (ex. erreurs) ne sont pas appliquées à la vue."},{"id":"07-forms-3","theme":"07-forms","type":"tf","question":"Avec `inherit_data: true`, les événements `PRE_SET_DATA` et `POST_SET_DATA` du formulaire ne sont pas dispatchés.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Ce formulaire n'a pas de cycle de données propre : il faut placer les listeners sur le formulaire parent."},{"id":"07-forms-4","theme":"07-forms","type":"single","question":"Quelle méthode de `FormBuilder` ajoute un champ ?","code":null,"choices":["`$builder-\u003Eadd('name', TextType::class)`","`$builder-\u003Efield('name')`","`$builder-\u003EaddField('name')`","`$builder-\u003Eset('name')`"],"answers":[0],"explanation":"`add(string|FormBuilderInterface $child, ?string $type, array $options)`."},{"id":"07-forms-5","theme":"07-forms","type":"single","question":"Quel événement de formulaire est le bon pour modifier la **structure** (ajouter un champ) en fonction des données de l'objet ?","code":null,"choices":["`POST_SET_DATA`","`PRE_SUBMIT`","`POST_SUBMIT`","`SUBMIT`"],"answers":[0],"explanation":"Modifier la structure selon les données → `POST_SET_DATA` (ou `PRE_SET_DATA` pour modifier les données elles-mêmes via `setData()`)."},{"id":"07-forms-6","theme":"07-forms","type":"single","question":"Sur quel formulaire peut-on modifier des champs pendant `POST_SUBMIT` ?","code":null,"choices":["Sur le formulaire parent uniquement","Sur le formulaire qui a déclenché l'événement","Sur n'importe quel formulaire","Sur aucun formulaire"],"answers":[0],"explanation":"On ne peut pas modifier le formulaire sur lequel le listener est attaché pendant `POST_SUBMIT`."},{"id":"07-forms-7","theme":"07-forms","type":"single","question":"Quel type de transformer convertit les données du modèle vers la représentation *normalisée* ?","code":null,"choices":["Model transformer","View transformer","Normalizer","Denormalizer"],"answers":[0],"explanation":"Model ⇄ Norm : model transformer ; Norm ⇄ View : view transformer."},{"id":"07-forms-8","theme":"07-forms","type":"single","question":"Comment soumettre un formulaire en `PATCH` sans écraser les champs manquants par `null` ?","code":null,"choices":["`$form-\u003Esubmit($data, false)`","`$form-\u003Epatch($data)`","`$form-\u003EhandleRequest($request, false)`","`$form-\u003Esubmit($data, true)`"],"answers":[0],"explanation":"Le 2ᵉ argument `$clearMissing = false`. La validation ne porte alors que sur les champs soumis."},{"id":"07-forms-9","theme":"07-forms","type":"single","question":"Un formulaire est déclaré avec `method: 'PUT'`. Que fait Symfony ?","code":null,"choices":["Ajoute un champ caché `_method` et envoie en POST","Envoie une vraie requête PUT depuis le navigateur","Lève une exception","Ignore la méthode et utilise GET"],"answers":[0],"explanation":"Nécessite `framework.http_method_override` activé."},{"id":"07-forms-10","theme":"07-forms","type":"multiple","question":"Quelles affirmations sur `CollectionType` sont vraies ?","code":null,"choices":["`allow_add` permet d'ajouter de nouveaux éléments","Il faut définir `addX()` et `removeX()` dans l'entité avec `by_reference: false`","`allow_delete` supprime automatiquement les objets en base","Le prototype est accessible via `data-prototype` si on rend la collection d'un bloc"],"answers":[0,1,3],"explanation":"Les suppressions en base ne sont pas automatiques."},{"id":"07-forms-11","theme":"07-forms","type":"multiple","question":"Quelles options existent sur `ChoiceType` ?","code":null,"choices":["`choices`","`expanded`","`multiple`","`selectable`"],"answers":[0,1,2],"explanation":"`expanded` + `multiple` → radio\/cases à cocher\/select selon les combinaisons."},{"id":"07-forms-12","theme":"07-forms","type":"multiple","question":"Pour un champ `FileType`, quelles affirmations sont vraies ?","code":null,"choices":["La valeur soumise est une instance de `UploadedFile`","Le formulaire doit être envoyé en `multipart\/form-data`","Le fichier est enregistré automatiquement sur le disque par le composant Form","`multiple: true` ajoute l'attribut HTML `multiple`"],"answers":[0,1,3],"explanation":"Déplacer le fichier reste à la charge du développeur."},{"id":"07-forms-13","theme":"07-forms","type":"multiple","question":"Quels sont des moyens valides de créer un formulaire dans un contrôleur ?","code":null,"choices":["`$this-\u003EcreateForm(TaskType::class, $task)`","`$this-\u003EcreateFormBuilder($task)-\u003E…-\u003EgetForm()`","`new Form($task)`","`$this-\u003EformFactory-\u003Ecreate(...)` avec le service `FormFactoryInterface`"],"answers":[0,1,3],"explanation":"`Form` ne s'instancie pas directement."}]}</script>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/quiz.js"></script>
+</body>
+</html>

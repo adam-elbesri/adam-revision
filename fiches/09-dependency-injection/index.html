@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dependency Injection — Fiche 9</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 09</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-le-conteneur-de-services-service-container">1. Le conteneur de services (service container)</a></li>
+                            <li class="l2"><a href="#2-types-dinjection--design-pattern-valable-dans-tous-les-langages">2. Types d&#039;injection 🧪 (design pattern, valable dans tous les langages)</a></li>
+                            <li class="l2"><a href="#3-autowiring-">3. Autowiring 🧪</a></li>
+                            <li class="l2"><a href="#4-configurer-manuellement-servicesyaml--clés-à-connaître-">4. Configurer manuellement (services.yaml) — clés à connaître 🧪</a></li>
+                            <li class="l2"><a href="#5-attributs-dinjection-symfonycomponentdependencyinjectionattribute">5. Attributs d&#039;injection (Symfony\Component\DependencyInjection\Attribute\*)</a></li>
+                            <li class="l2"><a href="#6-variables-denvironnement-et-processeurs-">6. Variables d&#039;environnement et processeurs 🧪</a></li>
+                            <li class="l2"><a href="#7-localisateurs-et-itérateurs-lazy-loading">7. Localisateurs et itérateurs (lazy loading)</a></li>
+                            <li class="l2"><a href="#8-tags--autoconfiguration-">8. Tags &amp; autoconfiguration 🧪</a></li>
+                            <li class="l2"><a href="#9-factories-">9. Factories 🧪</a></li>
+                            <li class="l2"><a href="#10-compiler-passes---le-dernier-recours-">10. Compiler passes 🧪 (« le dernier recours »)</a></li>
+                            <li class="l2"><a href="#11-configuration-sémantique--bundles">11. Configuration sémantique &amp; bundles</a></li>
+                            <li class="l2"><a href="#12-composant-vs-bundle-rappel">12. Composant vs bundle (rappel)</a></li>
+                            <li class="l2"><a href="#13-décoration--lazy-">13. Décoration &amp; lazy ➕</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#conteneur-paramètres-services">Conteneur, paramètres, services</a></li>
+                            <li class="l3"><a href="#autowiring--target">Autowiring / Target</a></li>
+                            <li class="l3"><a href="#dépendances-optionnelles">Dépendances optionnelles</a></li>
+                            <li class="l3"><a href="#lazy-services">Lazy services</a></li>
+                            <li class="l3"><a href="#décoration">Décoration</a></li>
+                            <li class="l3"><a href="#service-locators--subscribers">Service locators / subscribers</a></li>
+                            <li class="l3"><a href="#tags">Tags</a></li>
+                            <li class="l3"><a href="#compilation-composant-di-seul">Compilation (composant DI seul)</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/09-dependency-injection/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 09 — Dependency Injection</h1>
+<blockquote>
+<p>Note : un des chapitres <strong>les plus techniques</strong> ; le composant est petit, mais beaucoup de « magie ». À l'examen il faut reconnaître <strong>les attributs et clés de config</strong> (<code>arguments</code>, <code>bind</code>, <code>calls</code>, <code>factory</code>, <code>tags</code>…), les <strong>types d'injection</strong>, l'<strong>autowiring</strong> et ses limites, les <strong>compiler passes</strong> (surtout leur définition). Tout est privé par défaut.</p>
+</blockquote>
+<hr />
+<h2 id="1-le-conteneur-de-services-service-container">1. Le conteneur de services (service container)<a href="#1-le-conteneur-de-services-service-container" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Un service = un objet (instance d'une classe) rangé dans le conteneur</strong> (« un gros tableau »). Le conteneur stocke <strong>services</strong> et <strong>paramètres</strong>.</li>
+<li>Le conteneur <strong>connaît les dépendances</strong> de chaque service, <strong>supporte le lazy loading</strong> (n'instancie un service que quand on en a besoin), la <strong>visibilité publique/privée</strong>, la <strong>décoration</strong>, les <strong>tags</strong>, etc.</li>
+<li>Environ <strong>1000 services</strong> existent dans une app vierge (<code>bin/console debug:container | wc -l</code>), mais <strong>seuls ceux utilisés sont instanciés</strong> (~une centaine au démarrage d'une requête).</li>
+<li>🧪 <strong>Services privés par défaut</strong> : on ne peut plus faire <code>$container-&gt;get('service')</code> pour un service privé ; on <strong>injecte</strong>.</li>
+<li><strong>Interface PSR-11</strong> : <code>Psr\Container\ContainerInterface</code> (<code>get()</code>, <code>has()</code>).</li>
+<li><strong><code>config/services.yaml</code></strong> (défaut) :</li>
+</ul>
+<pre><code class="language-yaml">parameters:
+    # app.locale: 'fr'
+services:
+    _defaults:
+        autowire: true        # injection automatique par type
+        autoconfigure: true   # tags automatiques
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+</code></pre>
+<ul>
+<li>🧪 <strong>Tout ce qui est dans <code>src/</code> est enregistré comme service</strong> (sauf <code>exclude</code>). Les <strong>entités</strong> sont <strong>exclues</strong> : ce sont des objets du modèle qu'on instancie soi-même (<code>new</code>).</li>
+<li>Note : dans un projet Symfony, <strong><code>new</code> est un signal d'alerte</strong> (sauf entités, value objects…) car c'est le conteneur qui instancie les services.</li>
+</ul>
+<h2 id="2-types-dinjection--design-pattern-valable-dans-tous-les-langages">2. Types d'injection 🧪 (design pattern, valable dans tous les langages)<a href="#2-types-dinjection--design-pattern-valable-dans-tous-les-langages" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li><strong>Par constructeur</strong> ✅ <strong>recommandé</strong> (le seul « sans piège », géré par l'autowiring).</li>
+<li><strong>Par setter (méthode publique)</strong> : <code>calls:</code> en YAML ou attribut <strong><code>#[Required]</code></strong> ; légitime pour les dépendances <strong>optionnelles</strong>/traits ; ⚠️ pas une mauvaise pratique, mais <strong>moins recommandé</strong>.</li>
+<li><strong>Par propriété (publique)</strong> : supporté (car le design pattern l'impose), mais <strong>mauvaise pratique</strong> (rompt l'<strong>encapsulation</strong>).</li>
+</ol>
+<ul>
+<li>Dans un <strong>contrôleur</strong>, on peut aussi injecter dans <strong>les arguments de l'action</strong> (exception liée à <code>controller.service_arguments</code>).</li>
+<li>Injecter <strong>l'interface plutôt que la classe concrète</strong> = bonne pratique <strong>de POO</strong> (couplage réduit), pas propre à Symfony. <strong>Classe concrète</strong> = la vraie classe qui implémente l'interface.</li>
+</ul>
+<h2 id="3-autowiring-">3. Autowiring 🧪<a href="#3-autowiring-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Autowiring</strong> = <em>auto-câblage</em> : Symfony résout les dépendances <strong>par le type (type-hint)</strong> — <code>FQCN</code> / interface — en cherchant dans le conteneur. Activé par <code>autowire: true</code> (par défaut).</li>
+<li>Fonctionne aussi avec des <strong>interfaces</strong> ✅ (si <strong>une seule</strong> implémentation est enregistrée → alias automatique).</li>
+<li>🧪 <strong>Plusieurs classes concrètes pour la même interface</strong> ⇒ <strong>exception</strong> (au moment de la compilation du conteneur, donc avant l'exécution : le scan met tout en cache). Solutions :
+<ul>
+<li><strong>alias global</strong> (tout le projet) : <code>App\Service\MyInterface: '@App\Service\MyImpl'</code> (ou attribut <strong><code>#[AsAlias]</code></strong> sur la classe) ;</li>
+<li><strong>arguments</strong> d'<strong>un</strong> service : <code>App\Service\Foo: { arguments: { $service: '@App\Service\MyImpl' } }</code> (⚠️ le préfixe <strong><code>@</code></strong> = référence à un <strong>service</strong> dans le YAML) ;</li>
+<li>attribut <strong><code>#[Autowire(service: MyImpl::class)]</code></strong> sur l'argument ;</li>
+<li>attribut <strong><code>#[Target('nom')]</code></strong> / argument nommé (nom = alias) ;</li>
+<li>injecter directement la <strong>classe concrète</strong>.</li>
+</ul>
+</li>
+<li>🧪 <strong>Les types scalaires</strong> (<code>string</code>, <code>int</code>, <code>bool</code>, <code>float</code>, <code>array</code>) <strong>ne sont pas autowirables</strong> → il faut aider (paramètre, <code>bind</code>, <code>#[Autowire]</code>, <code>arguments</code>). Symfony lève une exception explicite.</li>
+</ul>
+<h2 id="4-configurer-manuellement-servicesyaml--clés-à-connaître-">4. Configurer manuellement (<code>services.yaml</code>) — clés à connaître 🧪<a href="#4-configurer-manuellement-servicesyaml--clés-à-connaître-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clé</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>arguments</code></strong></td>
+<td><strong>injection par constructeur</strong> (⚠️ = constructeur, malgré le nom). On peut n'y mettre que ce que l'autowiring ne devine pas ; <strong>par nom</strong> (<code>$token: '...'</code>) → l'ordre n'importe pas ; ou par index (<code>0:</code>/liste, ancien)</td>
+</tr>
+<tr>
+<td><strong><code>calls</code></strong></td>
+<td><strong>appelle des méthodes publiques après instanciation</strong> (injection <strong>par setter</strong>) : <code>calls: [ [setLogger, ['@logger']] ]</code></td>
+</tr>
+<tr>
+<td><strong><code>tags</code></strong></td>
+<td>étiquettes (voir §8)</td>
+</tr>
+<tr>
+<td><strong><code>factory</code></strong></td>
+<td>crée le service via une <strong>fabrique</strong> (voir §9)</td>
+</tr>
+<tr>
+<td><code>class</code>, <code>public</code>, <code>shared</code>, <code>lazy</code>, <code>decorates</code>, <code>parent</code>, <code>abstract</code>, <code>alias</code>, <code>synthetic</code>, <code>configurator</code>, <code>properties</code>, <code>resource</code>, <code>exclude</code>, <code>autowire</code>, <code>autoconfigure</code>, <code>bind</code> ➕</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>bind</code></strong> (dans <code>_defaults</code>) : associe un <strong>nom d'argument</strong> à une valeur/service pour <strong>tous</strong> les services : <code>_defaults: { bind: { $projectDir: '%kernel.project_dir%' } }</code>. Réponse au « comment gérer un paramètre qui se répète ? ».</li>
+<li><strong><code>shared: true</code></strong> par défaut (une seule instance) ; <code>shared: false</code> = nouvelle instance à chaque injection.</li>
+<li><code>@?service</code> = dépendance <strong>optionnelle</strong> (null si absente) ➕.</li>
+<li><strong>Paramètres</strong> : <code>parameters:</code> ; référence <strong><code>%nom%</code></strong> ; <code>%%</code> pour un <code>%</code> littéral ; <code>%kernel.project_dir%</code>, <code>%kernel.environment%</code>, <code>%kernel.debug%</code>. Lecture : <code>$this-&gt;getParameter('x')</code> (contrôleur), <code>ParameterBagInterface</code>, ou <strong><code>#[Autowire('%app.x%')]</code></strong>.</li>
+</ul>
+<h2 id="5-attributs-dinjection-symfonycomponentdependencyinjectionattribute">5. Attributs d'injection (<code>Symfony\Component\DependencyInjection\Attribute\*</code>)<a href="#5-attributs-dinjection-symfonycomponentdependencyinjectionattribute" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p>🧪 À reconnaître (souvent sur un <strong>argument de constructeur promu</strong>) :</p>
+<ul>
+<li><strong><code>#[Autowire(...)]</code></strong> : préciser ce qu'on injecte :
+<ul>
+<li><code>#[Autowire(service: 'app.foo')]</code> → un <strong>service</strong> ;</li>
+<li><code>#[Autowire('%kernel.project_dir%')]</code> / <code>param:</code> → un <strong>paramètre</strong> ;</li>
+<li><strong><code>#[Autowire(env: 'HOST')]</code></strong> → une <strong>variable d'environnement</strong> (avec processeur : <code>env: 'bool:ADMIN_ENABLED'</code>) ;</li>
+<li><code>#[Autowire(expression: 'service(&quot;x&quot;).method()')]</code> → une <strong>expression</strong> (ExpressionLanguage) ;</li>
+<li>➕ <code>lazy: true</code>.</li>
+</ul>
+</li>
+<li><strong><code>#[AutowireLocator([...])]</code></strong> : injecte un <strong><code>ServiceLocator</code></strong> (mini-conteneur PSR-11, <strong>lazy</strong>) limité aux services listés (➕ <code>#[AutowireLocator(services: [...])]</code>, <code>indexAttribute</code>).</li>
+<li><strong><code>#[AutowireIterator('tag')]</code></strong> ➕ / <strong><code>#[TaggedIterator('tag')]</code></strong> : injecte un <strong><code>iterable</code></strong> de <strong>tous les services taggés</strong> (⚠️ <code>#[TaggedIterator]</code>/<code>#[TaggedLocator]</code> sont les noms « historiques », remplacés par <code>AutowireIterator</code>/<code>AutowireLocator</code> — à vérifier en 8.0).</li>
+<li><strong><code>#[Target('name')]</code></strong> : choisir une variante par alias nommé.</li>
+<li><strong><code>#[Required]</code></strong> : injection par <strong>setter</strong> (méthode publique).</li>
+<li><strong><code>#[AsAlias(id: ..., public: ...)]</code></strong> : alias sur la classe.</li>
+<li><strong><code>#[AsTaggedItem(index, priority)]</code></strong>, <strong><code>#[AutoconfigureTag('name')]</code></strong>, <strong><code>#[Autoconfigure(...)]</code></strong>, <strong><code>#[AsDecorator(decorates: ...)]</code></strong>, <strong><code>#[When(env: 'dev')]</code></strong>, ➕ <code>#[Exclude]</code>, <code>#[MapDecorated]</code>, <code>#[WithMonologChannel]</code>.</li>
+<li>Note : la syntaxe (attribut au-dessus d'un argument de constructeur) déroute au début mais est <strong>recommandée</strong> ; c'est PHP (attributs natifs) et non une invention Symfony.</li>
+</ul>
+<h2 id="6-variables-denvironnement-et-processeurs-">6. Variables d'environnement et <em>processeurs</em> 🧪<a href="#6-variables-denvironnement-et-processeurs-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Une variable d'environnement (<code>.env</code>) est <strong>toujours une chaîne</strong> (format hérité des années 70, très strict). Pour un booléen/nombre : <strong>processeur</strong> <code>%env(bool:ADMIN_ENABLED)%</code>, <code>int:</code>, <code>float:</code>, <code>string:</code>, <code>json:</code>, <code>csv:</code>, <code>file:</code>, <code>base64:</code>, <code>default:</code>, <code>resolve:</code>, <code>trim:</code>, <code>key:</code>, <code>url:</code>, <code>query_string:</code>, <code>require:</code>, <code>enum:</code> ➕ ; <strong>chaînables</strong> (<code>%env(json:file:HOST_FILE)%</code>).</li>
+<li>Piège : la chaîne <code>&quot;false&quot;</code> ou <code>&quot;0&quot;</code> mal traitée → utiliser <strong><code>bool:</code></strong> pour un vrai booléen.</li>
+</ul>
+<h2 id="7-localisateurs-et-itérateurs-lazy-loading">7. Localisateurs et itérateurs (lazy loading)<a href="#7-localisateurs-et-itérateurs-lazy-loading" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong><code>ServiceLocator</code></strong> = mini-conteneur (PSR-11) avec <strong>quelques</strong> services <strong>chargés à la demande</strong> (lazy) ; <strong>à préférer</strong> à l'injection de tout le conteneur (<code>ContainerInterface</code> brut = <strong>mauvaise pratique</strong>, 1000 services). Aussi : <strong><code>ServiceSubscriberInterface</code></strong> (<code>getSubscribedServices()</code>).</li>
+<li>Peu utilisé « car on peut injecter les 2 dépendances directement » ; utile quand elles sont <strong>optionnelles</strong>/coûteuses.</li>
+<li><strong>Iterable</strong> : <code>iterable</code>/<code>RewindableGenerator</code> ; <code>iterator_to_array()</code> pour le convertir.</li>
+</ul>
+<h2 id="8-tags--autoconfiguration-">8. Tags &amp; autoconfiguration 🧪<a href="#8-tags--autoconfiguration-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Tag</strong> = <strong>étiquette (simple chaîne)</strong> posée sur un service pour <strong>le regrouper</strong> ; d'autres services/compiler passes retrouvent les services par tag. <strong>Faute de frappe = ignoré sans erreur.</strong> Un service peut avoir <strong>plusieurs tags</strong>, avec des options (<code>priority</code>…). Convention : <code>snake_case</code>/points.</li>
+<li><strong>Déclarer un tag</strong> :
+<ul>
+<li>YAML : <code>tags: ['app.manager']</code> ou <code>- { name: 'app.manager', priority: 10 }</code> ;</li>
+<li><strong><code>_instanceof:</code></strong> (YAML) : tag <strong>tous les services</strong> qui implémentent/étendent une classe/interface ;</li>
+<li><strong><code>#[AutoconfigureTag('app.manager')]</code></strong> sur l'<strong>interface</strong> ou la classe (🧪 « <code>instanceof</code> par attribut » : s'applique à <strong>toutes les classes</strong> qui implémentent l'interface) ;</li>
+<li><code>$container-&gt;registerForAutoconfiguration(Interface::class)-&gt;addTag('x')</code> (dans <code>Kernel::build()</code>).</li>
+</ul>
+</li>
+<li><strong>Récupérer tous les services d'un tag</strong> : YAML <strong><code>!tagged_iterator app.manager</code></strong> ; attribut <strong><code>#[AutowireIterator('app.manager')]</code></strong> (ou <code>#[TaggedIterator]</code>), ➕ <code>!tagged_locator</code>. Résultat = <strong><code>iterable</code></strong> (pas un tableau) — ex. une classe <code>ManagerChain</code> qui boucle sur les managers (pattern <strong>Chain of Responsibility</strong>).</li>
+<li><strong><code>autoconfigure: true</code></strong> : Symfony <strong>tague automatiquement</strong> selon ce que la classe étend/implémente : <code>AbstractController</code> → <code>controller.service_arguments</code> ; <code>Command</code> → <code>console.command</code> ; <code>EventSubscriberInterface</code> → <code>kernel.event_subscriber</code> ; <code>AbstractExtension</code> (Twig) → <code>twig.extension</code> ; <code>AbstractType</code> → <code>form.type</code> ; <code>ConstraintValidator</code> → <code>validator.constraint_validator</code> ; voter → <code>security.voter</code>. (Introduit fin Symfony 3.x / 4.0, comme l'autowiring.) <strong>On ne tague donc presque jamais à la main.</strong></li>
+<li>🧪 Le <strong>tag</strong> ne sert pas qu'à « regrouper pour un service collecteur » : il sert aussi (et surtout) à <strong>marquer les services</strong> pour que <strong>Symfony/bundles</strong> les traitent (<strong>enregistrement</strong> d'un contrôleur, d'un listener, d'une extension…).</li>
+</ul>
+<h2 id="9-factories-">9. Factories 🧪<a href="#9-factories-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Design pattern Fabrique</strong> : une classe/méthode qui <strong>crée l'instance</strong> d'un service (utile pour <strong>configurer</strong> l'objet, choisir une <strong>variante</strong> selon le contexte, retourner une interface…).</li>
+<li>Clé <strong><code>factory</code></strong> : <code>factory: ['@App\Factory\NewsletterManagerFactory', 'create']</code> (fabrique <strong>service</strong>) ou <code>factory: ['App\Factory\Foo', 'create']</code> (<strong>méthode statique</strong> : la fabrique n'a pas à être instanciée) ; on peut passer des <strong><code>arguments</code></strong> ✅. Elle doit <strong>retourner l'instance finale</strong>.</li>
+<li>Nom de méthode libre (<code>create</code>, <code>build</code>…) : <code>new</code> est impossible (mot-clé PHP).</li>
+<li>Peu utilisé, mais existe depuis Symfony 2.</li>
+</ul>
+<h2 id="10-compiler-passes---le-dernier-recours-">10. Compiler passes 🧪 (« le dernier recours »)<a href="#10-compiler-passes---le-dernier-recours-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Classe qui <strong>modifie le conteneur pendant sa compilation</strong> (accès à <strong>toutes</strong> les définitions, services <strong>privés</strong> inclus, paramètres, tags) : « open bar », très avancée, <strong>très rare</strong>.</li>
+<li>Elle <strong>implémente <code>Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface</code></strong> et sa méthode <strong><code>process(ContainerBuilder $container): void</code></strong>.</li>
+<li>🧪 Argument = <strong><code>ContainerBuilder</code></strong> (conteneur <strong>en cours de construction</strong>, brouillon) — ≠ <code>ContainerInterface</code> (conteneur <strong>final</strong>, mis en cache).</li>
+<li><strong>Enregistrement</strong> : dans <strong><code>src/Kernel.php</code></strong>, méthode <strong><code>build(ContainerBuilder $container): void</code></strong> : <code>$container-&gt;addCompilerPass(new MyPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 0)</code> ; <strong>types</strong> : <code>TYPE_BEFORE_OPTIMIZATION</code> (défaut), <code>TYPE_OPTIMIZE</code>, <code>TYPE_BEFORE_REMOVING</code>, <code>TYPE_REMOVE</code>, <code>TYPE_AFTER_REMOVING</code> ; + <strong>priorité</strong> (entier, <strong>plus grand = exécuté plus tôt</strong>, défaut <strong>0</strong> — même règle que pour les événements, voters, etc.).</li>
+<li>Exécutée <strong>une seule fois</strong> (le conteneur compilé est mis en cache, pas ré-exécuté à chaque requête → pas d'impact perf).</li>
+<li>🧪 Où obtient-on le <code>ContainerBuilder</code> ? <strong>compiler pass</strong>, <strong>Kernel::build()</strong>, <strong>config PHP</strong> (<code>config/services.php</code>), <strong><code>Extension::load()</code></strong> d'un bundle.</li>
+<li>Le noyau d'une app : <code>public/index.php</code>, <code>src/Kernel.php</code>, <code>bin/console</code> sont les 3 fichiers PHP du squelette.</li>
+</ul>
+<h2 id="11-configuration-sémantique--bundles">11. Configuration sémantique &amp; bundles<a href="#11-configuration-sémantique--bundles" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Tout fichier de <code>config/packages/*.yaml</code> (sauf <code>services.yaml</code>) configure un bundle</strong> (<code>framework.yaml</code> → FrameworkBundle, <code>twig.yaml</code> → TwigBundle…). C'est de la <strong>configuration sémantique</strong> : <strong>validée</strong> (mauvaise clé = erreur), avec <strong>valeurs par défaut</strong> et <strong>documentation auto-générée</strong>.</li>
+<li>Formats possibles : YAML, PHP (⚠️ XML retiré en 8 — 🆕).</li>
+<li><strong>Un bundle</strong> définit sa config via un <strong>arbre</strong> (<strong><code>TreeBuilder</code></strong> : <code>scalarNode</code>, <code>integerNode</code>, <code>booleanNode</code>, <code>arrayNode</code>, <code>enumNode</code>… + <code>isRequired()</code>, <code>defaultValue()</code>, <code>cannotBeEmpty()</code>, validations, <code>beforeNormalization()</code>), et une <strong>Extension</strong> (<code>load(array $configs, ContainerBuilder $container)</code>) qui enregistre les services ; 🆕 ou <code>AbstractBundle::configure()</code>/<code>loadExtension()</code> (➕ 6.1+).</li>
+<li>🧪 <strong>Commandes</strong> :
+<ul>
+<li><strong><code>bin/console config:dump-reference twig</code></strong> (ou <code>config:dump-reference</code> seul pour lister) → <strong>toute la configuration possible</strong> d'un bundle (« source de vérité absolue » : générée par PHP à partir de l'arbre, plus fiable que la doc en ligne) ;</li>
+<li><strong><code>bin/console debug:config twig</code></strong> → la <strong>configuration actuelle</strong> appliquée ;</li>
+<li><strong><code>bin/console debug:container</code></strong> (services), <code>--tag=x</code>, <code>--parameters</code>, <code>--env-vars</code>, ➕ <strong><code>debug:autowiring</code></strong> (types autowirables), ➕ <code>lint:container</code>.</li>
+<li>Les commandes de <strong>debug commencent toutes par <code>debug:</code></strong> (<code>debug:router</code>, <code>debug:container</code>, <code>debug:config</code>, <code>debug:twig</code>, <code>debug:event-dispatcher</code>…) — astuce pour éliminer les faux choix.</li>
+</ul>
+</li>
+</ul>
+<h2 id="12-composant-vs-bundle-rappel">12. Composant vs bundle (rappel)<a href="#12-composant-vs-bundle-rappel" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Composant</strong> : librairie <strong>autonome</strong> (utilisable dans Laravel, Drupal, WordPress…).</li>
+<li><strong>Bundle</strong> : <strong>intégration dans le framework Symfony</strong> (configuration, <strong>enregistrement de services</strong>, routes, commandes) ; ne fonctionne <strong>que dans Symfony</strong>. 🧪 Ce qui <strong>enregistre les services</strong> dans Symfony = <strong>les bundles</strong> (pas les composants).</li>
+<li>Les bundles n'ont plus vocation à structurer <strong>son propre code</strong> dans <code>src/</code> depuis Symfony 4 (« over-engineering »).</li>
+<li>« Communautaire vs officiel » ne distingue pas composants/bundles (des bundles sont aussi officiels).</li>
+</ul>
+<h2 id="13-décoration--lazy-">13. Décoration &amp; lazy ➕<a href="#13-décoration--lazy-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Décoration</strong> : <code>#[AsDecorator(decorates: Service::class)]</code> / <code>decorates:</code> + <code>.inner</code> : remplacer/envelopper un service en gardant l'original.</li>
+<li><strong>Lazy services</strong> : <code>lazy: true</code> / <code>#[Autowire(lazy: true)]</code> → un <strong>proxy</strong> est injecté, l'objet réel n'est créé qu'à la 1ʳᵉ utilisation. 🆕 Avec <strong>PHP 8.4</strong>, Symfony utilise les <strong>lazy objects natifs</strong> (ProxyManager n'est plus nécessaire).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>service_container.rst</code>, <code>service_container/*</code>, <code>components/dependency_injection/compilation</code>, <code>configuration/env_var_processors</code>, <code>reference/dic_tags</code>.)</em></p>
+<h3 id="conteneur-paramètres-services">Conteneur, paramètres, services<a href="#conteneur-paramètres-services" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 ⚠️ <strong><code>_defaults</code> non hérité par <code>when@&lt;env&gt;</code></strong> : chaque bloc <code>when@prod</code> a son propre scope → redéclarer <code>_defaults</code> (autowire/autoconfigure) dans chaque bloc.</li>
+<li><strong>Paramètres</strong> : la notation <code>.</code> est une <strong>convention</strong> (les paramètres sont <strong>plats</strong>, pas de tableaux imbriqués) ; ils ne peuvent être définis <strong>qu'avant la compilation</strong> (pas à l'exécution) ; <code>%</code> littéral → <code>%%</code>.</li>
+<li><code>resource: '../src/'</code> : toutes les classes sont « disponibles » comme services, mais celles <strong>non utilisées</strong> (services <strong>privés</strong>) sont <strong>retirées</strong> du conteneur final.</li>
+<li>⚠️ Si on ne crée pas d'<strong>alias</strong> alors qu'on charge tout <code>src/</code>, il y aura 3 services (l'automatique + les 2 configurés) et l'autoconfiguré sera injecté par défaut → l'alias est une bonne idée.</li>
+<li><strong>Services anonymes</strong> (<code>inline_service</code>) : ne <strong>héritent pas</strong> de <code>_defaults</code> → préciser <code>autowire()-&gt;autoconfigure()</code>.</li>
+<li><strong>Deprecation</strong> d'un service : message optionnel (défaut : « The &quot;%service_id%&quot; service is deprecated… »).</li>
+<li><strong>Définitions</strong> : ⚠️ ne pas utiliser <code>get()</code> pour injecter un service en argument de constructeur (indisponible) → <code>Reference</code>. Les méthodes qui modifient les définitions ne fonctionnent <strong>qu'avant compilation</strong>.</li>
+<li><strong>Factories</strong> : la <code>class</code> déclarée n'a <strong>aucun effet</strong> sur le service résultant (c'est l'objet retourné par la factory qui compte) mais reste utilisée par les compiler passes → mettre une valeur sensée.</li>
+<li><strong>Immutable-setter injection</strong> : avec autowiring, exige <code>@return static</code> ou le type de retour <strong><code>static</code></strong>.</li>
+</ul>
+<h3 id="autowiring--target">Autowiring / Target<a href="#autowiring--target" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ <strong><code>#[Target]</code></strong> n'accepte que le <strong>nom de l'argument</strong> du <em>named alias</em> (pas un id ni un alias de service). L'IDE peut afficher une erreur « Attribute cannot be applied to a property… » avec la constructor promotion → <strong>ignorable</strong> (idem <code>#[AutowireIterator]</code>).</li>
+</ul>
+<h3 id="dépendances-optionnelles">Dépendances optionnelles<a href="#dépendances-optionnelles" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Stratégie <strong><code>null</code></strong> (<code>on_invalid: null</code>) <strong>non supportée par le driver YAML</strong> ; « ignorer » les dépendances manquantes : dans une collection d'arguments, les éléments manquants sont retirés mais l'appel de méthode a quand même lieu.</li>
+</ul>
+<h3 id="lazy-services">Lazy services<a href="#lazy-services" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🆕 <strong>PHP 8.4+</strong> : les lazy services utilisent les <strong>lazy objects natifs</strong> → classes <strong><code>final</code> et <code>readonly</code> supportées</strong>. Avant : non supportées (→ <em>interface proxifying</em>, encore utile pour restreindre les méthodes appelables à celles de l'interface).</li>
+</ul>
+<h3 id="décoration">Décoration<a href="#décoration" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>L'<strong>alias</strong> (ex. <code>App\Mailer</code>) garde la <strong>visibilité</strong> du service original.</li>
+<li>🧪 Les <strong>tags custom</strong> du service décoré sont <strong>retirés</strong> et ajoutés au nouveau ; seuls quelques tags built-in sont conservés : <code>container.service_locator</code>, <code>container.service_subscriber</code>, <code>kernel.event_subscriber</code>, <code>kernel.event_listener</code>, <code>kernel.locale_aware</code>, <code>kernel.reset</code>.</li>
+<li>L'id du service interne est basé sur l'id du <strong>décorateur</strong> (option <code>decoration_inner_name</code> pour le choisir). Stacks : frames accessibles via <code>.stack_id.frame_key</code>.</li>
+<li>Si le service décoré peut ne pas exister (<code>decoration_on_invalid: null</code>) → rendre l'argument du décorateur <strong>nullable</strong>. Compiler pass qui crée dynamiquement des services à décorer → type <strong><code>TYPE_BEFORE_OPTIMIZATION</code></strong>.</li>
+</ul>
+<h3 id="service-locators--subscribers">Service locators / subscribers<a href="#service-locators--subscribers" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Service optionnel → <code>has()</code> avant d'appeler. Les services d'un locator <strong>doivent avoir des clés</strong> (ids uniques dans le locator).</li>
+<li><strong>Trait subscriber</strong> : l'id ne peut pas être <code>__METHOD__</code> (contient le nom du trait) → <code>__CLASS__.'::'.__FUNCTION__</code>. Attributs DI/<code>SubscribedService</code> : <code>symfony/service-contracts</code> ≥ <strong>3.2</strong>.</li>
+<li>Test : <code>getProvidedServices()</code> utilise le <strong>type de retour des closures</strong> (sinon <code>?</code>).</li>
+</ul>
+<h3 id="tags">Tags<a href="#tags" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Autoconfiguration de tags pour les bundles qui n'étendent pas <code>AbstractBundle</code> : dans <code>load()</code> de l'extension.</li>
+<li><code>kernel.cache_warmer</code> : <code>priority</code> défaut 0 (plus haut = plus tôt) ; ⚠️ si un warmer lève une exception, Symfony <strong>ne le ré-exécute pas</strong> aux requêtes suivantes. <code>twig.loader</code> : priorité (plus haut = essayé en premier). <code>auto_alias</code> : services aliasés pas forcément privés. <code>monolog.processor</code> : <code>handler</code> <strong>et</strong> <code>channel</code> incompatibles ensemble. 🧪 <strong><code>routing.controller</code></strong> (tag de service, singulier) ≠ <strong><code>routing.controllers</code></strong> (ressource de routing, pluriel).</li>
+</ul>
+<h3 id="compilation-composant-di-seul">Compilation (composant DI seul)<a href="#compilation-composant-di-seul" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Une extension doit être <strong>enregistrée</strong> dans le <code>ContainerBuilder</code> avant qu'une config l'utilise comme clé ; l'enregistrer ne suffit pas → <code>loadFromExtension($alias)</code> ou charger une config qui l'utilise.</li>
+<li>🧪 On ne peut <strong>pas</strong> manipuler la config chargée par une extension depuis une <strong>autre extension</strong> (conteneur neuf) → <strong>compiler pass</strong>.</li>
+<li>Compiler pass : ne manipuler que des <strong>définitions</strong> (<code>has()</code>, <code>findDefinition()</code>, <code>getDefinition()</code>, <code>setDefinition()</code>), <strong>jamais instancier</strong> (<code>get()</code>/<code>set()</code>). <code>process()</code> d'une extension s'exécute à <code>PassConfig::TYPE_BEFORE_OPTIMIZATION</code>.</li>
+<li>⚠️ Résoudre une variable d'env <strong>au compile time</strong> : pratique <strong>déconseillée</strong>.</li>
+<li>Env var processor <code>url</code> : le <code>/</code> initial du <code>path</code> est <strong>retiré</strong>.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Aliases</strong> : raccourci YAML <code>app.mailer: '@App\Mail\PhpMailer'</code> ; <strong><code>#[AsAlias]</code></strong> sans <code>id</code> → alias de l'unique interface implémentée. Le core crée des alias pour l'autowiring (ex. <code>Psr\Log\LoggerInterface</code> → <code>logger</code>). Un <strong>prototype</strong> (<code>resource</code>) qui ne découvre qu'<strong>un</strong> service pour une interface → alias <strong>créé automatiquement</strong>. Message de dépréciation custom fortement conseillé (quand, jusqu'à quand, alternative).</li>
+<li>🧪 Autowiring : <strong>aucun surcoût à l'exécution</strong> (conteneur compilé) ; gère les types <strong>union et intersection</strong> ; <code>#[Target]</code> normalise en camelCase (<code>shouty.transformer</code> marche).</li>
+<li><code>resource</code>/<code>exclude</code> = <strong>glob</strong> ; exclure quelques classes → attribut <strong><code>#[Exclude]</code></strong> sur la classe. <code>#[Autowire]</code> peut injecter directement des scalaires/paramètres ; <em>named autowiring aliases</em> pour choisir entre implémentations.</li>
+<li><strong>Method calls / setter</strong> : <code>#[Required]</code> configure l'appel automatiquement ; un <code>#[Required]</code> avec retour <code>static</code> = <em>immutable-wither</em> (clone).</li>
+<li><strong>Configurators</strong> : n'importe quel callable (fonction, méthode statique, méthode de service). <strong>Factories</strong> : PHP config → <em>first-class callable syntax</em> (<code>Factory::create(...)</code>, <code>\date_create(...)</code>) ; arguments de la méthode factory <strong>autowirés</strong>.</li>
+<li>Services parents : la config commune n'exige <strong>pas</strong> d'hériter d'une classe PHP parente. <code>import</code> : les « resources » peuvent venir de n'importe où (BDD, service web…).</li>
+<li>Lazy : l'<em>interface proxifying</em> sert de garde-fou (le proxy n'étend pas la classe → seules les méthodes de l'interface sont appelables, et injection <strong>impossible</strong> si on type-hinte l'implémentation).</li>
+<li>Décoration : plusieurs <strong><code>#[AsDecorator]</code></strong> sur une même classe pour décorer plusieurs services. Subscriber : services non injectés → vérifier <strong>autoconfigure</strong> ou tag <code>container.service_subscriber</code> ; <code>key</code> omissible si identique à l'id.</li>
+<li>Tags : <code>#[Autoconfigure]</code> pour laziness/bindings/calls d'une classe de base ; attributs custom applicables aux propriétés/paramètres (<code>TARGET_PROPERTY</code>/<code>TARGET_PARAMETER</code> + <code>registerAttributeForAutoconfiguration</code>) ; <code>resource_tags</code> peut aller dans <code>_defaults</code> ; un compiler pass n'a <strong>pas</strong> besoin d'être enregistré quand l'extension l'implémente ; en YAML, un attribut nommé <code>name</code> de tag exige une syntaxe spéciale ; tag en simple string si pas d'attributs. <code>monolog.processor</code> : attribut <code>method</code> si non invokable.</li>
+<li>Compiler pass : ne pas exiger que des services existent (sortir si absent) ; dump du conteneur : <code>file_put_contents()</code> <strong>non atomique</strong> → <code>dumpFile()</code> (Filesystem).</li>
+<li><code>debug:container</code> liste tous les services (<code>request_stack</code>, <code>router.default</code>…). Injecter le <code>Request</code> dans un service : <strong><code>RequestStack</code></strong> (dans un contrôleur, argument d'action).</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Un service, c'est ? → une <strong>instance de classe rangée dans le conteneur</strong>.</li>
+<li>Les services sont-ils publics ou privés par défaut ? → <strong>privés</strong>.</li>
+<li>Que fait <code>autowire: true</code> ? → injecte <strong>par type (typage)</strong>. Ça marche avec une <strong>interface</strong> ? → <strong>Oui</strong>.</li>
+<li>Deux classes implémentent la même interface, aucune configuration → ? → <strong>exception</strong> (à la compilation).</li>
+<li>Comment choisir l'implémentation pour <strong>tout</strong> le projet ? → un <strong>alias</strong> (<code>Interface: '@Impl'</code>). Pour <strong>un</strong> service ? → <code>arguments</code>/<code>#[Autowire]</code>.</li>
+<li>À quoi sert <code>arguments</code> ? → <strong>injection par constructeur</strong> (<code>calls</code> = par setter).</li>
+<li>Les 3 types d'injection ? → <strong>constructeur</strong> (recommandé), <strong>setter</strong>, <strong>propriété</strong>.</li>
+<li>Que signifie <code>@</code> devant un nom en YAML ? → <strong>référence à un service</strong>. <code>%x%</code> ? → <strong>paramètre</strong>.</li>
+<li>Que fait <code>#[Autowire(env: 'X')]</code> ? → injecte une <strong>variable d'environnement</strong> (avec processeur <code>bool:</code>, <code>int:</code>…).</li>
+<li>Comment récupérer tous les services taggés ? → <code>!tagged_iterator tag</code> / <code>#[AutowireIterator('tag')]</code> → <strong><code>iterable</code></strong>.</li>
+<li>Quel pré-requis d'un compiler pass ? → implémenter <strong><code>CompilerPassInterface::process(ContainerBuilder)</code></strong> ; l'enregistrer dans <strong><code>Kernel::build()</code></strong>.</li>
+<li>Différence <code>config:dump-reference</code> / <code>debug:config</code> ? → <strong>toutes</strong> les options possibles / <strong>valeurs actuelles</strong>.</li>
+<li>Lequel enregistre des services : composant ou bundle ? → <strong>bundle</strong>.</li>
+<li>La commande listant les services ? → <strong><code>debug:container</code></strong>.</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/08-data-validation/">← Data Validation</a>            <a class="btn primary" href="../../quiz/09-dependency-injection/">🧠 Passer le quiz</a>            <a href="../../fiches/10-security/">Security →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

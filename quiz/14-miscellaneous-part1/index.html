@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz — Miscellaneous (partie 1)</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><section class="container quiz-wrap">
+    <div class="quiz-head">
+        <div>
+                            <p class="crumb"><a href="../../fiches/14-miscellaneous-part1/">← Fiche 14</a></p>
+                <h1>Quiz : Miscellaneous (partie 1)</h1>
+                    </div>
+        <div id="timer" class="timer" hidden></div>
+    </div>
+    <div id="quiz-root"></div>
+</section>
+<script id="quiz-data" type="application/json">{"mode":"training","key":"14-miscellaneous-part1","questions":[{"id":"14-miscellaneous-part1-1","theme":"14-miscellaneous-part1","type":"tf","question":"Le fichier `.env` est lu et parsé à chaque requête.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Pas besoin de vider le cache quand on le modifie ; en prod, on utilise `dotenv:dump` pour la performance."},{"id":"14-miscellaneous-part1-2","theme":"14-miscellaneous-part1","type":"tf","question":"Avec PSR-6, `getItem()` protège automatiquement contre le *cache stampede*.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"La protection (paramètre `beta`) n'existe qu'avec les Cache Contracts (`$cache-\u003Eget()`)."},{"id":"14-miscellaneous-part1-3","theme":"14-miscellaneous-part1","type":"tf","question":"Le composant Secrets de Symfony nécessite l'extension PHP Sodium.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"`secrets:set`, `secrets:decrypt-to-local`…, et pas de commande pour renommer un secret."},{"id":"14-miscellaneous-part1-4","theme":"14-miscellaneous-part1","type":"tf","question":"Dans ExpressionLanguage, les opérateurs `in` \/ `not in` utilisent une comparaison stricte.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Point noté dans la référence de syntaxe."},{"id":"14-miscellaneous-part1-5","theme":"14-miscellaneous-part1","type":"single","question":"Quel service de cache est recommandé pour le cache **applicatif** ?","code":null,"choices":["`cache.app` (via `CacheInterface`)","`cache.system`","`cache.validator`","`cache.default`"],"answers":[0],"explanation":"`cache.system` est réservé au cache interne du framework."},{"id":"14-miscellaneous-part1-6","theme":"14-miscellaneous-part1","type":"single","question":"Quelle commande génère un fichier `.env.local.php` optimisé pour la prod ?","code":null,"choices":["`composer dump-env prod`","`bin\/console dotenv:compile`","`bin\/console env:dump`","`composer env:prod`"],"answers":[0],"explanation":"`dotenv:dump` (bin\/console) est l'alternative Symfony pour la même optimisation."},{"id":"14-miscellaneous-part1-7","theme":"14-miscellaneous-part1","type":"single","question":"Quel composant fournit `dump()` et `dd()` ?","code":null,"choices":["VarDumper","Debug","Profiler","ErrorHandler"],"answers":[0],"explanation":"`dd()` = dump + `exit`. Dans Symfony : DebugBundle."},{"id":"14-miscellaneous-part1-8","theme":"14-miscellaneous-part1","type":"single","question":"Avec le composant Process, quelle méthode lance une commande et bloque jusqu'à sa fin ?","code":null,"choices":["`run()`","`start()`","`wait()` seul","`spawn()`"],"answers":[0],"explanation":"`start()` est non bloquant ; `mustRun()` lève une exception en cas d'échec."},{"id":"14-miscellaneous-part1-9","theme":"14-miscellaneous-part1","type":"single","question":"Quel transport Messenger convient pour tester sans broker (en mémoire) ?","code":null,"choices":["`in-memory:\/\/`","`sync:\/\/`","`null:\/\/`","`test:\/\/`"],"answers":[0],"explanation":"`sync:\/\/` traite immédiatement ; `in-memory:\/\/` stocke les messages pour les assertions."},{"id":"14-miscellaneous-part1-10","theme":"14-miscellaneous-part1","type":"multiple","question":"Quels sont des adapters de cache du composant Cache ?","code":null,"choices":["`FilesystemAdapter`","`RedisAdapter`","`ChainAdapter`","`MemoryAdapter`"],"answers":[0,1,2],"explanation":"`ArrayAdapter` est l'adapter en mémoire (pas `MemoryAdapter`)."},{"id":"14-miscellaneous-part1-11","theme":"14-miscellaneous-part1","type":"multiple","question":"Quelles affirmations sur Messenger sont vraies ?","code":null,"choices":["Un message est routé vers un transport par la config `routing` ou `#[AsMessage]`","La config YAML prime sur l'attribut `#[AsMessage]`","Les messages échoués peuvent être envoyés dans un *failure transport*","Un handler doit forcément être synchrone"],"answers":[0,1,2],"explanation":"Les handlers s'exécutent dans le worker si le message est routé vers un transport asynchrone."},{"id":"14-miscellaneous-part1-12","theme":"14-miscellaneous-part1","type":"multiple","question":"Quelles sont des sources de configuration de valeurs sensibles ?","code":null,"choices":["Les variables d'environnement","Le système de secrets (vault)","Les paramètres dans `services.yaml`","Le header `X-Secret`"],"answers":[0,1,2],"explanation":"Les secrets se rangent dans `config\/secrets\/\u003Cenv\u003E\/`."},{"id":"14-miscellaneous-part1-13","theme":"14-miscellaneous-part1","type":"multiple","question":"Quelles affirmations sur le Serializer sont vraies ?","code":null,"choices":["La dénormalisation ignore par défaut les attributs inconnus","`#[Groups]` permet de filtrer les propriétés","`#[SerializedName]` renomme une propriété","`#[SerializedPath]` peut se combiner avec `#[SerializedName]` sur la même propriété"],"answers":[0,1,2],"explanation":"`SerializedPath` et `SerializedName` sont incompatibles sur la même propriété."}]}</script>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/quiz.js"></script>
+</body>
+</html>

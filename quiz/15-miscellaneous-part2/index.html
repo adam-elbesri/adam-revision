@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz — Miscellaneous (partie 2)</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><section class="container quiz-wrap">
+    <div class="quiz-head">
+        <div>
+                            <p class="crumb"><a href="../../fiches/15-miscellaneous-part2/">← Fiche 15</a></p>
+                <h1>Quiz : Miscellaneous (partie 2)</h1>
+                    </div>
+        <div id="timer" class="timer" hidden></div>
+    </div>
+    <div id="quiz-root"></div>
+</section>
+<script id="quiz-data" type="application/json">{"mode":"training","key":"15-miscellaneous-part2","questions":[{"id":"15-miscellaneous-part2-1","theme":"15-miscellaneous-part2","type":"tf","question":"Avec le composant Lock, appeler `acquire()` deux fois sur la **même instance** de `Lock` dans un processus bloque le second appel.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Chaque instance est distincte ; pour des services concurrents, chacun crée son `Lock` via `LockFactory`."},{"id":"15-miscellaneous-part2-2","theme":"15-miscellaneous-part2","type":"tf","question":"`Lock::isAcquired()` indique si le verrou est détenu par n'importe quel processus.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"Il indique seulement si le verrou est acquis par le processus\/instance courant."},{"id":"15-miscellaneous-part2-3","theme":"15-miscellaneous-part2","type":"tf","question":"Le `Finder` est stateful : chaque appel de méthode modifie l'instance.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Cloner l'instance après la configuration commune pour lancer plusieurs recherches."},{"id":"15-miscellaneous-part2-4","theme":"15-miscellaneous-part2","type":"tf","question":"Le nom de locale recommandé combine langue ISO 639-1 et pays ISO 3166-1 alpha-2, séparés par `_` (ex. `fr_FR`).","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Une locale est en réalité n'importe quelle chaîne gérée par l'application."},{"id":"15-miscellaneous-part2-5","theme":"15-miscellaneous-part2","type":"single","question":"Quel composant gère l'envoi d'e-mails ?","code":null,"choices":["Mailer","Mime seul","Notifier","Messenger"],"answers":[0],"explanation":"`symfony\/mime` construit les messages ; `symfony\/mailer` les envoie via un transport (DSN)."},{"id":"15-miscellaneous-part2-6","theme":"15-miscellaneous-part2","type":"single","question":"Quel composant sert à manipuler des chemins\/fichiers de façon portable (mkdir, copy, remove) ?","code":null,"choices":["Filesystem","Finder","Process","Runtime"],"answers":[0],"explanation":"`Finder` recherche des fichiers ; `Filesystem` les manipule."},{"id":"15-miscellaneous-part2-7","theme":"15-miscellaneous-part2","type":"single","question":"Quelle classe du composant Clock est un objet date\/heure mockable en test ?","code":null,"choices":["`MockClock`","`FrozenClock`","`TestClock`","`FakeClock`"],"answers":[0],"explanation":"`ClockInterface`, `NativeClock`, `MockClock`, `DatePoint`."},{"id":"15-miscellaneous-part2-8","theme":"15-miscellaneous-part2","type":"single","question":"Dans `translation`, quel format de message permet le pluralisme avancé (ICU) ?","code":null,"choices":["ICU MessageFormat (`{count, plural, …}`)","Le format `%count%` uniquement","`sprintf` PHP","`{{ count }}`"],"answers":[0],"explanation":"Domaine + fichier `messages+intl-icu.fr.yaml`."},{"id":"15-miscellaneous-part2-9","theme":"15-miscellaneous-part2","type":"multiple","question":"Quels sont des transports\/schemas de DSN Mailer valides ?","code":null,"choices":["`smtp:\/\/`","`sendmail:\/\/default`","`native:\/\/default`","`imap:\/\/`"],"answers":[0,1,2],"explanation":"IMAP n'est pas un transport d'envoi."},{"id":"15-miscellaneous-part2-10","theme":"15-miscellaneous-part2","type":"multiple","question":"Quelles affirmations sur le Profiler sont vraies ?","code":null,"choices":["La toolbar n'est injectée que dans les réponses HTML","Le header `X-Debug-Token-Link` donne l'URL du profil pour du JSON","`collect()` d'un DataCollector est appelé une seule fois","Le profiler sérialise les collectors, donc ils ne doivent pas contenir de ressources non sérialisables"],"answers":[0,1,2,3],"explanation":"Point d'attention : `collect()` sert à « ramasser » les données déjà stockées."},{"id":"15-miscellaneous-part2-11","theme":"15-miscellaneous-part2","type":"multiple","question":"Quels stores existent pour le composant Lock ?","code":null,"choices":["`FlockStore`","`RedisStore`","`SemaphoreStore`","`MemcacheStore`"],"answers":[0,1,2],"explanation":"Le store Memcached s'appelle `MemcachedStore`."},{"id":"15-miscellaneous-part2-12","theme":"15-miscellaneous-part2","type":"multiple","question":"Que peut-on faire pour définir la locale d'une requête ?","code":null,"choices":["Via le paramètre de route `_locale`","Via un listener sur `kernel.request` de priorité supérieure à `LocaleListener`","Via `$request-\u003EsetLocale()` dans le contrôleur pour affecter le translator","Via `LocaleSwitcher` (effet limité à la requête courante)"],"answers":[0,1,3],"explanation":"`$request-\u003EsetLocale()` dans un contrôleur est trop tard pour le translator."}]}</script>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/quiz.js"></script>
+</body>
+</html>

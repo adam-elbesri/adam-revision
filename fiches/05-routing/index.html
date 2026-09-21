@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Routing — Fiche 5</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 05</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-principe">1. Principe</a></li>
+                            <li class="l2"><a href="#2-lattribut-route">2. L&#039;attribut #[Route]</a></li>
+                            <li class="l2"><a href="#3-importer-des-routes-configroutesyaml">3. Importer des routes (config/routes.yaml)</a></li>
+                            <li class="l2"><a href="#4-ordre-et-priorité-">4. Ordre et priorité 🧪</a></li>
+                            <li class="l2"><a href="#5-paramètres-restrictions-valeurs-par-défaut">5. Paramètres, restrictions, valeurs par défaut</a></li>
+                            <li class="l2"><a href="#6-génération-durl">6. Génération d&#039;URL</a></li>
+                            <li class="l2"><a href="#7-paramètres-spéciaux-de-route-dans-request-attributes">7. Paramètres spéciaux de route (dans $request-&gt;attributes)</a></li>
+                            <li class="l2"><a href="#8-host-sous-domaines">8. Host (sous-domaines)</a></li>
+                            <li class="l2"><a href="#9-conditions-condition">9. Conditions (condition)</a></li>
+                            <li class="l2"><a href="#10-redirections--vues-sans-code">10. Redirections &amp; vues sans code</a></li>
+                            <li class="l2"><a href="#11-suite-du-chapitre--locale-et-débogage">11. Suite du chapitre : locale et débogage</a></li>
+                            <li class="l2"><a href="#12-outils--commandes">12. Outils &amp; commandes</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#définition-des-routes">Définition des routes</a></li>
+                            <li class="l3"><a href="#sous-domaines--i18n">Sous-domaines &amp; i18n</a></li>
+                            <li class="l3"><a href="#génération-durl">Génération d&#039;URL</a></li>
+                            <li class="l3"><a href="#loaders-personnalisés">Loaders personnalisés</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/05-routing/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 05 — Routing</h1>
+<hr />
+<h2 id="1-principe">1. Principe<a href="#1-principe" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Le composant <strong>Routing</strong> fait <strong>deux choses</strong> :
+<ul>
+<li><strong><code>match</code></strong> : URL → route (nom, contrôleur, paramètres) ;</li>
+<li><strong><code>generate</code></strong> : nom de route (+ paramètres) → URL.</li>
+</ul>
+</li>
+<li>Formats de définition : <strong>attributs PHP</strong> (<code>#[Route]</code>), <strong>YAML</strong>, <strong>XML</strong>, <strong>PHP</strong>. 🆕 Pour l'examen Symfony 7/8, retenir <strong>YAML et attributs</strong> (annotations et XML retirés). Les <strong>noms d'options sont identiques</strong> dans tous les formats.</li>
+<li>Les routes peuvent venir de <strong>votre app</strong> ou de <strong>bundles</strong> (ex. reset-password).</li>
+<li>🧪 <strong>Les attributs peuvent bien définir des routes</strong> ; on peut aussi contrôler la <strong>méthode HTTP</strong> dans la config.</li>
+</ul>
+<h2 id="2-lattribut-route">2. L'attribut <code>#[Route]</code><a href="#2-lattribut-route" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<pre><code class="language-php">#[Route('/blog/{slug}', name: 'blog_show', methods: ['GET', 'HEAD'], requirements: ['slug' =&gt; '[a-z0-9-]+'],
+        defaults: ['page' =&gt; 1], host: '{sub}.example.com', schemes: ['https'], condition: &quot;...&quot;,
+        priority: 2, locale: 'fr', format: 'html', utf8: true, stateless: true, options: [], env: 'dev')]
+</code></pre>
+<ul>
+<li><code>path</code> est le <strong>premier argument</strong> : on peut écrire <code>#[Route('/blog', name: 'blog_list')]</code> sans <code>path:</code>. Les autres options se donnent en <strong>arguments nommés</strong> (l'intervenant : « on ne demande pas de connaître l'ordre des arguments — <code>condition</code> est le 9ᵉ »).</li>
+<li>L'attribut peut se placer sur la <strong>classe</strong> (préfixe <code>path</code>/<code>name</code> appliqué à toutes les méthodes, cumulé avec les préfixes définis à l'import) ou sur la <strong>méthode</strong>.</li>
+<li><strong>ADR (Action-Domain-Responder)</strong> : une classe = une action avec <code>__invoke()</code> et <code>#[Route]</code> sur la classe ; l'intervenant n'est pas fan (« sur-ingénierie ») — c'est valide mais pas requis.</li>
+<li><strong>Chemins par locale</strong> (tableau) : <code>path: ['en' =&gt; '/about-us', 'nl' =&gt; '/over-ons']</code> → une seule route, un chemin par langue (nom généré : <code>name.locale</code>).</li>
+</ul>
+<h2 id="3-importer-des-routes-configroutesyaml">3. Importer des routes (<code>config/routes.yaml</code>)<a href="#3-importer-des-routes-configroutesyaml" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<pre><code class="language-yaml">controllers:
+    resource: ../src/Controller/     # dossier (ou un fichier)
+    type: attribute                  # (annotation retiré)
+    prefix: /api                     # préfixe de chemin
+    name_prefix: 'api_'              # préfixe des noms
+    trailing_slash_on_root: false    # ➕
+    # ➕ host, schemes, methods, condition, defaults, requirements, exclude, utf8, locale, stateless
+</code></pre>
+<ul>
+<li>On peut importer <strong>un dossier</strong> ou <strong>un fichier</strong> ; un fichier peut pointer vers plusieurs classes.</li>
+<li>🧪 Le <strong>préfixe à l'import</strong> et un préfixe sur la <strong>classe</strong> se cumulent.</li>
+</ul>
+<h2 id="4-ordre-et-priorité-">4. Ordre et priorité 🧪<a href="#4-ordre-et-priorité-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Règle universelle du routage : <strong>premier arrivé, premier servi</strong> (la première route qui matche gagne).</li>
+<li><code>priority</code> (entier, <strong>0 par défaut</strong>) : <strong>plus grand = évalué plus tôt</strong> (<code>priority: 2</code> avant <code>0</code>, <code>-1000</code> = très tard).</li>
+<li>Cas classique : <code>/blog/{slug}</code> déclarée avant <code>/blog/list</code> → <code>list</code> n'est <strong>jamais atteinte</strong> (le slug capte « list »). Solutions : mettre <code>priority</code> plus haut sur <code>/blog/list</code>, <strong>restreindre <code>{slug}</code> par une regex</strong>, renommer le chemin (<code>/blog/_list</code>), ou réordonner.</li>
+<li>⚠️ Compter sur l'ordre alphabétique des fichiers est fragile (dépend de l'OS/serveur).</li>
+<li>Bonne pratique : les routes « fourre-tout » (wildcards, <code>/{path}</code>) reçoivent une <strong>priorité basse</strong> (ex. <code>-1000</code>) ; sinon elles masquent tout le site.</li>
+</ul>
+<h2 id="5-paramètres-restrictions-valeurs-par-défaut">5. Paramètres, restrictions, valeurs par défaut<a href="#5-paramètres-restrictions-valeurs-par-défaut" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Paramètre</strong> : <code>/blog/{slug}</code> → injecté dans le contrôleur par <strong>le nom</strong> (<code>string $slug</code>).</li>
+<li><strong>Restrictions (<code>requirements</code>)</strong> : <strong>expressions régulières</strong> (PCRE) — valables dans <strong>tous</strong> les formats.
+<ul>
+<li>Tableau : <code>requirements: ['page' =&gt; '\d+']</code> ; inline : <code>{page&lt;\d+&gt;}</code> ; ➕ <code>{id&lt;\d+&gt;?1}</code> (inline + défaut).</li>
+<li>🧪 Toujours restreindre les paramètres dynamiques (sécurité : injection via l'URL).</li>
+<li>➕ Classe <strong><code>Symfony\Component\Routing\Requirement\Requirement</code></strong> (constantes : <code>DIGITS</code>, <code>POSITIVE_INT</code>, <code>UUID</code>, <code>UID_BASE32</code>, <code>ASCII_SLUG</code>, <code>CATCH_ALL</code>, <code>PATH_SEGMENT</code>, <code>DATE_YMD</code>…) → <code>requirements: ['id' =&gt; Requirement::UUID]</code> ; <strong>ce sont des constantes de regex prêtes à l'emploi</strong>, pas un enum au sens PHP (l'intervenant l'appelle « énum »).</li>
+</ul>
+</li>
+<li><strong>Valeurs par défaut</strong> (3 façons, équivalentes) :
+<ol>
+<li><code>defaults: ['page' =&gt; 1]</code> dans la route ;</li>
+<li>syntaxe inline <strong><code>{page?1}</code></strong> (défaut après <code>?</code>) ; <code>{slug?}</code> = optionnel (null) ;</li>
+<li><strong>valeur par défaut PHP</strong> de l'argument du contrôleur (<code>int $page = 1</code>).</li>
+</ol>
+<ul>
+<li>Si le paramètre n'est pas dans l'URL, Symfony utilise la valeur par défaut.</li>
+<li>⚠️ Cas défini à plusieurs endroits (route + PHP) : l'intervenant devine « la route l'emporte », mais dit ne pas être sûr — à ne pas relire comme acquis.</li>
+</ul>
+</li>
+<li><strong>Méthodes HTTP</strong> : <code>methods: ['GET']</code> (chaîne ou tableau). 🧪 <strong>Sans <code>methods</code>, toutes les méthodes sont acceptées</strong> (<code>bin/console debug:router</code> affiche <code>ANY</code> dans la colonne Method).
+<ul>
+<li>Mauvaise méthode → <strong>405 Method Not Allowed</strong> (<code>MethodNotAllowedHttpException</code>), URL inexistante → 404.</li>
+</ul>
+</li>
+</ul>
+<h2 id="6-génération-durl">6. Génération d'URL<a href="#6-génération-durl" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<pre><code class="language-php">UrlGeneratorInterface::generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
+</code></pre>
+<ul>
+<li><strong>3ᵉ argument = type de référence</strong> :
+| Constante | Résultat |
+|---|---|
+| <code>ABSOLUTE_PATH</code> (<strong>défaut</strong>) | <code>/blog/hello</code> |
+| <code>ABSOLUTE_URL</code> | <code>https://example.com/blog/hello</code> |
+| <code>RELATIVE_PATH</code> | <code>../hello</code> |
+| <code>NETWORK_PATH</code> | <code>//example.com/blog/hello</code> |</li>
+<li>Les <strong>paramètres non présents dans le chemin</strong> deviennent des paramètres de query (<code>?page=2</code>).</li>
+<li>🧪 Par défaut les URL générées sont des <strong>chemins absolus</strong> (<code>/…</code>), <strong>pas</strong> des URL absolues, ni relatives. Les URL relatives <strong>peuvent</strong> être générées.</li>
+<li>Contrôleur : <code>$this-&gt;generateUrl(...)</code> (ou service <code>UrlGeneratorInterface</code>). Twig : <strong><code>path('route', {…})</code></strong> (chemin absolu) et <strong><code>url('route')</code></strong> (URL absolue). Utiliser l'URL absolue pour <strong>mails, notifications, partage, stockage</strong>.</li>
+<li>🧪 <strong>En console</strong> (pas de requête HTTP → pas de contexte → domaine/schéma inconnus) : configurer <strong><code>framework.router.default_uri</code></strong> :</li>
+</ul>
+<pre><code class="language-yaml">framework:
+    router:
+        default_uri: 'https://example.org/my/path'   # (env possible: '%env(APP_URL)%')
+</code></pre>
+<p>➕ Ancienne méthode : paramètres <code>router.request_context.host</code>, <code>router.request_context.scheme</code>, <code>router.request_context.base_url</code> ; ou manipuler <strong><code>RequestContext</code></strong> (<code>setHost</code>, <code>setScheme</code>…). 🧪 Ce <strong><code>RequestContext</code></strong> stocke le domaine et le schéma.</p>
+<ul>
+<li>Un lien <strong><code>{{ path('x') }}</code></strong> dans un mail envoyé par Messenger/commande nécessite ce <code>default_uri</code>.</li>
+</ul>
+<h2 id="7-paramètres-spéciaux-de-route-dans-request-attributes">7. Paramètres spéciaux de route (dans <code>$request-&gt;attributes</code>)<a href="#7-paramètres-spéciaux-de-route-dans-request-attributes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>_controller</code>, <code>_route</code>, <code>_route_params</code>, <code>_locale</code>, <code>_format</code>, <code>_fragment</code> (+ ➕ <code>_canonical_route</code>).</li>
+<li>🧪 Ce sont des <strong>attributs de la Request</strong> (<code>$request-&gt;attributes-&gt;get('_route')</code>), lisibles aussi via <code>$request-&gt;attributes-&gt;get('_route_params')</code> (tableau de tous les paramètres). <strong>Tout sauf <code>_route_params</code>/<code>_route</code> est connu</strong> ; le plus utilisé : <strong><code>_locale</code></strong>.</li>
+<li><code>_locale</code> : si la route a un paramètre <code>{_locale}</code>, <strong>la locale de la requête est fixée</strong> automatiquement (et donc du translator) → la <strong>langue dans l'URL</strong> est la <strong>bonne pratique</strong> (et meilleure pour le SEO) plutôt qu'en session/profil.
+<ul>
+<li><code>requirements: { _locale: 'en|fr' }</code>.</li>
+</ul>
+</li>
+<li><code>_format</code> : format de la réponse (<code>.json</code>, <code>.html</code>) — souvent <code>defaults: { _format: 'html' }</code> + <code>requirements</code>.</li>
+</ul>
+<h2 id="8-host-sous-domaines">8. Host (sous-domaines)<a href="#8-host-sous-domaines" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>host: '{subdomain}.example.com'</code> : mêmes règles que <code>path</code> — <strong>variables</strong>, <strong><code>defaults</code></strong>, <strong><code>requirements</code></strong> (regex).</li>
+<li>🧪 Le <code>host</code> <strong>peut contenir des variables</strong> (« <code>host</code> : option de valeur par défaut/regex acceptées »).</li>
+</ul>
+<h2 id="9-conditions-condition">9. Conditions (<code>condition</code>)<a href="#9-conditions-condition" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Utilise le composant <strong>ExpressionLanguage</strong> (pseudo-langage d'expressions).</li>
+<li>Variables : <strong><code>context</code></strong> (<code>RequestContext</code>), <strong><code>request</code></strong>, <strong><code>params</code></strong> (paramètres de route), fonctions <strong><code>env()</code></strong> ; ➕ <code>service()</code> (7.1, via <code>#[AsRoutingConditionService]</code>).</li>
+<li>Exemple : <code>condition: &quot;context.getMethod() in ['GET', 'HEAD'] and request.headers.get('User-Agent') matches '/firefox/i'&quot;</code>.</li>
+<li>🧪 <strong>Évaluées uniquement lors du <code>match</code></strong>, <strong>pas lors de la génération d'URL</strong> ; <strong>n'affectent pas la génération</strong>.</li>
+<li>Évaluées <strong>après</strong> le chemin et la méthode (sinon catastrophique pour les perfs).</li>
+<li>Condition non satisfaite → <strong>404</strong> (pas une 403 : ce n'est pas de la sécurité).</li>
+<li>Elles sont rares en pratique ; <code>methods</code> reste plus simple et au moins aussi rapide.</li>
+<li>L'ExpressionLanguage se retrouve aussi dans le <strong>DI</strong> et la <strong>Sécurité</strong>.</li>
+</ul>
+<h2 id="10-redirections--vues-sans-code">10. Redirections &amp; vues sans code<a href="#10-redirections--vues-sans-code" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>RedirectController</code> / <code>TemplateController</code> (cf. fiche 04) configurés <strong>uniquement en YAML</strong> via <code>defaults</code>.</li>
+<li>Redirection avec <strong><code>permanent: true</code></strong> = 301.</li>
+</ul>
+<h2 id="11-suite-du-chapitre--locale-et-débogage">11. Suite du chapitre : locale et débogage<a href="#11-suite-du-chapitre--locale-et-débogage" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Locale</strong> (<code>config/packages/framework.yaml</code>) : <code>default_locale</code> (locale par défaut / de secours), <code>enabled_locales</code> ➕, <code>translator.default_path</code>, <code>translator.fallbacks</code>.
+<ul>
+<li>🧪 <strong>Le <code>translator</code> et le cache HTTP (<code>http_cache</code>) sont, avec la locale négociée, les rares fonctionnalités de FrameworkBundle non activées automatiquement</strong> (empreinte perf) ; l'intervenant dit : « il n'y a que deux choses désactivées : la traduction et le cache HTTP ».</li>
+<li>Locale négociée automatiquement à partir de <strong><code>Accept-Language</code></strong> : option ➕ <strong><code>framework.set_locale_from_accept_language: true</code></strong> (et <code>set_content_language_from_locale: true</code> pour renvoyer <code>Content-Language</code>). L'URL (<code>_locale</code>) prime en pratique.</li>
+<li>Lire la locale : <code>$request-&gt;getLocale()</code> (contrôleur) ; <strong>hors contrôleur</strong> : le service <strong><code>LocaleAwareInterface</code>/<code>translator-&gt;getLocale()</code></strong> (<code>TranslatorInterface</code>, ➕ <code>LocaleSwitcher</code> pour la changer). Le paramètre <code>_locale</code> de route peut avoir <code>requirements</code> et <code>defaults</code>, comme <code>host</code> ou <code>path</code>.</li>
+</ul>
+</li>
+<li><strong>Débogage</strong> :
+<ul>
+<li>🧪 <strong><code>bin/console debug:router --show-controllers</code></strong> → <strong>toutes</strong> les routes <strong>avec leurs contrôleurs</strong> (<code>debug:container</code> n'a rien à voir avec ça ; <code>debug:router nom_route</code> = détail d'<strong>une</strong> route).</li>
+<li><strong><code>bin/console router:match /url</code></strong> (n'est pas un <code>debug:*</code>) : <strong>simule</strong> une requête pour voir <strong>quelle route gagne</strong> (premier arrivé, premier servi) ; options <code>--method</code>, <code>--host</code>, <code>--scheme</code> pour tester des cas difficiles à reproduire dans un navigateur.</li>
+</ul>
+</li>
+<li>🧪 <strong>Une route sans <code>name</code> est possible</strong> (<code>#[Route('/x')]</code> : Symfony lui génère un nom automatiquement — instable, à ne pas utiliser), mais <strong>mauvaise pratique</strong> : donner un nom (nécessaire pour <code>generate()</code>).</li>
+<li>Quiz classique (chemin <code>/{slug&lt;[a-z-]+&gt;?}</code>-style) : <code>{param&lt;regex&gt;}</code> = <strong>requirement inline</strong>, <code>{param?}</code> / <code>{param?défaut}</code> = <strong>optionnel / valeur par défaut</strong> ; un paramètre optionnel peut donc être <strong>vide</strong>.</li>
+</ul>
+<hr />
+<h2 id="12-outils--commandes">12. Outils &amp; commandes<a href="#12-outils--commandes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>php bin/console debug:router</code> (liste, colonnes : Name, Method, Scheme, Host, Path) ; <code>debug:router nom_route</code> ; ➕ <code>router:match /path</code>.</li>
+<li>Le composant Routing est aussi utilisé hors Symfony (Laravel…).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>routing.rst</code>, <code>routing/custom_route_loader.rst</code>.)</em></p>
+<h3 id="définition-des-routes">Définition des routes<a href="#définition-des-routes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Sans Flex, activer le routing par attributs à la main : <code>controllers: { resource: routing.controllers }</code> dans <code>config/routes.yaml</code>.</li>
+<li>🧪 La <strong>query string n'est pas prise en compte</strong> pour le matching (<code>/blog?foo=bar</code> matche <code>blog_list</code>).</li>
+<li>⚠️ Plusieurs classes PHP dans un même fichier : <strong>seules les routes de la première classe</strong> sont chargées. Une route définie par <strong>attribut gagne toujours</strong> sur YAML/PHP.</li>
+<li>⚠️ <strong>Conditions</strong> (<code>condition</code>) : <strong>non prises en compte à la génération d'URL</strong>.</li>
+<li>⚠️ <strong>Paramètres optionnels</strong> : on peut en avoir plusieurs (<code>/blog/{slug}/{page}</code>) mais <strong>tout ce qui suit un optionnel doit être optionnel</strong> ; <code>/{page}/blog</code> est valide mais <code>page</code> reste obligatoire (<code>/blog</code> ne matche pas).</li>
+<li><strong>Slashes dans un paramètre</strong> (<code>requirements: '.+'</code>) : avec <code>/share/{path}/{token}</code> où les deux acceptent <code>/</code>, <code>token</code> ne reçoit que le dernier segment. Avec <code>{_format}</code> (<code>/share/{token}.{_format}</code>), ne pas utiliser <code>.+</code> → utiliser <strong><code>[^.]+</code></strong> (sinon <code>/share/foo/bar.json</code> → token = <code>foo/bar.json</code>, format vide).</li>
+<li>🧪 <strong>Alias de route</strong> : pour alias une route qu'on ne possède pas (bundle tiers), <strong>uniquement YAML/PHP</strong> (pas d'attribut). L'alias et la route cible peuvent être dans des fichiers/formats différents.</li>
+<li><strong>Groupes / imports</strong> : ⚠️ l'option <code>exclude</code> <strong>ne marche que si <code>resource</code> est un glob</strong> (pas une string simple type <code>'../src/Controller'</code>). Un <code>path</code> vide préfixé est transformé en <code>/blog/</code> (slash final) → <code>trailing_slash_on_root: false</code> (<strong>indisponible avec les attributs PHP</strong>).</li>
+<li>La clé d'un import (ex. <code>app_file</code>) = nom de la collection → doit être <strong>unique par fichier</strong>.</li>
+</ul>
+<h3 id="sous-domaines--i18n">Sous-domaines &amp; i18n<a href="#sous-domaines--i18n" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Tests fonctionnels avec routes par host : fixer le header <strong><code>HTTP_HOST</code></strong> (<code>$client-&gt;request('GET', '/', [], [], ['HTTP_HOST' =&gt; 'm.example.com'])</code>), sinon la route ne matche pas.</li>
+<li>Routes localisées avec attributs : utiliser le paramètre nommé <strong><code>path</code></strong> avec un tableau <code>['en' =&gt; …, 'nl' =&gt; …]</code>.</li>
+<li>🧪 Si une route importée contient elle-même <code>_locale</code>/<code>locale: 'en'</code>, elle n'est importée <strong>que pour cette locale</strong> (pas pour les autres préfixes).</li>
+</ul>
+<h3 id="génération-durl">Génération d'URL<a href="#génération-durl" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 Paramètres <strong>non déclarés</strong> dans la route → ajoutés en <strong>query string</strong> (<code>generateUrl('blog', ['page'=&gt;2,'category'=&gt;'Symfony'])</code> → <code>/blog/2?category=Symfony</code>).</li>
+<li>⚠️ Un objet est converti en string comme <strong>placeholder</strong> mais <strong>pas</strong> comme paramètre supplémentaire → caster explicitement : <code>(string) $entity-&gt;getUuid()</code>.</li>
+<li><strong>Depuis une commande</strong> (hors HTTP) : <code>default_uri</code> pour l'hôte/schéma ; assets → <code>asset.request_context.base_path</code> / <code>.secure</code> ; la locale par défaut est utilisée pour <code>_locale</code> sauf si on la fournit.</li>
+<li><code>schemes</code> : uniquement pour la <strong>génération</strong> hors requête HTTP ; derrière un proxy qui termine le SSL, mal configuré → <strong>boucle de redirection</strong> ; autre moyen : <code>requires_channel</code> (Security).</li>
+<li>URI signées : l'expiration est un timestamp dans le paramètre <strong><code>_expiration</code></strong>.</li>
+</ul>
+<h3 id="loaders-personnalisés">Loaders personnalisés<a href="#loaders-personnalisés" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Routes chargées par un loader/service custom = <strong>mises en cache</strong> par le Router → penser à <code>cache:clear</code> quand le loader ou ses données changent.</li>
+<li>Le type/nom de ressource d'un import peut être n'importe quel format supporté (YAML, PHP, attribute…). <code>ChainRouter</code> (CMF) pour combiner plusieurs routeurs.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 Les formulaires HTML ne connaissent que GET/POST → champ caché <strong><code>_method</code></strong> (automatique avec Symfony Forms si <code>framework.http_method_override</code>).</li>
+<li>Enum <strong><code>Symfony\Component\Routing\Requirement\Requirement</code></strong> : constantes de regex usuelles (chiffres, dates, UUID…) pour les <code>requirements</code>. Les requirements (et paths) peuvent contenir des <strong>paramètres de config</strong>. Les paramètres supportent les <strong>propriétés Unicode PCRE</strong> (<code>\p{Lu}</code>, <code>\p{Greek}</code>).</li>
+<li>🧪 Paramètre optionnel : la valeur par défaut <strong>peut ne pas respecter</strong> le requirement ; <code>null</code> par défaut avec <code>{page?}</code> (penser à <code>?int $page</code> dans le contrôleur).</li>
+<li><code>host</code> : utilisable à l'import d'un groupe ; format inline <code>{subdomain&lt;m|mobile&gt;?m}.example.com</code>.</li>
+<li>Locales <code>fr_FR</code>/<code>fr_BE</code> : si les URLs sont identiques, les routes peuvent n'utiliser que la langue (<code>fr</code>).</li>
+<li>URI signées : <code>verify()</code> (plutôt que <code>check()</code>) donne la <strong>raison</strong> de l'invalidité ; si <code>symfony/clock</code> est installé, il sert pour l'expiration (mockable en test).</li>
+<li>Custom route loader via service : si le service est <strong>invokable</strong>, pas besoin d'indiquer la méthode.</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Quelles sont les 2 opérations du routeur ? → <strong>match</strong> et <strong>generate</strong>.</li>
+<li>Formats supportés pour définir des routes ? → <strong>attributs, YAML, XML, PHP</strong> (🆕 exam 8 : YAML + attributs).</li>
+<li>Valeur par défaut de <code>priority</code> ? → <strong>0</strong> ; plus grand = évalué d'abord.</li>
+<li>Route sans <code>methods</code> ? → <strong>toutes les méthodes</strong> (<code>ANY</code>).</li>
+<li>Valeur par défaut du type de référence de <code>generate()</code> ? → <strong><code>ABSOLUTE_PATH</code></strong>.</li>
+<li>Comment générer une URL absolue en Twig ? → <strong><code>url()</code></strong> (et <code>path()</code> pour un chemin).</li>
+<li>Comment générer des URL absolues dans une commande ? → <strong><code>framework.router.default_uri</code></strong> (ou <code>RequestContext</code>).</li>
+<li>Les <code>condition</code> sont-elles utilisées pour <code>generate()</code> ? → <strong>Non</strong>, seulement <code>match()</code>.</li>
+<li>Paramètre spécial qui fixe la langue de la requête ? → <strong><code>_locale</code></strong>.</li>
+<li><code>{page?1}</code> signifie ? → paramètre <code>page</code> avec <strong>valeur par défaut 1</strong>.</li>
+<li>Deux routes se chevauchent (<code>/blog/{slug}</code> et <code>/blog/list</code>) : que faire ? → <strong>priority</strong>, <strong>requirements</strong>, ou changer l'ordre.</li>
+<li>Le <code>host</code> peut-il contenir des variables et des requirements ? → <strong>Oui</strong>.</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/04-controllers/">← Controllers</a>            <a class="btn primary" href="../../quiz/05-routing/">🧠 Passer le quiz</a>            <a href="../../fiches/06-twig/">Templating with Twig →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

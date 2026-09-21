@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTTP Caching — Fiche 11</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 11</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-types-de-cache-ne-pas-confondre-">1. Types de cache (ne pas confondre) 🧪</a></li>
+                            <li class="l2"><a href="#2-où-stocke-t-on--">2. Où stocke-t-on ? 🧪</a></li>
+                            <li class="l2"><a href="#3-quelles-méthodes--">3. Quelles méthodes ? 🧪</a></li>
+                            <li class="l2"><a href="#4-les-4-en-têtes-à-connaître-par-cœur-">4. Les 4 en-têtes à connaître PAR CŒUR 🧪🧪</a></li>
+                            <li class="l2"><a href="#5-modèle-dexpiration">5. Modèle d&#039;expiration</a></li>
+                            <li class="l2"><a href="#6-modèle-de-validation">6. Modèle de validation</a></li>
+                            <li class="l2"><a href="#7-implémentation-symfony-">7. Implémentation Symfony 🧪</a></li>
+                            <li class="l3"><a href="#expiration--attribut-cache">Expiration : attribut #[Cache]</a></li>
+                            <li class="l3"><a href="#proxy-cache-php-intégré">Proxy cache PHP intégré</a></li>
+                            <li class="l2"><a href="#8-esi-edge-side-includes-">8. ESI (Edge Side Includes) 🧪</a></li>
+                            <li class="l2"><a href="#9-divers">9. Divers</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#expiration">Expiration</a></li>
+                            <li class="l3"><a href="#validation">Validation</a></li>
+                            <li class="l3"><a href="#invalidation">Invalidation</a></li>
+                            <li class="l3"><a href="#esi--ssi">ESI / SSI</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/11-http-caching/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 11 — HTTP Caching</h1>
+<blockquote>
+<p>🆕 Sur le site de la certification, ce thème est <strong>séparé en Symfony 6-7</strong> et semble <strong>fusionné dans « Miscellaneous » en Symfony 8</strong>. Le chapitre reste à connaître : <strong>les 4 en-têtes clés</strong> + les deux modèles + <code>#[Cache]</code> / <code>isNotModified()</code>.
+C'est une question <strong>d'en-têtes HTTP</strong> ; ces notions valent pour <strong>n'importe quel framework</strong>.</p>
+</blockquote>
+<hr />
+<h2 id="1-types-de-cache-ne-pas-confondre-">1. Types de cache (ne pas confondre) 🧪<a href="#1-types-de-cache-ne-pas-confondre-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Cache</th>
+<th>Qui décide ?</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cache HTTP</strong> (ce chapitre)</td>
+<td>en-têtes HTTP de la réponse</td>
+<td>navigateur, proxy, CDN</td>
+</tr>
+<tr>
+<td><strong>Cache applicatif</strong></td>
+<td>l'application (composant <strong>Cache</strong>)</td>
+<td>Redis, Memcached, fichiers</td>
+</tr>
+<tr>
+<td><strong>Cache base de données</strong></td>
+<td>le SGBD</td>
+<td>query cache MySQL</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Le résultat d'une requête Doctrine enregistré en Redis = cache <strong>applicatif</strong>.</li>
+<li><strong>Le plus puissant = le premier de la chaîne</strong> : le cache HTTP peut éviter même de démarrer PHP.</li>
+<li>Composant Symfony du cache applicatif : <strong><code>Cache</code></strong> (PSR-6/PSR-16) — <strong>sans rapport</strong>.</li>
+<li><strong>Bénéfices</strong> : vitesse/latence ↓, charge serveur ↓, bande passante ↓, coûts d'infra ↓ (et écoconception).</li>
+</ul>
+<h2 id="2-où-stocke-t-on--">2. Où stocke-t-on ? 🧪<a href="#2-où-stocke-t-on--" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Cache privé</strong> = <strong>navigateur</strong> (client-side) : pour <strong>un seul</strong> utilisateur.</li>
+<li><strong>Cache partagé</strong> (<em>shared cache</em>) = <strong>proxy cache / reverse proxy / surrogate cache / gateway cache / CDN</strong> : partagé entre <strong>plusieurs</strong> utilisateurs. Exemples : <strong>Varnish</strong> (le plus connu), <strong>Squid</strong>, <strong>Nginx</strong>, <strong>HAProxy</strong>, Fastly/Cloudflare (CDN)… et <strong>le proxy cache PHP intégré à Symfony</strong> (<strong><code>HttpCache</code></strong> du composant HttpKernel, existe depuis Symfony 2).</li>
+<li>🧪 <strong>On n'a pas besoin de Varnish</strong> pour faire du cache HTTP : le cache navigateur suffit pour beaucoup de cas.</li>
+<li>Rien d'automatique côté navigateur : <strong>Symfony ne met rien en cache par défaut</strong> (il envoie même <code>Cache-Control: no-cache, private</code> par défaut ➕).</li>
+<li>On peut cacher <strong>tout type de contenu</strong> (HTML, JSON, images, CSS, JS…), pas seulement les fichiers statiques. Fonctionne très bien avec les <strong>API REST</strong>.</li>
+</ul>
+<h2 id="3-quelles-méthodes--">3. Quelles méthodes ? 🧪<a href="#3-quelles-méthodes--" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>On met en cache par défaut les méthodes <strong>sûres</strong> (<em>safe</em>, sans effet de bord) : <strong><code>GET</code></strong> (et <strong><code>HEAD</code></strong>).</li>
+<li>➕ <strong>Sûres</strong> : GET, HEAD, OPTIONS, TRACE. <strong>Idempotentes</strong> : les sûres + PUT + DELETE (l'effet de N appels = l'effet d'1 appel). <strong><code>POST</code> n'est ni sûr ni idempotent</strong> → pas cachable par défaut (on peut tricher en configurant explicitement).</li>
+<li>🧪 <code>safe</code> ≠ <code>idempotent</code> : <strong>safe = 0, 1 ou N appels = même effet</strong> ; <strong>idempotent = 1 ou N appels = même effet</strong> (pas de contrainte sur le « 0 »). <code>DELETE</code> est idempotent mais <strong>pas</strong> sûr.</li>
+</ul>
+<h2 id="4-les-4-en-têtes-à-connaître-par-cœur-">4. Les 4 en-têtes à connaître PAR CŒUR 🧪🧪<a href="#4-les-4-en-têtes-à-connaître-par-cœur-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>En-têtes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Expiration</strong> (basé sur le <strong>temps</strong>)</td>
+<td><strong><code>Cache-Control</code></strong> (<code>max-age</code>, <code>s-maxage</code>…) et <strong><code>Expires</code></strong></td>
+</tr>
+<tr>
+<td><strong>Validation</strong> (basé sur un <strong>état</strong>)</td>
+<td><strong><code>Last-Modified</code></strong> et <strong><code>ETag</code></strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>⚠️ <strong>Il n'existe qu'un seul en-tête « Cache-Control »</strong> ; <code>max-age</code>, <code>no-cache</code>, <code>private</code>… sont des <strong>directives</strong> (des <em>valeurs</em>), <strong>pas</strong> des en-têtes. <code>No-Cache</code> n'est pas un en-tête.</li>
+<li><strong>Fraîche</strong> (<em>fresh</em>) = ressource valide, servable ; <strong>périmée</strong> (<em>stale</em>) = à revalider/récupérer.</li>
+</ul>
+<h2 id="5-modèle-dexpiration">5. Modèle d'expiration<a href="#5-modèle-dexpiration" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Aucune requête réseau</strong> tant que la ressource est fraîche : le navigateur lit son cache disque.</li>
+<li><strong><code>Expires: Wed, 01 Dec 2022 10:00:00 GMT</code></strong> : <strong>date absolue</strong> (HTTP/1.0). Défauts : <strong>sensible aux fuseaux/horloges</strong> (client mal synchronisé), limité à ~1 an. ⚠️ L'intervenant dit « déprécié » (HTTP/1.1) ; en pratique : <strong><code>Cache-Control</code> prend le pas</strong>.</li>
+<li><strong><code>Cache-Control: max-age=3600</code></strong> : <strong>durée en secondes</strong> (relative → insensible aux fuseaux). Le plus utilisé. 🧪 <strong><code>max-age</code> est en secondes.</strong></li>
+<li><strong>Directives</strong> de <code>Cache-Control</code> à connaître :
+| Directive | Sens |
+|---|---|
+| <strong><code>public</code></strong> | peut être stocké par <strong>n'importe quel cache</strong> (partagé compris) |
+| <strong><code>private</code></strong> | <strong>navigateur seulement</strong> (pas les caches partagés / la « box » de l'opérateur) |
+| <strong><code>max-age=N</code></strong> | fraîche N secondes (défaut : cache <strong>privé</strong>) |
+| <strong><code>s-maxage=N</code></strong> | fraîcheur pour les <strong>caches partagés</strong> (le « s » = <em>shared</em>) ; <strong>prioritaire</strong> sur <code>max-age</code> pour eux |
+| <strong><code>no-cache</code></strong> | 🧪 <strong>peut être stocké, mais doit être revalidé</strong> avant chaque réutilisation (⚠️ ne veut PAS dire « ne rien stocker ») |
+| <strong><code>no-store</code></strong> | 🧪 <strong>ne rien stocker du tout</strong> (confusion fréquente avec <code>no-cache</code>) |
+| <code>must-revalidate</code> ➕ | une fois périmée, doit être revalidée (interdit de servir du périmé) |
+| ➕ <code>immutable</code>, <code>stale-while-revalidate</code>, <code>stale-if-error</code>, <code>proxy-revalidate</code> | |</li>
+<li>Combinaison typique <strong>fort trafic</strong> : <code>Cache-Control: public, s-maxage=600</code> (le proxy sert 10 min ; le navigateur revalide) ; « <code>public, max-age</code> » ⇒ tout le monde peut cacher ; « <code>private, max-age=3600</code> » ⇒ seulement le navigateur, 1 h.</li>
+<li><strong>Rafraîchir</strong> : <code>F5</code>/<code>Ctrl+R</code> force souvent une revalidation, <code>Ctrl+Shift+R</code> un rechargement complet (selon le navigateur) ; la navigation normale utilise le cache.</li>
+</ul>
+<h2 id="6-modèle-de-validation">6. Modèle de validation<a href="#6-modèle-de-validation" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>On <strong>demande au serveur si la copie est toujours valide</strong> → <strong>toujours une requête réseau</strong>, mais si rien n'a changé la réponse est <strong>vide</strong> : <strong><code>304 Not Modified</code></strong> (⚠️ code à connaître par cœur : « c'est bon, tu peux réutiliser ta copie »). Sinon : <code>200</code> avec la nouvelle réponse.</li>
+<li><strong><code>Last-Modified: &lt;date&gt;</code></strong> (réponse) → le navigateur renvoie <strong><code>If-Modified-Since</code></strong> (requête). <strong>Basé sur une date</strong> (souvent <code>updatedAt</code> de l'entité). Résolution : la seconde.</li>
+<li><strong><code>ETag: &quot;abc123&quot;</code></strong> (réponse) → le navigateur renvoie <strong><code>If-None-Match</code></strong>. <strong>Valeur opaque</strong> (un hash/jeton représentant l'<strong>état</strong> de la ressource) ; ETag faible <code>W/&quot;...&quot;</code> ➕. Sert quand une date n'est pas suffisante.</li>
+<li>🧪 Les en-têtes de requête <strong><code>If-Modified-Since</code> / <code>If-None-Match</code></strong> sont envoyés <strong>automatiquement par le navigateur</strong> : on ne les configure pas.</li>
+<li><strong>Les deux modèles se combinent</strong> (expiration + validation) pour les sites à très fort trafic.</li>
+<li><strong>Validation vs expiration</strong> : expiration = <strong>0 requête réseau</strong> mais risque de servir du périmé ; validation = <strong>toujours</strong> une requête réseau, <strong>jamais périmé</strong> (l'appli décide quand tout le monde doit voir la nouvelle version), économise CPU/bande passante.</li>
+</ul>
+<h2 id="7-implémentation-symfony-">7. Implémentation Symfony 🧪<a href="#7-implémentation-symfony-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<h3 id="expiration--attribut-cache">Expiration : attribut <code>#[Cache]</code><a href="#expiration--attribut-cache" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<pre><code class="language-php">use Symfony\Component\HttpKernel\Attribute\Cache;   // ⚠️ composant HttpKernel, pas le composant « Cache » !
+
+#[Cache(maxage: 3600, public: true)]           // ou smaxage: 600, expires:, mustRevalidate:, vary:, lastModified:, etag:, staleWhileRevalidate:...
+#[Route('/my-page')]
+public function index(): Response { … }
+</code></pre>
+<ul>
+<li>Résultat : <code>Cache-Control: max-age=3600, public</code> (attribut ajouté en 6.2 ; ancien <code>@Cache</code> de SensioFrameworkExtraBundle).</li>
+<li>Sans mention de <code>public</code>/<code>private</code> : c'est <strong>privé</strong> (navigateur).</li>
+<li><strong>Programmatique</strong> sur l'objet <code>Response</code> :
+<ul>
+<li><code>$response-&gt;setPublic()</code> / <code>setPrivate()</code> ; <code>setMaxAge(3600)</code> ; <code>setSharedMaxAge(600)</code> (= <code>s-maxage</code>) ; <code>setExpires(DateTime)</code> ; <code>setEtag($hash)</code> ; <code>setLastModified(DateTime)</code> ; <code>setVary('Accept-Language')</code> ; <code>expire()</code>.</li>
+<li>🧪 <strong><code>$response-&gt;setCache([...])</code></strong> : <strong>une seule méthode pour tout définir</strong> avec un tableau (<code>'max_age'</code>, <code>'s_maxage'</code>, <code>'public'</code>, <code>'private'</code>, <code>'etag'</code>, <code>'last_modified'</code>, <code>'must_revalidate'</code>, <code>'immutable'</code>, <code>'no_store'</code>…).</li>
+</ul>
+</li>
+<li><strong>Validation</strong> avec <strong><code>Response::isNotModified(Request $request)</code></strong> 🧪 (à retenir !) :</li>
+</ul>
+<pre><code class="language-php">$response = new Response();
+$response-&gt;setLastModified($product-&gt;getUpdatedAt());   // 1. poser le validateur AVANT tout calcul lourd
+if ($response-&gt;isNotModified($request)) {               // 2. compare avec If-Modified-Since / If-None-Match
+    return $response;                                   // → statut 304 posé automatiquement, sans body
+}
+return $this-&gt;render('product/show.html.twig', ['product' =&gt; $product], $response);   // 3. sinon, on génère (3ᵉ argument de render = la Response)
+</code></pre>
+<ul>
+<li><code>isNotModified()</code> compare les validateurs, <strong>met le statut <code>304</code></strong> et vide le contenu si rien n'a changé ; retourne un booléen.</li>
+<li>Ordre : <strong>le validateur doit être calculé AVANT</strong> la génération coûteuse (base de données, Twig).</li>
+<li>🧪 <strong>Piège ETag</strong> : calculer l'ETag en <strong>hachant le contenu rendu</strong> (<code>md5($this-&gt;renderView(...))</code>) <strong>n'apporte presque rien</strong> — on recalcule quand même toute la page (SQL + Twig), on économise seulement la bande passante. L'ETag n'est <strong>rentable</strong> que s'il est <strong>moins cher que la génération</strong> (ex. un numéro de version/<code>updatedAt</code>).</li>
+<li><code>Response::isSuccessful()</code> : true pour 2xx (dans le code de réponse : <code>200 ≤ code &lt; 300</code>) ; un 304 est traité à part côté navigateur (jamais vu du front JS pour un <code>fetch</code> navigateur).</li>
+</ul>
+<h3 id="proxy-cache-php-intégré">Proxy cache PHP intégré<a href="#proxy-cache-php-intégré" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Symfony fournit <strong><code>HttpCache</code></strong> (<code>Symfony\Component\HttpKernel\HttpCache\HttpCache</code>), un <strong>reverse proxy en PHP</strong> qui <strong>enveloppe le Kernel</strong> (comme un mini-Varnish, exécuté avant l'application). <strong>Beaucoup moins performant</strong> que Varnish/Squid (écrit en C).</li>
+<li>🧪 <strong>Activation moderne</strong> : <code>framework.http_cache: true</code> (ou <code>{ enabled: true }</code>) dans <code>config/packages/framework.yaml</code> (avant : éditer <code>public/index.php</code> / <code>AppCache</code>). ➕ Options : <code>debug</code>, <code>trace_level</code>, <code>private_headers</code>, <code>allow_reload</code>, <code>allow_revalidate</code>, <code>stale_while_revalidate</code>, <code>stale_if_error</code>. En debug : en-tête <code>X-Symfony-Cache</code>.</li>
+<li>🧪 Si on demande « Symfony intègre-t-il un proxy/cache HTTP ? » → <strong>oui</strong>. « Le cache navigateur est-il automatique ? » → <strong>non</strong>.</li>
+</ul>
+<h2 id="8-esi-edge-side-includes-">8. ESI (Edge Side Includes) 🧪<a href="#8-esi-edge-side-includes-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>🧪 <strong>ESI = mécanisme pour mettre en cache une PARTIE d'une page, de façon indépendante</strong> (stratégie de cache <strong>par bloc</strong>). Ce <strong>n'est pas du cache côté client</strong> : ça ne fonctionne que <strong>côté serveur</strong>, avec un <strong>reverse proxy</strong> compatible ; ce n'est pas un moyen d'invalider des pages.</li>
+<li><strong>Proxys</strong> supportant les ESI : <strong>Varnish</strong> (qui l'a popularisé), Squid, Nginx, certains <strong>API gateways</strong> cloud (AWS API Gateway, Kong…) et le <strong>proxy PHP de Symfony (<code>HttpCache</code>)</strong>.</li>
+<li><strong>Activation</strong> (🧪 « à retenir dans la config de Symfony ») : <strong><code>framework.esi: true</code></strong> (ou <code>{ enabled: true }</code>) — l'une des rares fonctionnalités <strong>désactivées par défaut</strong> avec la <strong>traduction</strong> et le <strong>cache HTTP</strong> (empreinte perf).</li>
+<li><strong>Construire la page en plusieurs contrôleurs</strong> : chaque bloc est un <strong>contrôleur autonome</strong> (n'a pas besoin de route) ; Twig : <strong><code>{{ render_esi(controller('App\\Controller\\BlogController::recentPosts', { max: 5 })) }}</code></strong> (ou <code>render_esi(url('route'))</code>) ; ➕ <code>render_hinclude()</code> = équivalent côté client (JS).</li>
+<li><strong>Chaque fragment définit sa propre stratégie de cache</strong> (<code>s-maxage</code>…) : ex. « derniers billets » 1 h, le reste de la page 1 min.</li>
+<li><strong>Ce qui se passe</strong> : Symfony ne renvoie pas le contenu du fragment mais une balise <strong><code>&lt;esi:include src=&quot;/_fragment?…&quot;/&gt;</code></strong> ; <strong>c'est le reverse proxy qui l'intercepte</strong>, récupère (ou lit en cache) chaque fragment et assemble la page. Négociation : en-têtes <strong><code>Surrogate-Capability</code></strong> (requête) / <strong><code>Surrogate-Control</code></strong> (réponse).</li>
+<li>🧪 <strong>Si on voit la balise <code>&lt;esi:include&gt;</code> dans le code source côté navigateur</strong> → gros problème d'infrastructure : le proxy n'a pas traité les ESI (comme si le reverse proxy n'était pas branché).</li>
+<li>Cas d'usage : contenu <strong>dynamique</strong> derrière authentification (le « Bonjour Kevin » ne peut pas être caché pour tous) → on cache la page et on isole le petit bloc personnalisé.</li>
+</ul>
+<h2 id="9-divers">9. Divers<a href="#9-divers" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong><code>Vary</code></strong> ➕ : indique de quels en-têtes de requête dépend la réponse (<code>Vary: Accept-Language</code>) → clés de cache multiples.</li>
+<li><strong><code>Age</code></strong> ➕ : âge de la réponse dans le cache.</li>
+<li><code>Set-Cookie</code> / session ouverte → Symfony met <code>private</code> (le cache partagé ne doit pas la stocker).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>http_cache/*</code>, <code>http_cache.rst</code>, <code>reference/configuration/framework</code>.)</em></p>
+<h3 id="expiration">Expiration<a href="#expiration" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 ⚠️ <strong><code>setSharedMaxAge()</code> ≠ <code>setPublic()</code> + <code>setMaxAge()</code></strong> : <code>s-maxage</code> interdit à un cache d'utiliser une réponse <strong>périmée</strong> dans les scénarios <code>stale-if-error</code> (RFC 7234) → recommandé : utiliser <strong><code>public</code> + <code>max-age</code></strong>.</li>
+<li>🧪 <strong><code>Expires</code></strong> : la date est convertie automatiquement en <strong>GMT</strong> ; sa valeur est <strong>ignorée</strong> si <code>s-maxage</code> ou <code>max-age</code> est défini dans <code>Cache-Control</code> (RFC 7234).</li>
+</ul>
+<h3 id="validation">Validation<a href="#validation" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 Le cache met <strong><code>If-None-Match</code></strong> (= ETag de la réponse cachée) ou <strong><code>If-Modified-Since</code></strong> (= Last-Modified) sur la requête renvoyée à l'application : c'est ainsi que cache et serveur décident si la ressource a changé (→ <code>304</code>).</li>
+<li>⚠️ Apache 2.4 avec <code>mod_deflate</code>/<code>mod_brotli</code> <strong>modifie l'ETag</strong> (<code>foo</code> → <code>foo-gzip</code>/<code>foo-br</code>) → casse la validation par ETag ; options <code>DeflateAlterETag</code>/<code>BrotliAlterETag</code> ou règle <code>RequestHeader edit &quot;If-None-Match&quot;</code>.</li>
+</ul>
+<h3 id="invalidation">Invalidation<a href="#invalidation" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ À <strong>éviter</strong> si possible : un oubli d'invalidation = contenu périmé servi longtemps ; préférer des durées de vie courtes ou le <strong>modèle de validation</strong> ; et l'invalidation est <strong>spécifique à chaque reverse proxy</strong> (couplage).</li>
+</ul>
+<h3 id="esi--ssi">ESI / SSI<a href="#esi--ssi" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Chaque balise ESI exige une <strong>URL complète (fully-qualified)</strong>.</li>
+<li>🧪 Symfony considère qu'un gateway cache supporte ESI si la requête contient le header <strong><code>Surrogate-Capability</code></strong> dont la valeur contient <strong><code>ESI/1.0</code></strong> (n'importe où dans la chaîne ; le préfixe <code>abc=</code> n'a d'importance que s'il y a plusieurs surrogates).</li>
+<li>🧪 ⚠️ Le <strong>fragment listener</strong> ne répond qu'aux requêtes <strong>signées</strong> ; elles ne le sont que via le <em>fragment renderer</em> et la fonction Twig <strong><code>render_esi</code></strong>.</li>
+<li><strong>Varnish</strong> : ne supporte que l'attribut <strong><code>src</code></strong> des balises ESI (<code>onerror</code> et <code>alt</code> ignorés). SSI : mêmes fragments que pour ESI.</li>
+<li>Proxy/load balancer + HTTPS forcé → configurer les proxies de confiance (sinon boucle de redirection).</li>
+<li>⚠️ <code>http_method_override</code> + <strong>HttpCache</strong> (reverse proxy Symfony) : le kernel ignore <code>_method</code> → appeler <code>Request::enableHttpMethodParameterOverride()</code> <strong>avant</strong> <code>Request::createFromGlobals()</code> dans <code>public/index.php</code>.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Gateway cache</strong> = reverse proxy cache = surrogate cache = accélérateur HTTP. Reverse proxy Symfony : header de trace configurable (<code>trace_header</code>).</li>
+<li>🧪 Clé de cache = <strong>l'URI de la requête</strong> (sauf <code>Vary</code>). Les en-têtes posés <strong>dans le contrôleur</strong> priment sur l'attribut <strong><code>#[Cache]</code></strong> ; toutes les options des méthodes de <code>Response</code> existent aussi dans <code>#[Cache]</code>.</li>
+<li>Invalidation manuelle possible mais <strong>hors spec HTTP</strong> ; FOSHttpCacheBundle aide (Varnish et autres proxies).</li>
+<li><code>Vary: Accept-Encoding, User-Agent</code> → une version cachée par URI <strong>et</strong> par valeur de ces headers.</li>
+<li>🧪 <strong>304 Not Modified</strong> : la réponse ne contient <strong>que les headers</strong> (le cache réutilise sa version stockée). <strong>ETag faible</strong> : <code>setEtag($etag, true)</code>.</li>
+<li>ESI : variables passées à <code>render_esi</code> → arguments du contrôleur <strong>et</strong> partie de la <strong>clé de cache</strong>.</li>
+<li>Varnish : contenu dépendant des <strong>rôles</strong> → cache séparé par groupe (<em>User Context</em> de FOSHttpCacheBundle) ; VCL par défaut : <code>default.vcl</code> (v3) / <code>builtin.vcl</code> (v4).</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Les 4 en-têtes à connaître ? → <strong><code>Cache-Control</code>, <code>Expires</code></strong> (expiration) ; <strong><code>Last-Modified</code>, <code>ETag</code></strong> (validation).</li>
+<li>Quel en-tête est lié à <code>max-age</code> ? → <strong><code>Cache-Control</code></strong> (une <strong>directive</strong>, pas un en-tête).</li>
+<li><code>max-age</code> : quelle unité ? → <strong>secondes</strong>. <code>s-maxage</code> ? → <strong>caches partagés</strong>.</li>
+<li><code>no-cache</code> vs <code>no-store</code> ? → « stocker mais <strong>revalider</strong> » vs « <strong>ne rien stocker</strong> ».</li>
+<li><code>public</code> vs <code>private</code> ? → n'importe quel cache / <strong>navigateur seulement</strong>.</li>
+<li>Code renvoyé quand la copie est encore valide ? → <strong>304 Not Modified</strong>, <strong>sans corps</strong>.</li>
+<li>Expiration ou validation : laquelle fait toujours un appel réseau ? → <strong>validation</strong>.</li>
+<li>Comment mettre <code>max-age=3600, public</code> avec Symfony ? → <strong><code>#[Cache(maxage: 3600, public: true)]</code></strong> (HttpKernel) ou <code>$response-&gt;setMaxAge(3600)-&gt;setPublic()</code> / <code>setCache([...])</code>.</li>
+<li>Méthode pour gérer une requête conditionnelle ? → <strong><code>$response-&gt;isNotModified($request)</code></strong> (avant le calcul lourd).</li>
+<li>Pourquoi calculer un ETag en hachant le HTML rendu est-il quasi inutile ? → on <strong>régénère tout</strong> quand même.</li>
+<li>Symfony intègre un proxy cache PHP ? → <strong>Oui</strong>, <code>HttpCache</code> (<code>framework.http_cache</code>), mais moins performant que <strong>Varnish</strong>.</li>
+<li>Méthodes cachables par défaut ? → <strong><code>GET</code> (et <code>HEAD</code>)</strong> — les méthodes <strong>sûres</strong>.</li>
+<li>Le cache applicatif (Redis) est-il du cache HTTP ? → <strong>Non</strong> (composant <code>Cache</code>, PSR-6/16).</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/10-security/">← Security</a>            <a class="btn primary" href="../../quiz/11-http-caching/">🧠 Passer le quiz</a>            <a href="../../fiches/12-console/">Console →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

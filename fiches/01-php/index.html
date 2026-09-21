@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PHP — Fiche 1</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 01</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#1-covariance--contravariance-héritage--typage">1. Covariance / contravariance (héritage + typage)</a></li>
+                            <li class="l2"><a href="#2-namespaces">2. Namespaces</a></li>
+                            <li class="l2"><a href="#3-interfaces">3. Interfaces</a></li>
+                            <li class="l2"><a href="#4-classes-abstraites--final">4. Classes abstraites &amp; final</a></li>
+                            <li class="l2"><a href="#5-closures--fonctions-anonymes">5. Closures / fonctions anonymes</a></li>
+                            <li class="l2"><a href="#6-erreurs--exceptions">6. Erreurs &amp; exceptions</a></li>
+                            <li class="l2"><a href="#7-traits">7. Traits</a></li>
+                            <li class="l2"><a href="#8-non-couvert-à-réviser-seul-">8. Non couvert (à réviser seul ➕)</a></li>
+                            <li class="l2"><a href="#9-mini-quiz">9. Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/01-php/">🧠 Quiz du thème (13)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 01 — PHP</h1>
+<h2 id="1-covariance--contravariance-héritage--typage">1. Covariance / contravariance (héritage + typage)<a href="#1-covariance--contravariance-héritage--typage" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sur quoi ?</th>
+<th>Règle</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Covariance</strong></td>
+<td>type de <strong>retour</strong></td>
+<td>l'enfant peut être <strong>plus précis</strong></td>
+<td>parent <code>: Animal</code> → enfant <code>: Dog</code> ✅</td>
+</tr>
+<tr>
+<td><strong>Contravariance</strong></td>
+<td>type des <strong>arguments</strong></td>
+<td>l'enfant peut être <strong>moins précis</strong></td>
+<td>parent <code>(Dog $d)</code> → enfant <code>(Animal $a)</code> ou <code>(object $o)</code> ✅</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Inverse = <strong>Fatal error</strong> (retour moins précis, argument plus précis).</li>
+<li>Retour <code>Dog|Cat</code> chez l'enfant alors que le parent dit <code>Animal</code> : OK si les deux sont des <code>Animal</code>.</li>
+<li>Tester : <strong>3v4l.org</strong> (« eval.php »), exécute sur toutes les versions PHP.</li>
+</ul>
+<h2 id="2-namespaces">2. Namespaces<a href="#2-namespaces" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Déclaration en haut du fichier. Noms en PascalCase, PSR-4.</li>
+<li><code>use Foo\Bar;</code> · alias <code>use Foo\Bar as Baz;</code> · groupe <code>use Foo\{A, B};</code></li>
+<li>Fonctions/constantes : <code>use function Foo\bar;</code> · <code>use const Foo\BAR;</code></li>
+<li><strong>Espace global</strong> : <code>\DateTime</code>, <code>\Exception</code> → le <code>\</code> initial = classe <strong>native PHP</strong> (pas du code du projet).</li>
+<li>🧪 FQCN = nom complet avec namespace.</li>
+</ul>
+<h2 id="3-interfaces">3. Interfaces<a href="#3-interfaces" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Contiennent des <strong>signatures</strong> (méthodes publiques abstraites, <strong>sans corps</strong>) et <strong>des constantes</strong>.</li>
+<li>Une interface peut <strong>étendre</strong> une ou plusieurs interfaces (hérite des signatures).</li>
+<li>Une classe peut <strong>implémenter plusieurs</strong> interfaces (<code>implements A, B</code>) ; <strong>pas d'héritage multiple de classes</strong>.</li>
+<li><strong>Signature</strong> = visibilité + nom + arguments + types (tout sauf le corps).</li>
+<li>But : réduire le couplage.</li>
+<li>Natives (SPL/core) : <code>Countable</code> (<code>count()</code>), <code>Traversable</code>, <code>Iterator</code>, <code>IteratorAggregate</code>, <code>ArrayAccess</code>, <code>Stringable</code>, <code>JsonSerializable</code>, <code>Throwable</code>, <code>UnitEnum</code>/<code>BackedEnum</code> ➕…</li>
+<li>🧪 Question type : « quel nom n'existe pas ? » → repérer l'intrus (noms inversés/inventés).</li>
+</ul>
+<h2 id="4-classes-abstraites--final">4. Classes abstraites &amp; <code>final</code><a href="#4-classes-abstraites--final" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>abstract class</code> : <strong>non instanciable</strong>, sert à <strong>factoriser du code réutilisable</strong> (but principal, pas juste « ne pas instancier »).</li>
+<li><code>final class</code> : <strong>non héritable</strong>. <code>final</code> sur une méthode : non redéfinissable.</li>
+<li>🧪 <code>final abstract class</code> → <strong>Fatal error</strong> (contradictoire).</li>
+<li>Une classe <code>final</code> peut implémenter une interface.</li>
+<li><strong>Union types</strong> <code>string|Stringable</code> (PHP 8.0). <strong><code>Stringable</code></strong> : interface auto-implémentée par toute classe ayant <code>__toString()</code> (PHP 8.0).</li>
+</ul>
+<h2 id="5-closures--fonctions-anonymes">5. Closures / fonctions anonymes<a href="#5-closures--fonctions-anonymes" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Anonyme = callback = <code>Closure</code> (PHP la convertit en objet <code>Closure</code>).</li>
+<li>Utilisables <strong>hors classe</strong> (ex. <code>array_map(function ($x) { return $x * 2; }, $arr)</code>).</li>
+<li>Une closure classique <strong>n'hérite pas</strong> des variables du parent → <code>use ($x)</code> (par valeur, <code>use (&amp;$x)</code> par référence).</li>
+<li><strong>Arrow function</strong> <code>fn($x) =&gt; $x * 2</code> (PHP 7.4) : une seule expression, <code>return</code> implicite, <strong>capture auto</strong> du contexte parent (par valeur).</li>
+<li>Classe <code>Closure</code> : <code>bind()</code>, <code>bindTo()</code>, <code>call()</code>, <code>fromCallable()</code> — rare, sert à lier un <code>$this</code>/scope (utilisé par les frameworks/tests).</li>
+<li>➕ First-class callable : <code>strlen(...)</code>, <code>$obj-&gt;method(...)</code> (PHP 8.1).</li>
+</ul>
+<h2 id="6-erreurs--exceptions">6. Erreurs &amp; exceptions<a href="#6-erreurs--exceptions" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><strong>Niveaux <code>E_*</code></strong> (non fatals : le script continue) : <code>E_WARNING</code>, <code>E_NOTICE</code>, <code>E_STRICT</code>, <code>E_DEPRECATED</code>, <code>E_USER_*</code>. <strong>Fatals</strong> : <code>E_ERROR</code>, <code>E_PARSE</code>, <code>E_COMPILE_ERROR</code>.</p>
+<ul>
+<li>🧪 Non fatal → <strong>warning et strict</strong> (pas <code>E_PARSE</code>, pas <code>E_ERROR</code>). Tous les types commencent par <code>E_</code>.</li>
+<li><code>error_reporting(E_ALL &amp; ~E_NOTICE)</code> : <strong>masque binaire</strong> (<code>|</code>, <code>&amp;</code>, <code>~</code>). Aussi <code>ini_set('display_errors', …)</code>, <code>php.ini</code>.</li>
+<li>Lever/journaliser : <code>trigger_error()</code>, <code>error_log()</code>.</li>
+<li><strong>Hiérarchie</strong> (PHP 7+) : <code>Throwable</code> (interface) → <code>Error</code> (erreurs moteur : <code>TypeError</code>, <code>DivisionByZeroError</code>, <code>ParseError</code>…) et <code>Exception</code>.</li>
+<li><code>Error</code> <strong>se catche</strong> maintenant. <code>catch (\Throwable $e)</code> attrape tout.</li>
+<li>Bonne pratique : <strong>lever des <code>Exception</code>, jamais des <code>Error</code></strong> (réservées à PHP).</li>
+</ul>
+<p><strong><code>try / catch / finally</code></strong></p>
+<ul>
+<li>Catch multiple : <code>catch (A | B $e)</code>.</li>
+<li>Catch <strong>sans variable</strong> : <code>catch (Exception)</code> (PHP 8.0 — l'intervenant a dit 7.x, c'est faux).</li>
+<li>🧪 <code>finally</code> s'exécute <strong>toujours</strong> : après un <code>return</code> dans <code>try</code>, après un <code>return</code> dans <code>catch</code>, même si le <code>catch</code> lève une exception.</li>
+<li><strong>Seule exception</strong> : <code>exit</code> / <code>die</code> (processus terminé) → <code>finally</code> non exécuté.</li>
+<li>🧪 <code>2/0</code> en PHP 8 lève <code>DivisionByZeroError</code> (une <code>Error</code>) : <code>catch (Exception)</code> ne l'attrape <strong>pas</strong>, <code>catch (Error)</code> ou <code>Throwable</code> oui.</li>
+</ul>
+<h2 id="7-traits">7. Traits<a href="#7-traits" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Servent à partager du code <strong>horizontalement</strong> (au lieu de l'héritage vertical). PHP fait quasi un <strong>copier-coller</strong> dans la classe → accès à <code>$this</code>, aux constantes, aux méthodes de la classe finale.</li>
+<li>Plusieurs traits : <code>use A, B;</code> (ou plusieurs <code>use</code>).</li>
+<li><strong>Priorité</strong> : méthode de la <strong>classe concrète</strong> &gt; méthode du <strong>trait</strong> &gt; méthode de la <strong>classe parente</strong>.
+<ul>
+<li>🧪 Trait dans la classe de base + même méthode dans l'enfant concret → l'enfant gagne. Trait dans la classe concrète + méthode héritée → le <strong>trait</strong> gagne (il « écrase » l'héritage).</li>
+</ul>
+</li>
+<li><strong>Conflit</strong> (2 traits, même méthode, même classe) → Fatal error, résoudre avec :</li>
+</ul>
+<pre><code class="language-php">use A, B {
+    A::hello insteadof B;      // choisit A
+    B::hello as helloFromB;    // garde B sous un autre nom (peut aussi changer la visibilité)
+}
+</code></pre>
+<h2 id="8-non-couvert-à-réviser-seul-">8. Non couvert (à réviser seul ➕)<a href="#8-non-couvert-à-réviser-seul-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>SPL / évolutions PHP</strong> (reporté au début de la fiche suivante).</li>
+<li>PHP 8.x : enums (<code>enum</code>, backed enums), <code>readonly</code> (props 8.1, classes 8.2), <code>match</code>, attributs <code>#[...]</code>, named arguments, constructor promotion, nullsafe <code>?-&gt;</code>, <code>never</code>, <code>new</code> dans les initialiseurs, types <code>null</code>/<code>false</code>/<code>true</code> standalone.</li>
+<li><strong>PHP 8.4 (requis par Symfony 8)</strong> : property hooks (<code>get</code>/<code>set</code>), asymmetric visibility (<code>public private(set)</code>), <code>new Foo()-&gt;bar()</code> sans parenthèses, lazy objects, <code>#[\Deprecated]</code>, <code>array_find</code>/<code>array_any</code>/<code>array_all</code>.</li>
+</ul>
+<h2 id="9-mini-quiz">9. Mini-quiz<a href="#9-mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Un enfant peut-il redéclarer <code>foo(Dog $d)</code> en <code>foo(Animal $a)</code> ? → <strong>Oui</strong> (contravariance).</li>
+<li><code>final abstract class A {}</code> ? → <strong>Fatal error</strong>.</li>
+<li><code>try { return 1; } finally { echo 'x'; }</code> → affiche <code>x</code> puis retourne 1.</li>
+<li>Quel <code>E_*</code> n'est <strong>pas</strong> fatal : <code>E_ERROR</code>, <code>E_WARNING</code>, <code>E_PARSE</code> ? → <code>E_WARNING</code>.</li>
+<li><code>Interface</code> peut contenir : méthodes sans corps ✅, constantes ✅, propriétés ❌, corps de méthode ❌.</li>
+<li>Héritage multiple de classes en PHP ? → <strong>Non</strong> ; interfaces multiples et traits multiples <strong>oui</strong>.</li>
+<li>Que fait <code>\</code> devant <code>\DateTime</code> dans un fichier namespacé ? → référence la classe de l'<strong>espace global</strong> (native).</li>
+</ol>
+
+        <nav class="pager">
+            <span></span>            <a class="btn primary" href="../../quiz/01-php/">🧠 Passer le quiz</a>            <a href="../../fiches/02-http/">HTTP →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

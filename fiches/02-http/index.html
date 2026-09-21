@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTTP — Fiche 2</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 02</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#a-fin-de-php--ce-que-chaque-version-a-apporté">A. Fin de PHP : ce que chaque version a apporté</a></li>
+                            <li class="l2"><a href="#b-http">B. HTTP</a></li>
+                            <li class="l3"><a href="#1-symfony--framework-http-request--response">1. Symfony = framework HTTP (request → response)</a></li>
+                            <li class="l3"><a href="#2-versions-du-protocole">2. Versions du protocole</a></li>
+                            <li class="l3"><a href="#3-structure-dune-requête">3. Structure d&#039;une requête</a></li>
+                            <li class="l3"><a href="#4-méthodes-http-9-dans-les-rfc">4. Méthodes HTTP (9 dans les RFC)</a></li>
+                            <li class="l3"><a href="#5-status-codes-️-à-connaître-par-familles-avant-tout">5. Status codes (⚠️ à connaître par familles avant tout)</a></li>
+                            <li class="l3"><a href="#6-cookies-header-set-cookie-en-réponse-cookie-en-requête">6. Cookies (header Set-Cookie en réponse, Cookie en requête)</a></li>
+                            <li class="l3"><a href="#7-cache-survol--voir-la-fiche-http-caching">7. Cache (survol — voir la fiche HTTP Caching)</a></li>
+                            <li class="l3"><a href="#8-négociation-de-contenu-le-client-envoie-le-serveur-interprète">8. Négociation de contenu (le client envoie, le serveur interprète)</a></li>
+                            <li class="l3"><a href="#9-clients-http-en-php">9. Clients HTTP en PHP</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#httpfoundation">HttpFoundation</a></li>
+                            <li class="l3"><a href="#requêtes-http-introduction">Requêtes HTTP (introduction)</a></li>
+                            <li class="l3"><a href="#httpclient-composant-symfonyhttp-client">HttpClient (composant symfony/http-client)</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#c-mini-quiz">C. Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/02-http/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 02 — HTTP</h1>
+<hr />
+<h2 id="a-fin-de-php--ce-que-chaque-version-a-apporté">A. Fin de PHP : ce que chaque version a apporté<a href="#a-fin-de-php--ce-que-chaque-version-a-apporté" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p>L'intervenant a fait une frise des nouveautés. Retenir surtout <strong>l'ordre grossier</strong> et les nouveautés 8.x (&quot;à bosser pour l'examen&quot;).</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Nouveautés à connaître</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.0</td>
+<td><code>declare(strict_types=1)</code> (<strong>par fichier</strong> seulement), types scalaires arg/retour, <code>&lt;=&gt;</code> (spaceship : -1/0/1), <code>??</code> (null coalescing = ternaire + <code>isset</code>), group use</td>
+</tr>
+<tr>
+<td>7.1</td>
+<td>type nullable <code>?T</code>, <code>iterable</code>, <code>void</code>, <strong>visibilité des constantes</strong>, multi-catch <code>A | B</code></td>
+</tr>
+<tr>
+<td>7.2</td>
+<td>type <code>object</code>, Argon2 (sodium)</td>
+</tr>
+<tr>
+<td>7.3</td>
+<td>trailing comma dans les appels de fonctions, heredoc/nowdoc flexibles</td>
+</tr>
+<tr>
+<td><strong>7.4</strong></td>
+<td><strong>propriétés typées</strong>, arrow functions <code>fn</code>, <code>??=</code>, spread dans les tableaux, <strong>preloading</strong> (<code>opcache.preload</code>)</td>
+</tr>
+<tr>
+<td><strong>8.0</strong></td>
+<td><strong>named arguments</strong>, <strong>attributs</strong>, <strong>constructor promotion</strong>, <strong>union types</strong>, <strong><code>match</code></strong>, nullsafe <code>?-&gt;</code>, <code>mixed</code>, <code>static</code> en retour, <code>Stringable</code>, <code>throw</code> en expression</td>
+</tr>
+<tr>
+<td><strong>8.1</strong></td>
+<td><strong>enums</strong>, <strong><code>readonly</code></strong> (propriétés), <code>never</code>, <code>new</code> dans les initialiseurs, first-class callable <code>f(...)</code>, <code>final</code> sur constantes de classe, intersection types</td>
+</tr>
+<tr>
+<td>8.2</td>
+<td>classes <code>readonly</code></td>
+</tr>
+<tr>
+<td>➕ 8.3</td>
+<td>constantes de classe typées, <code>#[\Override]</code></td>
+</tr>
+<tr>
+<td>➕ 8.4</td>
+<td>property hooks, asymmetric visibility, <code>new Foo()-&gt;bar()</code>, <code>#[\Deprecated]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Points de détail :</p>
+<ul>
+<li><strong><code>strict_types</code></strong> : limité au fichier où il est déclaré → peu de code réellement strict si les vendors ne l'utilisent pas.</li>
+<li><strong>Typage</strong> : on peut typer à <strong>3 endroits</strong> (argument, retour, propriété). Un « réflexe » attendu ; petit gain de perf.</li>
+<li><strong><code>??</code></strong> : évalue la valeur si elle existe et n'est pas <code>null</code> (sans notice si l'index n'existe pas), sinon la valeur de droite.</li>
+<li><strong>Opérateur spread <code>...</code></strong> : méthode <strong>variadique</strong> (nombre d'arguments infini, ex. <code>dump()</code>).</li>
+<li><strong>Preloading</strong> : PHP charge des classes en mémoire avant la requête. Symfony fournit <code>config/preload.php</code>. Sélectionner peu de classes (sinon mémoire gaspillée).</li>
+<li><strong>Constructor promotion</strong> : <code>public function __construct(private string $name) {}</code> = déclaration de propriété + argument + assignation.</li>
+<li><strong><code>never</code></strong> vs <strong><code>void</code></strong> : <code>void</code> retourne sans valeur (le script continue) ; <code>never</code> ne retourne <strong>jamais</strong> (exception ou <code>exit</code>).</li>
+<li><strong><code>readonly</code></strong> : assignable <strong>une seule fois</strong> (dans le scope de la classe, typiquement le constructeur) ; sinon <strong>Error</strong>. Propriété <code>readonly</code> = obligatoirement typée. Sans setter possible.</li>
+<li><strong><code>abstract</code>/<code>private</code> dans les traits</strong>, constantes dans les traits (8.2) : possibles, juste à savoir. Un trait = copier-coller.</li>
+<li><strong><code>match</code></strong> : « switch amélioré » → comparaison <strong>stricte</strong> (<code>===</code>), retourne une valeur, pas de <code>break</code>, <code>UnhandledMatchError</code> si aucun cas ne correspond ➕.</li>
+<li>Named arguments : existaient déjà en Twig (~10 ans avant PHP). Mythe : l'examen <strong>ne demande pas</strong> de connaître l'ordre des arguments par cœur.</li>
+<li>Attributs = natifs dans le moteur PHP (≠ annotations docblock lues par une lib externe).</li>
+</ul>
+<hr />
+<h2 id="b-http">B. HTTP<a href="#b-http" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<h3 id="1-symfony--framework-http-request--response">1. Symfony = framework HTTP (request → response)<a href="#1-symfony--framework-http-request--response" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Symfony n'est <strong>pas vraiment MVC</strong> : pas de « M » (Doctrine n'en fait <strong>pas</strong> partie, on peut installer Symfony sans).</li>
+<li>Philosophie : <strong>un contrôleur reçoit un objet <code>Request</code> et doit renvoyer un objet <code>Response</code></strong>. C'est vrai partout dans le framework.</li>
+<li>On dit : « framework <strong>HTTP</strong> » ou « <strong>request/response</strong> ».</li>
+</ul>
+<h3 id="2-versions-du-protocole">2. Versions du protocole<a href="#2-versions-du-protocole" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP/1.1</td>
+<td>Le <code>Host</code> est <strong>obligatoire</strong></td>
+</tr>
+<tr>
+<td><strong>HTTP/2</strong></td>
+<td><strong>multiplexing</strong> : plusieurs requêtes en parallèle sur une même connexion TCP, réponses traitées dès qu'elles arrivent (pas séquentielles)</td>
+</tr>
+<tr>
+<td>HTTP/3</td>
+<td>basé sur <strong>QUIC</strong> (Google), sur UDP au lieu de TCP ; meilleure gestion des changements de réseau (wifi → 4G). Se joue <strong>côté réseau</strong>, pas côté dev → pas de question attendue</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-structure-dune-requête">3. Structure d'une requête<a href="#3-structure-dune-requête" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<pre><code>GET /contact HTTP/1.1          ← méthode  chemin  version du protocole
+Host: example.com              ← headers (1 par ligne)
+Accept: text/html
+Cache-Control: no-cache
+User-Agent: Mozilla/5.0
+                               ← ligne vide = début du body (optionnel)
+</code></pre>
+<ul>
+<li>🧪 <strong>Seul header obligatoire : <code>Host</code></strong> (sans lui on ne sait pas quel site).</li>
+<li><code>User-Agent</code> : libre, envoyé par le client (les navigateurs sont des clients HTTP, comme cURL ou HttpClient).</li>
+<li>Le <strong>body</strong> existe dans la requête (POST…) <strong>et</strong> dans la réponse, mais est optionnel dans les deux.</li>
+<li>Réponse : même format, sauf que la première ligne est <code>HTTP/1.1 200 OK</code> = <strong>version + status code + reason phrase</strong> (plus de méthode).</li>
+<li>Headers de réponse courants : <code>Content-Type</code>, <code>Content-Length</code> (🧪 = taille du contenu), <code>Date</code>, <code>Server</code>, <code>Cache-Control</code>…</li>
+</ul>
+<h3 id="4-méthodes-http-9-dans-les-rfc">4. Méthodes HTTP (9 dans les RFC)<a href="#4-méthodes-http-9-dans-les-rfc" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<p><code>GET</code>, <code>HEAD</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>, <code>CONNECT</code>, <code>OPTIONS</code>, <code>TRACE</code>, <code>PATCH</code>.</p>
+<ul>
+<li><code>GET</code> lecture · <code>HEAD</code> comme GET <strong>sans body</strong> (vérifier qu'une URL répond, monitoring) · <code>POST</code> création (→ souvent <strong>201</strong>) · <code>PUT</code> remplacement/édition · <code>PATCH</code> <strong>modification partielle</strong> · <code>DELETE</code> suppression · <code>OPTIONS</code> capacités du serveur / <strong>preflight CORS</strong> · <code>TRACE</code> debug · <code>CONNECT</code> tunnel (proxy).</li>
+<li>➕ <strong>Sûres</strong> (lecture seule) : GET, HEAD, OPTIONS, TRACE. <strong>Idempotentes</strong> : les sûres + PUT + DELETE. <strong>POST et PATCH ne le sont pas.</strong></li>
+<li>Un navigateur (HTML) n'envoie que GET/POST → Symfony émule les autres avec un champ <code>_method</code>.</li>
+</ul>
+<h3 id="5-status-codes-️-à-connaître-par-familles-avant-tout">5. Status codes (⚠️ à connaître par familles avant tout)<a href="#5-status-codes-️-à-connaître-par-familles-avant-tout" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Famille</th>
+<th>Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1xx</td>
+<td>Information (rares)</td>
+</tr>
+<tr>
+<td>2xx</td>
+<td><strong>Succès</strong></td>
+</tr>
+<tr>
+<td>3xx</td>
+<td><strong>Redirection</strong></td>
+</tr>
+<tr>
+<td>4xx</td>
+<td><strong>Erreur client</strong></td>
+</tr>
+<tr>
+<td>5xx</td>
+<td><strong>Erreur serveur</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Codes à connaître :</p>
+<ul>
+<li><strong>200</strong> OK · <strong>201</strong> Created (POST API) · <strong>204</strong> No Content (succès <strong>sans body</strong>, ex. DELETE).</li>
+<li><strong>301</strong> Moved Permanently · <strong>302</strong> Found (temporaire) · <strong>303</strong> See Other · <strong>304</strong> Not Modified (cache/validation) · <strong>307</strong> Temporary Redirect · <strong>308</strong> Permanent Redirect.
+<ul>
+<li>➕ <strong>301/302</strong> : le client peut changer POST en GET. <strong>307/308</strong> : la <strong>méthode et le body sont conservés</strong>. Permanent = 301/308 ; temporaire = 302/307.</li>
+<li>⚠️ L'intervenant ne se souvenait plus de la différence 307/308 : c'est bien <strong>temporaire vs permanent</strong>.</li>
+<li>⚠️ « 304 = redirection » dit à l'oral : c'est dans la famille 3xx mais sert à la <strong>validation du cache</strong> (pas de body, le client réutilise sa copie).</li>
+</ul>
+</li>
+<li>🧪 <strong>400</strong> Bad Request · <strong>401</strong> Unauthorized · <strong>403</strong> Forbidden · <strong>404</strong> Not Found · <strong>405</strong> Method Not Allowed ➕ · <strong>422</strong> Unprocessable ➕ · <strong>429</strong> Too Many Requests ➕.
+<ul>
+<li><strong>401 vs 403</strong> (piège n°1) : <strong>401 = pas authentifié</strong> (« je ne sais pas qui tu es »), <strong>403 = authentifié mais pas autorisé</strong> (« je sais qui tu es, tu n'as pas le droit »). Nom trompeur : « Unauthorized » signifie en fait <em>unauthenticated</em>. Mnémo : on s'authentifie <strong>avant</strong> d'être autorisé.</li>
+<li><strong>Symfony renvoie 403</strong> par défaut quand <code>AccessDeniedException</code> (utilisateur connecté sans droit) ; pour un anonyme ça redirige vers le login / 401 selon le firewall.</li>
+</ul>
+</li>
+<li><strong>500</strong> Internal Server Error · <strong>502</strong> Bad Gateway · <strong>503</strong> Service Unavailable · <strong>504</strong> Gateway Timeout.</li>
+<li>Exemple pointu classique : <strong>431</strong> = Request Header Fields Too Large. L'intervenant précise que l'examen <strong>ne posera pas</strong> de questions aussi pointues ; il reste sur les codes courants (200 → 404, 403…).</li>
+</ul>
+<h3 id="6-cookies-header-set-cookie-en-réponse-cookie-en-requête">6. Cookies (header <code>Set-Cookie</code> en réponse, <code>Cookie</code> en requête)<a href="#6-cookies-header-set-cookie-en-réponse-cookie-en-requête" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<p>Attributs : nom=valeur, <code>Expires</code>/<code>Max-Age</code>, <code>Domain</code>, <code>Path</code>, et surtout :</p>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🧪 <strong><code>Secure</code></strong></td>
+<td>Le cookie n'est envoyé qu'en <strong>HTTPS</strong> (pas <code>HttpOnly</code> !)</td>
+</tr>
+<tr>
+<td><strong><code>HttpOnly</code></strong></td>
+<td><strong>Inaccessible au JavaScript</strong> (<code>document.cookie</code>) → protège du vol par XSS</td>
+</tr>
+<tr>
+<td><strong><code>SameSite</code></strong></td>
+<td><code>Strict</code> (seulement si on est déjà sur le site), <code>Lax</code> (envoyé aussi sur navigation top-level, ex. clic depuis un autre site), <code>None</code> (toujours envoyé, ➕ <strong>exige <code>Secure</code></strong>)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Résumé sécurité : HTTPS partout + <code>Secure</code> + <code>HttpOnly</code> + <code>SameSite</code> = l'essentiel est couvert.</li>
+<li>Configurable globalement dans le framework (<code>framework.session.cookie_secure</code>, <code>cookie_httponly</code>, <code>cookie_samesite</code>) ➕.</li>
+</ul>
+<h3 id="7-cache-survol--voir-la-fiche-http-caching">7. Cache (survol — voir la fiche HTTP Caching)<a href="#7-cache-survol--voir-la-fiche-http-caching" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 Le <strong>header</strong> est <strong><code>Cache-Control</code></strong> ; <strong><code>no-cache</code></strong> est une <strong>directive</strong> (valeur), pas un header. « Quel header force le rafraîchissement ? » → <code>Cache-Control</code>.</li>
+<li>➕ <code>no-cache</code> = cache autorisé mais <strong>revalidation obligatoire</strong> ; <code>no-store</code> = <strong>ne rien stocker</strong>.</li>
+</ul>
+<h3 id="8-négociation-de-contenu-le-client-envoie-le-serveur-interprète">8. Négociation de contenu (le <strong>client</strong> envoie, le <strong>serveur</strong> interprète)<a href="#8-négociation-de-contenu-le-client-envoie-le-serveur-interprète" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Accept</code></strong></td>
+<td>formats de contenu souhaités (<code>text/html</code>, <code>application/json</code>…)</td>
+</tr>
+<tr>
+<td><strong><code>Accept-Language</code></strong></td>
+<td>🧪 <strong>langues préférées</strong> (le navigateur le déduit de l'OS)</td>
+</tr>
+<tr>
+<td><strong><code>Accept-Encoding</code></strong></td>
+<td>compressions supportées (<code>gzip</code>, <code>br</code>, <code>zstd</code>…)</td>
+</tr>
+<tr>
+<td><code>Accept-Charset</code></td>
+<td>jeux de caractères (quasi toujours UTF-8, peu utilisé)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Valeur de qualité <code>q</code></strong> (0 à 1) : priorité. <code>fr;q=0.9, en;q=0.8</code>. <code>1</code> = préférée, <code>0</code> = jamais. Par défaut <code>q=1</code>.</li>
+<li>Côté Symfony : <code>$request-&gt;getPreferredLanguage([...])</code>, <code>$request-&gt;getLanguages()</code>, <code>$request-&gt;getAcceptableContentTypes()</code> ➕.</li>
+</ul>
+<h3 id="9-clients-http-en-php">9. Clients HTTP en PHP<a href="#9-clients-http-en-php" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Tous sont des surcouches de <strong>cURL</strong> (ext. PHP) : Guzzle, Symfony HttpClient…</li>
+<li><strong>Composant HttpClient</strong> (Symfony, créé par Nicolas Grekas) :
+<ul>
+<li><strong>Standalone</strong> (autonome) : utilisable sans le framework ni d'autres composants. « Standalone » dans un slide = « autonome » → on peut ne pas creuser cet aspect, la certification vise surtout l'intégration <strong>framework</strong>.</li>
+<li><code>HttpClient::create()</code> (factory) → <code>HttpClientInterface</code>.</li>
+<li>Deux méthodes principales : <strong><code>request()</code></strong> et <strong><code>stream()</code></strong> (➕ <code>withOptions()</code>). <code>request('GET', $url, $options)</code> → <code>ResponseInterface</code>.</li>
+<li>➕ Réponses <strong>lazy / non bloquantes</strong> : la requête part, on ne bloque qu'en lisant le statut/contenu.</li>
+</ul>
+</li>
+<li><strong>Config framework</strong> (<code>config/packages/framework.yaml</code>) :</li>
+</ul>
+<pre><code class="language-yaml">framework:
+    http_client:
+        default_options: { ... }
+        scoped_clients:
+            github.client:            # nom libre
+                scope: 'https://api\.github\.com'   # ou directement base_uri
+                base_uri: 'https://api.github.com'
+                headers: { Accept: 'application/vnd.github.v3+json' }
+                auth_bearer: '%env(GITHUB_TOKEN)%'
+</code></pre>
+<ul>
+<li><code>base_uri</code> : on ne met plus que le <strong>chemin</strong> dans le code (<code>$client-&gt;request('GET', '/repos/...')</code>) — c'est ce que l'intervenant voit le plus utilisé.</li>
+<li>Toute option de requête est configurable (headers, auth, timeout…).</li>
+<li><strong>Autowiring par nom d'argument</strong> : le nom de la variable du constructeur est mis en correspondance avec le nom du client, avec tolérance camelCase / snake_case :</li>
+</ul>
+<pre><code class="language-php">public function __construct(private HttpClientInterface $githubClient) {}   // → client &quot;github.client&quot;
+</code></pre>
+<ul>
+<li>Si le nom ne correspond à rien → le client HTTP <strong>par défaut</strong> est injecté (pas d'erreur).</li>
+<li>Même mécanisme : Monolog (channels), Doctrine (entity managers). Détaillé dans la fiche Dependency Injection.</li>
+<li>On peut aussi forcer explicitement avec <code>#[Target('github.client')]</code> ➕ ou en YAML.</li>
+<li>Requêtes <strong>asynchrones</strong> : reporté à la fiche suivante (non couvert ici).</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Source : branche 8.0 de symfony-docs — <code>components/http_foundation</code>, <code>http_client</code>, <code>introduction/http_fundamentals</code>.)</em></p>
+<h3 id="httpfoundation">HttpFoundation<a href="#httpfoundation" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 <strong><code>JsonResponse</code></strong> : le constructeur a un comportement JSON « non standard » → <code>new JsonResponse(null)</code> produit un <strong>objet vide</strong> <code>{}</code> et non <code>null</code>. Contournement : <code>$response-&gt;setData(null)</code>. (Non corrigeable pour cause de BC promise.)</li>
+<li><code>setExpires()</code>, <code>setLastModified()</code>, <code>setDate()</code> acceptent tout <code>\DateTimeInterface</code> (y compris les objets <strong>immutables</strong>).</li>
+<li><strong>Streaming</strong> : <code>flush()</code> ne vide <strong>pas</strong> les buffers → si <code>ob_start()</code> ou <code>output_buffering</code> (php.ini) est actif, il faut <code>ob_flush()</code> puis <code>flush()</code>. Le serveur web peut aussi bufferiser (nginx : header de réponse <code>X-Accel-Buffering: no</code>).</li>
+<li>⚠️ <strong>Server-Sent Events (SSE)</strong> : garde une connexion HTTP ouverte par client (coûteux) → pour beaucoup de connexions concurrentes, utiliser <strong>Mercure</strong> (hub dédié).</li>
+<li><strong><code>BinaryFileResponse</code></strong> : ne gère <code>X-Sendfile</code> que si le header <code>X-Sendfile-Type</code> est présent (Apache : pas par défaut → <code>mod_headers</code> + <code>RequestHeader set X-Sendfile-Type X-Sendfile</code>). Si le fichier vient d'être créé pendant la même requête, il peut être envoyé <strong>vide</strong> (stats en cache) → <code>clearstatcache(true, $file)</code>.</li>
+</ul>
+<h3 id="requêtes-http-introduction">Requêtes HTTP (introduction)<a href="#requêtes-http-introduction" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Il existe <strong>9 méthodes HTTP</strong> dans la spec, mais les navigateurs ne supportent que <strong>GET et POST</strong> dans les formulaires HTML (les autres : <code>XMLHttpRequest</code>/fetch) → d'où le <code>_method</code> de Symfony (voir fiche Forms/Routing).</li>
+</ul>
+<h3 id="httpclient-composant-symfonyhttp-client">HttpClient (composant <code>symfony/http-client</code>)<a href="#httpclient-composant-symfonyhttp-client" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Scoped client</strong> : les options passées à <code>request()</code> sont <strong>fusionnées</strong> avec celles du client scopé et <strong>ont priorité</strong> (elles écrasent/étendent). Les URI relatives sont fusionnées avec <code>base_uri</code> selon les règles de la RFC 3986.</li>
+<li><strong>Basic auth</strong> aussi possible dans l'URL (<code>http://user:pass@example.com</code>). Avec <code>HttpClient::createForBaseUri()</code>, les credentials ne sont <strong>envoyés qu'à cet hôte</strong> (pas de fuite vers d'autres hôtes). <strong>NTLM</strong> exige le transport <strong>cURL</strong>.</li>
+<li>Transports : <code>AmpHttpClient</code> nécessite le paquet <code>amphp/http-client</code> ; certaines options cURL <strong>ne peuvent pas être surchargées</strong> (exception).</li>
+<li>⚠️ Si tu fixes toi-même <code>Accept-Encoding</code> (ex. <code>gzip</code>), <strong>tu dois décompresser toi-même</strong>.</li>
+<li>🧪 <strong>Non bloquant</strong> : <code>$response-&gt;getInfo()</code> est non bloquant → retourne des infos <strong>live</strong>, certaines peuvent être inconnues (ex. <code>http_code</code> pas encore reçu) ; par conception il ne lève pas d'exception réseau. <code>toStream()</code> vient de <code>StreamableInterface</code>.</li>
+<li>Bodies <code>text/*</code>, JSON et XML sont <strong>bufferisés</strong> dans <code>php://temp</code> par défaut → option <code>buffer</code> (<code>true</code>/<code>false</code>/closure sur les headers).</li>
+<li><strong>Concurrence</strong> : max <strong>6 connexions par hôte</strong> par défaut (<code>max_host_connections</code>) ; traiter par lots si beaucoup de requêtes.</li>
+<li>🧪 <strong>Timeouts</strong> : <code>timeout</code> = temps d'<strong>inactivité</strong> toléré, pas la durée totale ; pour limiter la durée totale d'une requête → <code>max_duration</code>.</li>
+<li>PSR-18/PSR-17 : <code>auto_upgrade_http_version</code> est ignoré pour les requêtes <strong>HTTP/1.0</strong> (elles gardent leur version).</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><code>Request::duplicate()</code> copie une requête ; <code>Request::initialize()</code> change plusieurs paramètres d'un coup. <code>Request</code>/<code>Response</code> = composant <strong>autonome</strong> <code>symfony/http-foundation</code> (sessions, uploads inclus).</li>
+<li>HttpClient : interopérable avec les abstractions PHP courantes (PSR-18, Symfony Contracts…) → autowiring possible. Upload JSON → option <strong><code>json</code></strong> (encode + <code>Content-Type: application/json</code> automatique) plutôt que <code>body</code>. <code>FormDataPart</code> avec tableaux multidimensionnels ajoute <code>[clé]</code> aux noms de champs.</li>
+<li>Multiplexing : option <strong><code>user_data</code></strong> + <code>getInfo('user_data')</code> pour identifier chaque réponse. Timeout <strong><code>0</code></strong> = surveillance non bloquante.</li>
+<li><strong>Cache HTTP côté client</strong> : asynchrone → la réponse doit être <strong>entièrement consommée</strong> (<code>getContent()</code> ou stream) pour être stockée ; configurer une <em>retry strategy</em> conseillée.</li>
+<li>SSE : <code>ServerSentEvent::getArrayData()</code> décode directement du JSON. Tests : <code>MockHttpClient::setResponseFactory()</code> (liste de <code>MockResponse</code>/callbacks).</li>
+</ul>
+<hr />
+<h2 id="c-mini-quiz">C. Mini-quiz<a href="#c-mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Quelle version de HTTP introduit le <strong>multiplexing</strong> ? → <strong>HTTP/2</strong>.</li>
+<li>Header <strong>obligatoire</strong> en HTTP/1.1 ? → <strong><code>Host</code></strong>.</li>
+<li>« Utilisateur connecté mais sans le rôle » → <strong>403</strong>. « Mot de passe refusé / pas de session » → <strong>401</strong>.</li>
+<li>Attribut de cookie garantissant l'envoi en HTTPS uniquement ? → <strong><code>Secure</code></strong>. Interdit l'accès JS ? → <strong><code>HttpOnly</code></strong>.</li>
+<li><code>no-cache</code> est un header ? → <strong>Non</strong>, c'est une <strong>directive</strong> de <code>Cache-Control</code>.</li>
+<li>Header pour la langue préférée ? → <strong><code>Accept-Language</code></strong> (avec <code>q</code>).</li>
+<li>Redirection permanente qui <strong>conserve la méthode POST</strong> ? → <strong>308</strong>. (301 permanent mais peut changer en GET.)</li>
+<li>Les 5 familles de codes ? → 1 info, 2 succès, 3 redirection, 4 erreur client, 5 erreur serveur.</li>
+<li>Combien de méthodes principales sur <code>HttpClientInterface</code> ? → <code>request()</code> et <code>stream()</code>.</li>
+<li>Symfony est-il MVC ? → Pas vraiment : <strong>framework HTTP request/response</strong>, pas de modèle fourni (Doctrine est <strong>externe</strong>).</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/01-php/">← PHP</a>            <a class="btn primary" href="../../quiz/02-http/">🧠 Passer le quiz</a>            <a href="../../fiches/03-architecture/">Symfony Architecture →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>

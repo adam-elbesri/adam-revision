@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz — Data Validation</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><section class="container quiz-wrap">
+    <div class="quiz-head">
+        <div>
+                            <p class="crumb"><a href="../../fiches/08-data-validation/">← Fiche 08</a></p>
+                <h1>Quiz : Data Validation</h1>
+                    </div>
+        <div id="timer" class="timer" hidden></div>
+    </div>
+    <div id="quiz-root"></div>
+</section>
+<script id="quiz-data" type="application/json">{"mode":"training","key":"08-data-validation","questions":[{"id":"08-data-validation-1","theme":"08-data-validation","type":"tf","question":"La contrainte `Valid` s'applique aussi quand on valide avec un groupe autre que `Default`.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"`Valid` n'utilise pas le groupe `Default` : elle est toujours appliquée, sauf si on définit son option `groups`."},{"id":"08-data-validation-2","theme":"08-data-validation","type":"tf","question":"`EqualTo` compare avec `===`.","code":null,"choices":["Vrai","Faux"],"answers":[1],"explanation":"`EqualTo` utilise `==` (`3` et `\"3\"` sont égaux) ; `IdenticalTo` utilise `===`."},{"id":"08-data-validation-3","theme":"08-data-validation","type":"tf","question":"Le validateur traite une propriété typée non initialisée comme `null`.","code":null,"choices":["Vrai","Faux"],"answers":[0],"explanation":"Initialiser les propriétés avant de valider pour éviter les surprises."},{"id":"08-data-validation-4","theme":"08-data-validation","type":"single","question":"Quelle contrainte valide les objets imbriqués (cascade) ?","code":null,"choices":["`Valid`","`Collection`","`All`","`Cascade`"],"answers":[0],"explanation":"`#[Assert\\Valid]` sur la propriété contenant l'objet ou la collection d'objets."},{"id":"08-data-validation-5","theme":"08-data-validation","type":"single","question":"Quelle contrainte permet d'écrire une validation personnalisée sans créer de classe dédiée ?","code":null,"choices":["`Callback`","`Expression`","`Custom`","`Closure`"],"answers":[0],"explanation":"`Callback` : méthode qui reçoit un `ExecutionContextInterface` et ajoute directement des violations."},{"id":"08-data-validation-6","theme":"08-data-validation","type":"single","question":"Que renvoie `$validator-\u003Evalidate($obj)` ?","code":null,"choices":["Une `ConstraintViolationListInterface`","Un booléen","Une exception si invalide","Un tableau associatif"],"answers":[0],"explanation":"Liste vide = objet valide. Chaque erreur est un `ConstraintViolation`."},{"id":"08-data-validation-7","theme":"08-data-validation","type":"single","question":"Avec une séquence de groupes (`#[GroupSequence]`), quel groupe faut-il référencer pour la classe elle-même ?","code":null,"choices":["Le nom de la classe (ex. `User`)","`Default`","`All`","`Self`"],"answers":[0],"explanation":"Utiliser `Default` dans la séquence provoque une récursion infinie."},{"id":"08-data-validation-8","theme":"08-data-validation","type":"single","question":"Que vérifie `#[Assert\\Length(20)]` ?","code":null,"choices":["Une longueur exacte de 20","Une longueur minimale de 20","Une longueur maximale de 20","Une longueur entre 0 et 20"],"answers":[0],"explanation":"`exactly` est l'option par défaut."},{"id":"08-data-validation-9","theme":"08-data-validation","type":"multiple","question":"Où peut-on déclarer des contraintes de validation ?","code":null,"choices":["Sur une propriété","Sur un getter (`isX()`, `getX()`)","Sur la classe","Dans un fichier YAML de mapping"],"answers":[0,1,2,3],"explanation":"Attributs PHP, fichiers de mapping YAML\/XML, ou méthode statique `loadValidatorMetadata`."},{"id":"08-data-validation-10","theme":"08-data-validation","type":"multiple","question":"Quelles affirmations sur les groupes de validation sont vraies ?","code":null,"choices":["`Default` est le groupe des contraintes sans groupe explicite","Un groupe portant le nom de la classe existe implicitement","Une contrainte ne peut appartenir qu'à un seul groupe","On peut passer plusieurs groupes à `validate()`"],"answers":[0,1,3],"explanation":"Une contrainte peut avoir plusieurs `groups`."},{"id":"08-data-validation-11","theme":"08-data-validation","type":"multiple","question":"Que peut-on faire avec un validateur de contrainte personnalisée ?","code":null,"choices":["Lui injecter des services (il peut être un service)","Ajouter une violation avec `$this-\u003Econtext-\u003EbuildViolation(...)`","Lui associer un `Constraint` dont le validateur est `validatedBy()`","Retourner `false` pour signaler l'échec"],"answers":[0,1,2],"explanation":"Le validateur ne retourne rien : il ajoute des violations."},{"id":"08-data-validation-12","theme":"08-data-validation","type":"multiple","question":"Quelles contraintes de comparaison utilisent un opérateur **non strict** ?","code":null,"choices":["`EqualTo`","`NotEqualTo`","`IdenticalTo`","`NotIdenticalTo`"],"answers":[0,1],"explanation":"`IdenticalTo`\/`NotIdenticalTo` utilisent `===` \/ `!==`."}]}</script>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/quiz.js"></script>
+</body>
+</html>

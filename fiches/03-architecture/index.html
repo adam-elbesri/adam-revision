@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Symfony Architecture — Fiche 3</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="../../css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        (function () { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="../../"><span>🎓</span> Symfony 8 <small>Certification</small></a>
+    <nav>
+        <a href="../../#fiches">Fiches</a>
+        <a href="../../#quiz">Quiz</a>
+        <a href="../../examen/" class="cta">Examen blanc</a>
+        <button id="theme-toggle" type="button" title="Thème clair/sombre" aria-label="Changer de thème">◐</button>
+    </nav>
+</header>
+<main><div class="layout">
+    <aside class="sidebar">
+        <p class="side-title">Fiche 03</p>
+        <ul class="toc">
+                            <li class="l2"><a href="#-0-ce-qui-change-avec-symfony-8-à-lire-en-premier">🆕 0. Ce qui change avec Symfony 8 (à lire en premier)</a></li>
+                            <li class="l2"><a href="#1-client-http-fin-de-la-partie-précédente">1. Client HTTP (fin de la partie précédente)</a></li>
+                            <li class="l2"><a href="#2-symfony-flex">2. Symfony Flex</a></li>
+                            <li class="l2"><a href="#3-licences">3. Licences</a></li>
+                            <li class="l2"><a href="#4-interopérabilité--psr-php-fig">4. Interopérabilité — PSR (PHP-FIG)</a></li>
+                            <li class="l2"><a href="#5-composants-bundles-bridges">5. Composants, bundles, bridges</a></li>
+                            <li class="l2"><a href="#6-organisation-du-code--structure-de-dossiers">6. Organisation du code / structure de dossiers</a></li>
+                            <li class="l2"><a href="#7-cycle-request--response">7. Cycle Request → Response</a></li>
+                            <li class="l2"><a href="#8-gestion-des-exceptions">8. Gestion des exceptions</a></li>
+                            <li class="l2"><a href="#9-événements">9. Événements</a></li>
+                            <li class="l3"><a href="#événements-du-kernel-dans-lordre-">Événements du Kernel (dans l&#039;ordre) 🧪</a></li>
+                            <li class="l2"><a href="#10-bonnes-pratiques-section--best-practices--de-la-doc">10. Bonnes pratiques (section « Best Practices » de la doc)</a></li>
+                            <li class="l2"><a href="#11-promesse-de-compatibilité-backward-compatibility-promise--versions">11. Promesse de compatibilité (Backward Compatibility Promise) &amp; versions</a></li>
+                            <li class="l3"><a href="#bc-promise-introduite-avec-symfony-2x3--inutile-de-retenir-la-version">BC promise (introduite avec Symfony 2.x/3 — inutile de retenir la version)</a></li>
+                            <li class="l3"><a href="#calendrier-de-sortie-roadmap-">Calendrier de sortie (roadmap) 🧪</a></li>
+                            <li class="l3"><a href="#durées-de-maintenance-">Durées de maintenance 🧪</a></li>
+                            <li class="l2"><a href="#12-traductions-structure">12. Traductions (structure)</a></li>
+                            <li class="l2"><a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)</a></li>
+                            <li class="l3"><a href="#httpkernel--cycle-request--response">HttpKernel — cycle Request → Response</a></li>
+                            <li class="l3"><a href="#eventdispatcher">EventDispatcher</a></li>
+                            <li class="l3"><a href="#bundles">Bundles</a></li>
+                            <li class="l3"><a href="#kernel-environnements-fichiers">Kernel, environnements, fichiers</a></li>
+                            <li class="l3"><a href="#-tips-de-la-doc-80">💡 Tips de la doc 8.0</a></li>
+                            <li class="l2"><a href="#mini-quiz">Mini-quiz</a></li>
+                    </ul>
+                    <a class="btn primary block" href="../../quiz/03-architecture/">🧠 Quiz du thème (12)</a>
+            </aside>
+    <article class="fiche">
+        <div class="legend">
+            <span class="tag t-piege">🧪 piège d'examen</span>
+            <span class="tag t-add">➕ complément (doc)</span>
+            <span class="tag t-warn">⚠️ point d'attention</span>
+            <span class="tag t-sf8">🆕 Symfony 8</span>
+        </div>
+        <h1>Fiche 03 — Symfony Architecture</h1>
+<blockquote>
+<p><strong>Enjeu</strong> : l'intervenant dit que Architecture et Miscellaneous sont les 2 chapitres où l'on échoue le plus (contenu éparpillé, souvent hors code : roadmap, calendrier…). Il y a <strong>5 questions par chapitre</strong> ; il pense qu'un chapitre à <strong>0/5 est éliminatoire</strong> (à vérifier, il dit « il me semble »).</p>
+</blockquote>
+<hr />
+<h2 id="-0-ce-qui-change-avec-symfony-8-à-lire-en-premier">🆕 0. Ce qui change avec Symfony 8 (à lire en premier)<a href="#-0-ce-qui-change-avec-symfony-8-à-lire-en-premier" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sujet</th>
+<th>Symfony 7 (session)</th>
+<th>Symfony 8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version cible</td>
+<td>7.0 (ni 7.1 → 7.4 ni 6.4 ne sont interrogés)</td>
+<td><strong>8.0</strong> uniquement, PHP <strong>≥ 8.4</strong></td>
+</tr>
+<tr>
+<td>Lien 7.x ↔ 8.0</td>
+<td>—</td>
+<td><strong>8.0 = 7.4 sans les dépréciations</strong> (mêmes features, ancien code retiré). Donc <strong>toutes les nouveautés de 7.1 à 7.4 sont potentiellement à connaître</strong> (l'intervenant écartait tout ça pour l'examen 7)</td>
+</tr>
+<tr>
+<td>Config</td>
+<td>YAML + attributs PHP (XML/annotations retirés depuis 7)</td>
+<td>idem ; le <strong>format XML est retiré aussi pour les bundles/routes</strong> (déprécié en 7.4, supprimé en 8.0)</td>
+</tr>
+<tr>
+<td>Thème PHP de l'examen</td>
+<td>Namespaces, extensions PHP</td>
+<td><strong>Attributes</strong> et <strong>Enums</strong> ajoutés ; namespaces/extensions non listés</td>
+</tr>
+<tr>
+<td>HTTP Caching</td>
+<td>thème à part</td>
+<td>semble <strong>fusionné dans Miscellaneous</strong></td>
+</tr>
+<tr>
+<td>Messenger</td>
+<td>pas de thème dédié</td>
+<td>thème présent dans la liste 8</td>
+</tr>
+<tr>
+<td>Calendrier</td>
+<td>7.0 sorti nov. 2023</td>
+<td><strong>8.0 sorti nov. 2025</strong>, en même temps que <strong>7.4 (LTS)</strong>. Prochaine LTS : <strong>8.4</strong> (nov. 2027) puis 9.0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>➕ Toute la partie « comment migrer » (dépréciations dans le dernier mineur → bump majeure) reste <strong>identique</strong>.</li>
+<li>➕ Écoute d'événements : on utilise aujourd'hui surtout l'attribut <strong><code>#[AsEventListener]</code></strong> (classe ou méthode ; paramètres <code>event</code>, <code>method</code>, <code>priority</code>), en plus des subscribers.</li>
+</ul>
+<hr />
+<h2 id="1-client-http-fin-de-la-partie-précédente">1. Client HTTP (fin de la partie précédente)<a href="#1-client-http-fin-de-la-partie-précédente" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><code>HttpClient::create()</code> → <code>$client-&gt;request('GET', $url, ['headers' =&gt; ['Accept' =&gt; 'application/vnd.github+json']])</code>.
+<ul>
+<li>🧪 Le header qui précise le <strong>format/version de l'API</strong> = <strong><code>Accept</code></strong> (pas <code>Content-Type</code>, qui décrit le corps <strong>envoyé/reçu</strong>, ni <code>Authorization</code>, ni <code>User-Agent</code>).</li>
+</ul>
+</li>
+<li>Réponse : <code>getStatusCode()</code>, <code>getHeaders()</code>, <code>getContent()</code> (string), <code>toArray()</code> (JSON décodé). Par défaut, un statut 3xx/4xx/5xx fait <strong>lever une exception</strong> au moment de lire le contenu/statut (<code>getContent(false)</code> pour l'éviter).</li>
+<li><strong>Scoped clients</strong> : clients pré-configurés par URL (<code>scope</code> = regex, ou <code>base_uri</code>). Même interface <code>HttpClientInterface</code>. Le container crée un service par client + alias avec argument nommé (<code>HttpClientInterface $githubClient</code>).</li>
+<li><strong>Asynchrone</strong> : les réponses sont <em>lazy</em> ; option <code>on_progress</code> (callback) ou <strong><code>$client-&gt;stream($responses)</code></strong> qui renvoie des <strong><code>ChunkInterface</code></strong> (approche recommandée : plus lisible et testable).</li>
+<li><strong>Cache</strong> : <code>CachingHttpClient</code> (décorateur) avec un <code>Store</code> du composant <strong>HttpKernel</strong> (<code>HttpCache</code>) → mêmes méthodes, transparent.</li>
+<li><strong>Tests</strong> : <strong><code>MockHttpClient</code></strong> avec une file de <strong><code>MockResponse</code></strong> (un <code>MockResponse</code> ne marche <strong>que</strong> via un <code>MockHttpClient</code>). Alternative : décorer le client pour rejouer des réponses depuis des fichiers (« cassettes »), avec le risque de dérive par rapport à la vraie API.</li>
+<li><strong>Limites</strong> : pas de gestion de cookies entre requêtes → <code>HttpBrowser</code> (BrowserKit) qui simule un navigateur ; pas d'encodage formulaire/upload multipart natif simple → composant <strong>Mime</strong> (<code>FormDataPart</code>).</li>
+<li><strong>Quiz</strong> (réponses) :
+<ul>
+<li>Code quand la requête est invalide côté client → <strong>400 Bad Request</strong>.</li>
+<li>But de <code>OPTIONS</code> → savoir quelles <strong>méthodes</strong> sont supportées pour une ressource.</li>
+<li>🧪 Méthodes <strong>sûres</strong> (<em>safe</em>, lecture seule) : <code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>, <code>TRACE</code>. <strong>Idempotentes</strong> : les sûres <strong>+ <code>PUT</code> + <code>DELETE</code></strong>. <code>POST</code> et <code>PATCH</code> ne le sont pas.</li>
+<li>Header de <strong>durée de fraîcheur</strong> de la réponse → <code>Cache-Control</code> (<code>max-age</code>) (et <code>Expires</code>).</li>
+<li>Header de <strong>langue souhaitée</strong> → <strong><code>Accept-Language</code></strong> (requête). <code>Content-Language</code> = langue de la <strong>réponse</strong> ; <code>Accept-Encoding</code> = compression.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="2-symfony-flex">2. Symfony Flex<a href="#2-symfony-flex" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Plugin Composer</strong> qui simplifie l'installation/configuration des paquets.</li>
+<li><strong>Recipes</strong> : instructions exécutées à l'install d'un paquet (fichiers de config, dossiers, variables <code>.env</code>, enregistrement de bundle, routes…). Stockées dans les dépôts <code>symfony/recipes</code> et <code>recipes-contrib</code>.</li>
+<li>🧪 <strong>Garder la config synchronisée avec le framework : <code>composer recipes:update &lt;paquet&gt;</code></strong> — ni <code>composer update</code>, ni <code>composer update --with-dependencies</code>. Fusion automatique des modifications possible (avant : tout à la main).</li>
+<li>Commandes : <code>composer recipes</code> (liste), <code>composer recipes vendor/paquet</code> (détail), <code>composer recipes:install</code>, <code>composer recipes:update</code>. ➕ Fichier <strong><code>symfony.lock</code></strong> = état des recipes installées.</li>
+<li><strong>Packs</strong> : méta-paquets (<code>composer require api</code> → API Platform + dépendances + config ; <code>orm-pack</code>).</li>
+<li><strong>Alias</strong> : noms courts (<code>composer require orm</code>, <code>twig</code>, <code>mailer</code>, <code>security</code>, <code>debug</code>, <code>test</code>).</li>
+<li>Avant Flex (Symfony 2/3) : config éparpillée (<code>app/</code>, <code>src/</code>…) → difficile à maintenir/mettre à jour.</li>
+</ul>
+<hr />
+<h2 id="3-licences">3. Licences<a href="#3-licences" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Framework Symfony : MIT</strong> (⚠️ transcrit « Haïti »). Utilisable, modifiable, redistribuable, revendable.</li>
+<li><strong>Documentation : Creative Commons</strong> (➕ BY-SA 3.0 → attribution + même licence). Plus restrictif.</li>
+<li><strong>Twig : BSD 3-clauses</strong> (permissif). ➕</li>
+<li>🧪 « Quelle licence pour le code de Symfony ? » → <strong>MIT</strong>.</li>
+</ul>
+<hr />
+<h2 id="4-interopérabilité--psr-php-fig">4. Interopérabilité — PSR (PHP-FIG)<a href="#4-interopérabilité--psr-php-fig" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>PSR</th>
+<th>Sujet</th>
+<th>Dans Symfony</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PSR-1</strong></td>
+<td>Basic coding standard</td>
+<td>suivi</td>
+</tr>
+<tr>
+<td><strong>PSR-2</strong></td>
+<td>(déprécié) style de code, <strong>remplacé par PSR-12</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>PSR-12</strong></td>
+<td><strong>Coding style</strong> étendu</td>
+<td>suivi (Symfony a ses propres « Symfony coding standards »)</td>
+</tr>
+<tr>
+<td><strong>PSR-3</strong></td>
+<td><strong>Logger</strong> (<code>LoggerInterface</code>)</td>
+<td><strong>Monolog</strong> ; Symfony utilise juste l'interface</td>
+</tr>
+<tr>
+<td><strong>PSR-4</strong></td>
+<td><strong>Autoloading</strong> (namespace ↔ dossiers)</td>
+<td>via <strong>Composer</strong> (<code>autoload.psr-4</code>)</td>
+</tr>
+<tr>
+<td><strong>PSR-6</strong></td>
+<td><strong>Cache</strong> complet (<code>CacheItemPoolInterface</code>, tags, items)</td>
+<td>composant <strong>Cache</strong></td>
+</tr>
+<tr>
+<td><strong>PSR-16</strong></td>
+<td><strong>Simple Cache</strong> (get/set direct)</td>
+<td>composant Cache (adaptateur)</td>
+</tr>
+<tr>
+<td><strong>PSR-7</strong></td>
+<td><strong>Messages HTTP</strong> (Request/Response immuables)</td>
+<td>⚠️ <strong>pas natif</strong> : HttpFoundation ne l'implémente pas → <strong>PSR-HTTP-Message-Bridge</strong></td>
+</tr>
+<tr>
+<td><strong>PSR-11</strong></td>
+<td><strong>Container</strong> (<code>ContainerInterface</code>: <code>get</code>, <code>has</code>)</td>
+<td>container Symfony l'implémente</td>
+</tr>
+<tr>
+<td><strong>PSR-14</strong></td>
+<td><strong>Event Dispatcher</strong></td>
+<td><code>EventDispatcher</code> l'implémente</td>
+</tr>
+<tr>
+<td>PSR-15 ➕</td>
+<td>Middlewares / request handlers HTTP</td>
+<td>non natif</td>
+</tr>
+<tr>
+<td><strong>PSR-17</strong></td>
+<td><strong>Factories</strong> HTTP (créer requêtes/réponses)</td>
+<td>pas d'implémentation native</td>
+</tr>
+<tr>
+<td><strong>PSR-18</strong></td>
+<td><strong>Client HTTP</strong> (envoyer une requête PSR-7)</td>
+<td><code>Psr18Client</code> dans HttpClient</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>🧪 Ne pas confondre : PSR-6 vs PSR-16 (deux standards de cache), PSR-7/17/18 (message / factory / client) : même famille, périmètres différents.</li>
+<li>🧪 « Standards » ≠ RFC : les <strong>RFC</strong> normalisent le web/HTTP ; les <strong>PSR</strong> normalisent PHP entre frameworks.</li>
+</ul>
+<hr />
+<h2 id="5-composants-bundles-bridges">5. Composants, bundles, bridges<a href="#5-composants-bundles-bridges" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>Composant</strong> : librairie PHP <strong>autonome</strong> (utilisable sans framework, ni autres composants). ~50 en Symfony 7, plus dans les versions récentes (Cache, Console, EventDispatcher, Messenger, Runtime, Templating/Twig?, Serializer, Validator, Yaml, HttpFoundation, HttpKernel, HttpClient…).</li>
+<li><strong>Bundle</strong> : <strong>intégration d'un composant dans le framework</strong> (config <code>framework.yaml</code>, services, listeners/subscribers, commandes). Ex. <code>FrameworkBundle</code>, <code>TwigBundle</code>, <code>SecurityBundle</code>.</li>
+<li>🧪 <strong>Bridge</strong> : paquet qui intègre <strong>Symfony avec une librairie tierce</strong> (Doctrine Bridge, <strong>Twig Bridge</strong>, <strong>Monolog Bridge</strong>, PhpUnit Bridge, PSR-HTTP-Message Bridge, ProxyManager Bridge — ⚠️ « en dépréciation »). Pas de bridge <em>entre deux composants Symfony</em>.</li>
+<li>Exemple Twig : le <strong>bundle</strong> intègre Twig dans le framework (rendu, cache, environnement) ; le <strong>bridge</strong> ajoute ce qui touche à d'autres composants (fonctions <code>form_start</code>, <code>path</code>, <code>is_granted</code>…).</li>
+<li>Installés <strong>automatiquement</strong> par Composer/Flex quand on <code>require twig</code> (pas à faire à la main).</li>
+<li>⚠️ « Composant » ≠ « plugin » ≠ « package front ».</li>
+</ul>
+<hr />
+<h2 id="6-organisation-du-code--structure-de-dossiers">6. Organisation du code / structure de dossiers<a href="#6-organisation-du-code--structure-de-dossiers" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Dossier</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assets/</code></td>
+<td>JS, CSS, images, polices (AssetMapper ou Webpack Encore)</td>
+</tr>
+<tr>
+<td><code>bin/</code></td>
+<td><code>console</code> (+ outils : phpunit, rector…)</td>
+</tr>
+<tr>
+<td><code>config/</code></td>
+<td>configuration (<code>packages/</code>, <code>routes/</code>, <code>services.yaml</code>, <code>bundles.php</code>, <code>preload.php</code>)</td>
+</tr>
+<tr>
+<td><code>public/</code></td>
+<td><strong>document root</strong> ; <code>index.php</code> = front controller</td>
+</tr>
+<tr>
+<td><code>src/</code></td>
+<td><strong>votre code</strong> (namespace <code>App\</code>)</td>
+</tr>
+<tr>
+<td><code>templates/</code></td>
+<td>fichiers Twig</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>tests PHPUnit</td>
+</tr>
+<tr>
+<td><code>translations/</code></td>
+<td>catalogues de traduction (dossier à la racine)</td>
+</tr>
+<tr>
+<td><code>var/</code></td>
+<td><strong><code>cache/</code></strong> (container compilé, cache Twig…) et <strong><code>log/</code></strong></td>
+</tr>
+<tr>
+<td><code>vendor/</code></td>
+<td>dépendances Composer</td>
+</tr>
+<tr>
+<td>➕ <code>migrations/</code>, <code>.env</code>, <code>composer.json</code>, <code>symfony.lock</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>🧪 <strong>Point d'entrée par défaut : <code>public/index.php</code></strong> (ancien : <code>web/app.php</code>, <code>web/app_dev.php</code>).</li>
+<li>Autres « points d'entrée » : <code>bin/console</code>, les <strong>tests</strong>, et <strong><code>vendor/autoload_runtime.php</code></strong> généré par le composant <strong>Runtime</strong> (utilisé par <code>index.php</code> pour instancier le Kernel).</li>
+<li><strong>Tout ce qui est dans <code>src/</code> est un service</strong> par défaut (voir <code>config/services.yaml</code>, <code>resource: '../src/'</code>).</li>
+<li><strong>Personnaliser les dossiers</strong> : possible mais <strong>déconseillé</strong> (on sort du standard, on doit le maintenir) :
+<ul>
+<li><code>var/cache</code> / <code>var/log</code> → surcharger <strong><code>getCacheDir()</code></strong> / <strong><code>getLogDir()</code></strong> dans le <code>Kernel</code> (➕ <code>getBuildDir()</code> pour le container compilé).</li>
+<li><code>templates/</code> → <code>twig.default_path</code>.</li>
+<li><code>translations/</code> → <code>framework.translator.default_path</code>.</li>
+<li><code>public/</code> → <code>extra.public-dir</code> dans <code>composer.json</code> (+ adapter le serveur web).</li>
+<li><code>vendor/</code> → <code>config.vendor-dir</code> dans <code>composer.json</code>.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="7-cycle-request--response">7. Cycle Request → Response<a href="#7-cycle-request--response" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li><strong>HttpFoundation</strong> = objets <strong><code>Request</code></strong> et <strong><code>Response</code></strong> (🧪 « crée » la requête/réponse).</li>
+<li><strong>HttpKernel</strong> = <strong>convertit une <code>Request</code> en <code>Response</code></strong> via <code>HttpKernelInterface::handle()</code> (🧪 c'est lui, pas HttpFoundation, ni HttpClient, ni EventDispatcher).</li>
+<li>Flux : navigateur → <code>public/index.php</code> → Kernel → <code>handle($request)</code> → <strong>Router</strong> trouve la route (<code>_controller</code>) → <strong>ControllerResolver</strong> → résolution des arguments → <strong>contrôleur</strong> (modèle/DB/Twig optionnels) → <code>Response</code> → <code>$response-&gt;send()</code> (envoie les headers + le contenu, l'équivalent de <code>header()</code> + <code>echo</code> + flush) → navigateur.</li>
+<li>API REST : même flux, mais <strong>sans la vue Twig</strong> (on renvoie JSON/XML dans la <code>Response</code>).</li>
+<li>Le « modèle » est <strong>optionnel</strong> (Symfony n'est pas MVC pur, cf. fiche 02).</li>
+</ul>
+<hr />
+<h2 id="8-gestion-des-exceptions">8. Gestion des exceptions<a href="#8-gestion-des-exceptions" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Une exception/erreur PHP levée entre <code>handle()</code> et l'envoi de la réponse est attrapée par le Kernel (<strong>un <code>try/catch</code> dans HttpKernel</strong>) → dispatch de l'événement <strong><code>kernel.exception</code></strong> (<code>ExceptionEvent</code>).</li>
+<li>⚠️ Les <strong>erreurs PHP</strong> (<code>TypeError</code>…) sont <strong>converties en exceptions</strong> (PHP ≥ 7 : <code>Error</code> et <code>Exception</code> partagent <code>Throwable</code>), donc même traitement.</li>
+<li><code>ErrorListener</code> : <strong>journalise</strong> l'exception via le logger s'il existe (Monolog), sinon sortie d'erreur PHP.</li>
+<li>Puis le composant <strong>ErrorHandler</strong> (<strong>ErrorRenderer</strong>) génère la réponse <strong>selon le contexte/format</strong> : <code>HtmlErrorRenderer</code> (page HTML, avec stack trace en debug ; Twig si TwigBundle → templates <code>error*.html.twig</code>), <code>SerializerErrorRenderer</code> (JSON/XML…), <code>CliErrorRenderer</code> (console). Pipeline via <code>FlattenException</code>.</li>
+<li>🧪 Un listener sur <code>kernel.exception</code> peut <strong>remplacer</strong> l'exception (<code>$event-&gt;setThrowable(...)</code>) ou fixer une réponse (<code>setResponse</code>) ; on ne « modifie » pas l'exception d'origine mais on peut en substituer une autre.</li>
+<li>Note : mieux vaut <strong>bien lever/attraper des exceptions</strong> que de bien tester si on doit choisir (idéalement, les deux).</li>
+<li>⚠️ Question quiz (classe qui transforme une exception en stack trace en debug) : ; la bonne réponse est côté <strong>ErrorHandler/ErrorRenderer</strong> (<code>HtmlErrorRenderer</code>), il n'existe pas de « HtmlException ». À revérifier dans la doc.</li>
+</ul>
+<hr />
+<h2 id="9-événements">9. Événements<a href="#9-événements" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Dispatch : <code>$eventDispatcher-&gt;dispatch(new MyEvent($data))</code> (l'événement est une classe, en général étend <code>Symfony\Contracts\EventDispatcher\Event</code>). Le nom de l'événement = son FQCN.</li>
+<li><strong>Listener</strong> : une classe avec une méthode qui reçoit l'événement. Déclaration : <code>addListener('event', [$obj, 'method'], $priority)</code>, <strong>closure</strong>, ou (Symfony) <strong><code>#[AsEventListener]</code></strong> / tag <code>kernel.event_listener</code>. Plus flexible pour un cas ponctuel.</li>
+<li><strong>Subscriber</strong> : classe qui implémente <strong><code>EventSubscriberInterface</code></strong> et déclare tout dans <code>public static function getSubscribedEvents(): array</code> (événement → méthode, avec priorité). <code>addSubscriber($sub)</code>. Mieux pour <strong>plusieurs événements</strong> dans une même classe.</li>
+<li>Note : listener = tir unique ; subscriber = plusieurs événements liés ; en pratique les deux se valent (Symfony utilise surtout des subscribers en interne).</li>
+<li>➕ Priorité : plus le nombre est <strong>grand</strong>, plus le listener est appelé <strong>tôt</strong>. <code>$event-&gt;stopPropagation()</code> stoppe la propagation.</li>
+</ul>
+<h3 id="événements-du-kernel-dans-lordre-">Événements du Kernel (dans l'ordre) 🧪<a href="#événements-du-kernel-dans-lordre-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Événement</th>
+<th>Quand</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>kernel.request</code></strong></td>
+<td>dès l'arrivée de la requête (avant le routage, le routeur y écoute)</td>
+</tr>
+<tr>
+<td><strong><code>kernel.controller</code></strong></td>
+<td>contrôleur trouvé, <strong>avant</strong> son exécution</td>
+</tr>
+<tr>
+<td><strong><code>kernel.controller_arguments</code></strong></td>
+<td>arguments du contrôleur résolus</td>
+</tr>
+<tr>
+<td><em>(exécution du contrôleur)</em></td>
+<td></td>
+</tr>
+<tr>
+<td><strong><code>kernel.view</code></strong></td>
+<td>🧪 <strong>uniquement si le contrôleur ne renvoie PAS un <code>Response</code></strong> (ex. il retourne un tableau) : on doit fabriquer la réponse</td>
+</tr>
+<tr>
+<td><strong><code>kernel.response</code></strong></td>
+<td>la réponse existe, <strong>avant</strong> d'être envoyée (modifier headers…)</td>
+</tr>
+<tr>
+<td><code>kernel.finish_request</code> ➕</td>
+<td>fin du traitement de la (sous-)requête</td>
+</tr>
+<tr>
+<td><strong><code>kernel.terminate</code></strong></td>
+<td><strong>après</strong> l'envoi de la réponse au client (tâches lourdes : logs, mails…) — dernier événement</td>
+</tr>
+<tr>
+<td><strong><code>kernel.exception</code></strong></td>
+<td>une exception a été levée pendant le traitement</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Quiz : « Que se passe-t-il si le contrôleur ne renvoie pas de <code>Response</code> ? » → <strong><code>kernel.view</code></strong> (l'intervenant dit « c'est le troisième »).</li>
+</ul>
+<hr />
+<h2 id="10-bonnes-pratiques-section--best-practices--de-la-doc">10. Bonnes pratiques (section « Best Practices » de la doc)<a href="#10-bonnes-pratiques-section--best-practices--de-la-doc" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>⚠️ Ce sont des <strong>recommandations pragmatiques</strong>, non obligatoires (la doc le dit). Mais l'examen demande de les connaître.</li>
+<li><strong>Coding standards</strong> : PSR-1, PSR-12, PSR-4 (autoload). Namespaces = arborescence des dossiers.</li>
+<li><strong>Conventions de nommage</strong> (à connaître) : classes en <code>UpperCamelCase</code> ; <strong>paramètres de config, options et noms de templates Twig en <code>snake_case</code></strong> ; services en <code>snake_case</code> ; variables d'env en <code>MAJUSCULES</code> ➕.</li>
+<li>🧪 <strong>Traductions</strong> : utiliser des <strong>clés</strong> (<code>app.hello.everyone</code>, <code>snake_case</code> en points) et <strong>pas</strong> le texte source comme clé (<code>Bonjour à tous</code>).</li>
+<li>🧪 <strong>Ne pas personnaliser la structure de dossiers</strong> par défaut.</li>
+<li>Créer <strong>peu de domaines de traduction</strong> (recommandation orale de l'intervenant : un gros <code>messages</code> plutôt que plusieurs).</li>
+<li>🧪 <strong>Contrôleurs</strong> : étendre <strong><code>AbstractController</code></strong> (recommandé même si on n'utilise pas les raccourcis) ; pas obligatoire d'avoir le suffixe <code>Controller</code> (mais c'est la convention).</li>
+<li>Business logic dans des services ; contrôleurs <strong>minces</strong>.</li>
+</ul>
+<hr />
+<h2 id="11-promesse-de-compatibilité-backward-compatibility-promise--versions">11. Promesse de compatibilité (Backward Compatibility Promise) &amp; versions<a href="#11-promesse-de-compatibilité-backward-compatibility-promise--versions" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<h3 id="bc-promise-introduite-avec-symfony-2x3--inutile-de-retenir-la-version">BC promise (introduite avec Symfony 2.x/3 — inutile de retenir la version)<a href="#bc-promise-introduite-avec-symfony-2x3--inutile-de-retenir-la-version" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Basée sur le <strong>Semantic Versioning</strong> : <code>MAJEUR.MINEUR.PATCH</code>.
+<ul>
+<li><strong>PATCH</strong> (7.0.<strong>3</strong>) : correctifs uniquement, ~mensuel.</li>
+<li><strong>MINEUR</strong> (7.<strong>1</strong>) : nouvelles fonctionnalités + <strong>dépréciations</strong>, <strong>aucune rupture</strong> (BC break interdit).</li>
+<li><strong>MAJEUR</strong> (<strong>8</strong>.0) : seul moment où l'on peut <strong>casser</strong> la compatibilité (supprimer le déprécié).</li>
+</ul>
+</li>
+<li>🧪 <strong>Couverts par la promesse</strong> : méthodes <strong>publiques</strong>, <strong>propriétés publiques et protected</strong> (car héritage), interfaces… → tout <strong>sauf</strong> :
+<ul>
+<li>le code marqué <strong><code>@internal</code></strong> (peut changer à tout moment), les classes <strong><code>@final</code></strong> pour l'héritage, <strong>les tests</strong>, les éléments <strong><code>@experimental</code></strong>, les méthodes/props <strong>privées</strong>, et le code non documenté comme public.</li>
+</ul>
+</li>
+<li><strong>Dépréciation</strong> : annonce qu'une API sera supprimée ; introduite dans un <strong>mineur</strong> (déclenche <code>E_USER_DEPRECATED</code>, visible dans la toolbar/logs), supprimée dans le <strong>majeur suivant</strong>. On peut ajouter des types/arguments optionnels sans casser.</li>
+<li><strong>Exception</strong> à la BC promise : <strong>faille de sécurité</strong> (dernier recours, ~1 % des cas).</li>
+<li><strong>Le majeur suit le dernier mineur</strong> : <strong>8.0 = 7.4 sans le code déprécié</strong> (idem 7.0 = 6.4, 6.0 = 5.4). Méthode de migration : passer au dernier mineur, corriger les dépréciations, puis passer au majeur.</li>
+<li>🧪 Deux branches en parallèle pendant ce temps : la mineure la plus haute de l'ancien majeur (<strong>7.4</strong>) et le nouveau majeur (<strong>8.0</strong>) contiennent les <strong>mêmes features</strong>.</li>
+</ul>
+<h3 id="calendrier-de-sortie-roadmap-">Calendrier de sortie (roadmap) 🧪<a href="#calendrier-de-sortie-roadmap-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Patch : environ 1 fois par mois</strong> (correctifs).</li>
+<li><strong>Mineur : tous les 6 mois</strong> — <strong>mai et novembre</strong> (⚠️ l'intervenant dit « mars/avril » ; <strong>la doc dit mai et novembre</strong>, le même rythme que PHP ≈ nov.).</li>
+<li><strong>Majeur : tous les 2 ans, en novembre des années impaires</strong> (5.0 en 2019, 6.0 en 2021, 7.0 en 2023, <strong>8.0 en 2025</strong>).</li>
+<li>Chaque branche a <strong>5 mineurs</strong> (X.0 → <strong>X.4</strong>). Le <strong>dernier (X.4)</strong> = <strong>LTS</strong> ; les autres = <strong>standard</strong>.</li>
+<li>Pourquoi 2 ans et 6 mois ? → compromis « pas trop lent / pas trop rapide » ; 2 ans / 6 mois = 4 mineurs après X.0, d'où le X.4.</li>
+</ul>
+<h3 id="durées-de-maintenance-">Durées de maintenance 🧪<a href="#durées-de-maintenance-" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Correctifs de bugs</th>
+<th>Correctifs de sécurité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Standard</strong></td>
+<td><strong>8 mois</strong></td>
+<td><strong>8 mois</strong></td>
+</tr>
+<tr>
+<td><strong>LTS</strong></td>
+<td><strong>3 ans</strong></td>
+<td><strong>4 ans</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>⚠️ Attention : l'examen 8 ne porte que sur <strong>8.0</strong> (version standard, sortie avec <strong>7.4 LTS</strong>).</li>
+<li>Les 8 mois = 6 mois d'existence + 2 mois pour migrer vers la version suivante ; pour la LTS, 1 an pour migrer vers la nouvelle LTS.</li>
+</ul>
+<hr />
+<h2 id="12-traductions-structure">12. Traductions (structure)<a href="#12-traductions-structure" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ul>
+<li>Dossier <strong><code>translations/</code></strong> à la racine (vide par défaut).</li>
+<li>Fichier = <strong><code>domaine.locale.format</code></strong> (ex. <code>messages.fr.yaml</code>, <code>validators.en.xlf</code>). <strong>Le nom compte</strong> (surcharger un domaine = respecter le nom).</li>
+<li><strong>Domaines par défaut</strong> : <strong><code>messages</code></strong> (défaut) et <strong><code>validators</code></strong> (messages de validation) ; ➕ <code>security</code> (erreurs d'authentification).</li>
+<li>Les catalogues sont des <strong>fichiers</strong> (YAML, XLIFF, PHP, JSON…) ; les clés sont recommandées plutôt que des phrases.</li>
+</ul>
+<hr />
+<h2 id="-compléments-doc-80-notes--warnings-de-la-doc-officielle">📘 Compléments doc 8.0 (notes &amp; warnings de la doc officielle)<a href="#-compléments-doc-80-notes--warnings-de-la-doc-officielle" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<p><em>(Sources : <code>components/http_kernel</code>, <code>event_dispatcher</code>, <code>reference/events</code>, <code>bundles/*</code>, <code>configuration/*</code>, <code>setup/*</code>.)</em></p>
+<h3 id="httpkernel--cycle-request--response">HttpKernel — cycle Request → Response<a href="#httpkernel--cycle-request--response" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>🧪 <strong>Propagation stoppée</strong> : définir une <code>Response</code> dans <code>kernel.request</code>, <code>kernel.view</code> ou <code>kernel.exception</code> <strong>arrête la propagation</strong> → les listeners de priorité plus basse ne sont plus exécutés.</li>
+<li>🧪 Un contrôleur doit <strong>retourner quelque chose</strong> : s'il retourne <code>null</code> → exception immédiate (sauf si un listener <code>kernel.view</code> le convertit en <code>Response</code>).</li>
+<li>⚠️ <strong><code>kernel.terminate</code></strong> : ne fonctionne « après l'envoi » qu'avec <strong>PHP-FPM</strong> et <strong>FrankenPHP</strong> (<code>fastcgi_finish_request</code>). Avec les autres SAPI, les listeners s'exécutent mais la réponse n'est envoyée qu'<strong>après</strong> eux. Sur ces serveurs, <strong>modifier la <code>Response</code> dans un listener terminate est sans effet</strong> (déjà envoyée) — sauf en <strong>debug</strong> (<code>kernel.debug = true</code>) où la réponse n'est pas finalisée avant terminate → comportement différent dev/prod (corps corrompu, codes HTTP différents).</li>
+<li><code>kernel.terminate</code> n'est appelé que si le kernel implémente <code>TerminableInterface</code>.</li>
+<li><strong>Sous-requêtes</strong> : <code>_format</code> vaut <code>html</code> par défaut ; si la sous-requête renvoie autre chose (json…) → <code>$request-&gt;attributes-&gt;set('_format', 'json')</code>.</li>
+<li>🧪 <strong><code>kernel.exception</code></strong> : pour changer le code HTTP d'une réponse d'exception (déconseillé) → d'abord <code>$event-&gt;allowCustomResponseCode()</code>, sinon Symfony fixe le code selon le type d'exception. Le <code>ErrorListener</code> (TwigBundle) transfère la requête au contrôleur d'erreur (<code>exception_listener.controller</code>).</li>
+</ul>
+<h3 id="eventdispatcher">EventDispatcher<a href="#eventdispatcher" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Priorité</strong> (<code>priority</code>, entier, défaut <strong>0</strong>) : plus grand = exécuté <strong>plus tôt</strong>. Les listeners internes de Symfony vont d'environ <strong>-256 à 256</strong>, les tiens peuvent utiliser n'importe quel entier.</li>
+<li>🧪 <strong>Résolution de la méthode</strong> d'un listener (tag <code>kernel.event_listener</code>) : 1) attribut <code>method</code> s'il est défini ; 2) sinon <code>on</code> + nom d'événement en PascalCase (<code>onKernelException</code> pour <code>kernel.exception</code>) ; 3) sinon <code>__invoke()</code> ; 4) sinon <strong>exception</strong>.</li>
+<li>Attribut <code>event</code> du tag : utile si <code>$event</code> n'est pas typé ; avec <code>#[AsEventListener]</code>, <code>event</code> n'est <strong>pas requis</strong> si la méthode type-hinte l'événement.</li>
+<li>Un <em>callable</em> PHP = closure, objet invokable, string de fonction ou tableau <code>[objet|classe, méthode]</code> ; sans donnée à passer, on peut dispatcher la classe <code>Event</code> de base avec un nom de constante (ex. <code>StoreEvents::ORDER_PLACED</code>).</li>
+<li>Composant seul : <code>AddEventAliasesPass</code> doit être traité <strong>avant</strong> <code>RegisterListenersPass</code>.</li>
+</ul>
+<h3 id="bundles">Bundles<a href="#bundles" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>⚠️ Depuis Symfony 4, on <strong>n'organise plus son code applicatif en bundles</strong> : bundles = pour <strong>partager</strong> du code entre applications.</li>
+<li>Étendre <strong><code>AbstractBundle</code></strong> (recommandé) ; étendre <code>Bundle</code> seulement pour la compatibilité avec d'anciennes versions (et alors surcharger <code>getPath()</code> → <code>\dirname(__DIR__)</code> pour la structure de dossiers par défaut).</li>
+<li>🧪 <code>configure()</code>, <code>loadExtension()</code>, <code>prependExtension()</code> ne sont appelés qu'au <strong>compile time</strong>. Dans <code>loadExtension()</code>, <code>$config</code> est <strong>déjà fusionné/traité</strong> (contrairement à <code>$configs</code> de <code>Extension::load()</code>).</li>
+<li>Clé racine de config du bundle = <strong>snake_case du nom sans <code>Bundle</code></strong> (<code>AcmeSocialBundle</code> → <code>acme_social</code>).</li>
+<li>Nom du bundle : la classe s'appelle <code>AcmeBlogBundle</code> (pas <code>BlogBundle</code>) ; les bundles du core n'ont pas le préfixe <code>Symfony</code> mais un sous-namespace <code>Bundle</code>.</li>
+<li>Tests d'un bundle : pas de <code>AllTests.php</code>, s'appuyer sur <code>phpunit.dist.xml</code>. CI : ne <strong>pas</strong> cacher <code>vendor/</code> mais <code>$HOME/.composer/cache/files</code>.</li>
+<li>Surcharge d'un template de bundle dans un nouvel emplacement → peut nécessiter <code>cache:clear</code> même en debug.</li>
+</ul>
+<h3 id="kernel-environnements-fichiers">Kernel, environnements, fichiers<a href="#kernel-environnements-fichiers" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li>Le nom/l'emplacement de la classe <code>Kernel</code> n'est <strong>pas fixe</strong> (multi-kernels : <code>src/admin/AdminKernel.php</code>…). Multi-applications : <code>config/</code> et <code>src/</code> à la racine = contexte <strong>partagé</strong> ; variable <code>APP_ID</code> doit correspondre au dossier dans <code>apps/</code> ; <code>bin/console -iapi</code>/<code>-iadmin</code> : les commandes disponibles dépendent des bundles de chaque app.</li>
+<li>🧪 Garder un <strong>répertoire de cache distinct par environnement</strong> (chacun génère sa config compilée).</li>
+<li>Permissions <code>var/cache</code> et <code>var/log</code> : inscriptibles par le serveur web. ACL (<code>setfacl</code>) préférée ; ⚠️ changer l'<code>umask</code> <strong>n'est pas thread-safe</strong> ; <code>setfacl</code> indisponible sur NFS (et cache/logs sur NFS déconseillés).</li>
+<li>Flex : vérifier que d'anciens fichiers de config n'ont pas d'<code>imports</code> vers des ressources déjà chargées par <code>Kernel::configureContainer()</code>/<code>configureRoutes()</code>.</li>
+<li>⚠️ Mise à jour majeure : des outils comme <strong>dependabot</strong> peuvent ignorer les contraintes et upgrader les dépendances Symfony.</li>
+<li>Performance : le cache <strong><code>realpath</code></strong> de PHP est désactivé si <code>open_basedir</code> est activé.</li>
+</ul>
+<h3 id="-tips-de-la-doc-80">💡 Tips de la doc 8.0<a href="#-tips-de-la-doc-80" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h3>
+<ul>
+<li><strong>Symfony Demo</strong> = application d'exemple qui suit toutes les bonnes pratiques.</li>
+<li><strong>Bundles</strong> : <code>bundles.php</code> géré automatiquement par Flex ; PSR-4 recommandé dans le <code>composer.json</code> du bundle ; <strong><code>AbstractBundle::configure()</code></strong> peut importer la définition de config depuis des fichiers (<code>$definition-&gt;import('../config/definition.php')</code>, globs possibles) ; <code>ConfigurableExtension</code> évite d'appeler <code>processConfiguration()</code> à chaque fois.</li>
+<li>🧪 Si un bundle a une classe <strong>Extension</strong>, ne <strong>pas</strong> surcharger ses paramètres de conteneur : tout réglage public doit passer par sa config.</li>
+<li>Service id <strong>caché</strong> : préfixe <code>.</code> (ex. <code>.acme_blog.logger</code>) → absent de <code>debug:container</code>. CI d'un bundle : <code>SYMFONY_DEPRECATIONS_HELPER=max[direct]=0</code> (aucune dépréciation directe) ; <code>disabled=1</code> pour les tests « lowest dependencies ».</li>
+<li>Surcharger un template de bundle marche aussi pour les templates du <strong>core</strong> (ex. pages d'erreur via TwigBundle).</li>
+<li><strong>EventDispatcher</strong> : subscriber non appelé → vérifier que les services sont chargés depuis <code>EventSubscriber/</code> avec <strong>autoconfigure</strong>, ou ajouter le tag <code>kernel.event_subscriber</code>. Injecter une <strong>interface</strong> : <code>Symfony\Contracts\EventDispatcher\EventDispatcherInterface</code> pour seulement dispatcher, <code>Symfony\Component\EventDispatcher\EventDispatcherInterface</code> pour aussi gérer les listeners.</li>
+<li>Pages d'erreur : <code>ExceptionListener</code> de Security = exemple avancé de listener <code>kernel.exception</code> (gère <code>AccessDeniedException</code>…).</li>
+</ul>
+<hr />
+<h2 id="mini-quiz">Mini-quiz<a href="#mini-quiz" class="permalink" aria-hidden="true" tabindex="-1" title="Permalink">#</a></h2>
+<ol>
+<li>Pour garder la config d'un paquet à jour avec sa recipe ? → <strong><code>composer recipes:update</code></strong>.</li>
+<li>Licence du framework Symfony ? → <strong>MIT</strong>. Doc ? <strong>Creative Commons</strong>. Twig ? <strong>BSD</strong>.</li>
+<li>Quelle PSR pour les logs ? → <strong>PSR-3</strong>. Cache complet ? <strong>PSR-6</strong>. Cache simple ? <strong>PSR-16</strong>. Autoload ? <strong>PSR-4</strong>. Container ? <strong>PSR-11</strong>. Événements ? <strong>PSR-14</strong>. Client HTTP ? <strong>PSR-18</strong>.</li>
+<li>Composant qui transforme <code>Request</code> → <code>Response</code> ? → <strong>HttpKernel</strong>. Qui définit ces objets ? → <strong>HttpFoundation</strong>.</li>
+<li>Quel événement se déclenche si le contrôleur ne renvoie pas de <code>Response</code> ? → <strong><code>kernel.view</code></strong>.</li>
+<li>Dernier événement du Kernel, après l'envoi au client ? → <strong><code>kernel.terminate</code></strong>.</li>
+<li>Différence bundle / bridge / composant ? → composant = lib autonome ; bundle = intégration d'un composant dans Symfony ; bridge = intégration Symfony ↔ lib tierce.</li>
+<li>Point d'entrée par défaut ? → <strong><code>public/index.php</code></strong> (Runtime : <code>vendor/autoload_runtime.php</code>).</li>
+<li>Maintenance d'une version standard ? → <strong>8 mois</strong> (bugs et sécurité). LTS ? → <strong>3 ans</strong> bugs, <strong>4 ans</strong> sécurité.</li>
+<li>Quand sort une version majeure ? → <strong>tous les 2 ans, en novembre</strong>. Mineure ? <strong>tous les 6 mois (mai/nov.)</strong>.</li>
+<li>Que couvre la BC promise ? → méthodes publiques + propriétés publiques/protected, <strong>sauf <code>@internal</code></strong>, tests, privé.</li>
+<li>La version 8.0 vs 7.4 ? → mêmes fonctionnalités, 8.0 <strong>sans</strong> le code déprécié (et PHP ≥ 8.4).</li>
+</ol>
+
+        <nav class="pager">
+            <a href="../../fiches/02-http/">← HTTP</a>            <a class="btn primary" href="../../quiz/03-architecture/">🧠 Passer le quiz</a>            <a href="../../fiches/04-controllers/">Controllers →</a>        </nav>
+    </article>
+</div>
+</main>
+<footer class="footer">Examen : jeudi 24 septembre 2026 à 17h — 75 questions, 90 min. Bon courage, Adam 💪</footer>
+<script src="../../js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/fiche.js"></script>
+</body>
+</html>
